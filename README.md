@@ -87,16 +87,49 @@ The boxes are compared with btop's cell by cell: character, colour and style. On
 
 GPUs are shown on Apple Silicon only. The Linux binaries need glibc 2.34 or newer (Debian 12, Ubuntu 22.04, RHEL 9).
 
-## Cost
+## Speed
 
-Both programs side by side for 60 seconds on an M4 Pro, all five boxes at 125x49 characters, an update every 2 seconds:
+rtop 0.4.2 and btop 1.4.8 ran side by side with the same settings, in a window of 125x49 characters. CPU time is in percent of
+one core. "Per update" is what one update of the screen costs rtop, compared with btop.
 
-| | CPU time | Memory | First frame |
+**Five updates a second:**
+
+| What is on the screen | M4 Pro: btop | rtop | per update | M5 Max: btop | rtop | per update |
+|---|---|---|---|---|---|---|
+| All five boxes | 5.1 % | 3.1 % | **36 %** | 7.9 % | 3.3 % | **32 %** |
+| CPU | 5.4 % | 0.7 % | **12 %** | 8.7 % | 1.0 % | **11 %** |
+| GPU | 3.6 % | 0.2 % | **6 %** | 5.1 % | 0.3 % | **6 %** |
+| Memory and disks | 4.8 % | 1.0 % | **20 %** | 5.6 % | 1.3 % | **23 %** |
+| Network | 4.0 % | 0.4 % | **9 %** | 6.8 % | 0.5 % | **7 %** |
+| Processes | 5.2 % | 1.5 % | **28 %** | 9.3 % | 1.8 % | **19 %** |
+| Processes as a tree | 6.1 % | 1.8 % | **27 %** | 7.8 % | 1.8 % | **24 %** |
+| Options menu over all boxes | 4.1 % | 2.7 % | **25 %** | 6.8 % | 3.2 % | **22 %** |
+
+The total alone would hide something: at this speed btop skips updates. With all boxes it drew 3.4 pictures a second on the
+M4 Pro and rtop 5.8 (the clock counts too), with a menu open 1.9 and 4.8.
+
+**One update every two seconds**, the default, with all five boxes:
+
+| | btop | rtop | per update |
 |---|---|---|---|
-| btop 1.4.8 | 0.63 s | 17.3 MB | 0.40 s |
-| rtop 0.3.1 | 0.21 s | 13.2 MB | 0.30 s |
+| M4 Pro | 1.02 % | 0.35 % | **34 %** |
+| M5 Max | 1.45 % | 0.38 % | **26 %** |
 
-`just perf` measures it on your Mac.
+**Memory and start**, with all five boxes:
+
+| | Memory: btop | rtop | First picture: btop | rtop |
+|---|---|---|---|---|
+| M4 Pro | 18.6 MB | 13.3 MB | 0.25 s | 0.17 s |
+| M5 Max | 17.7 MB | 13.3 MB | 0.21 s | 0.15 s |
+| Linux, ARM | 6.1 MB | 3.9 MB | under 0.01 s | under 0.01 s |
+
+**Linux on ARM**, in a container, five updates a second: an update costs rtop 73 % of btop's CPU time with all boxes, 67 % with
+the tree and 36 % with the options menu open.
+
+In all 106 comparisons, which also cover small and large windows, the filter, the details of a process and the help, rtop needed
+less CPU time per update than btop. What to know about the numbers: both Macs did other work at the same time, a container has
+few processes and no sensors, and the small shell that waits beside rtop (see above) takes another 1.4 MB. `just perf` compares the
+two on your machine.
 
 ## Status
 
