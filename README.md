@@ -89,47 +89,40 @@ GPUs are shown on Apple Silicon only. The Linux binaries need glibc 2.34 or newe
 
 ## Speed
 
-rtop 0.4.2 and btop 1.4.8 ran side by side with the same settings, in a window of 125x49 characters. CPU time is in percent of
-one core. "Per update" is what one update of the screen costs rtop, compared with btop.
+CPU time for one update of the screen, compared with btop:
 
-**Five updates a second:**
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/speed-dark.svg">
+    <img src="assets/speed-light.svg" alt="CPU time for one update of the screen, rtop as a share of btop: 36% and 32% with all five boxes, 12% and 11% for the CPU box, 6% for the GPU box, on an M4 Pro and an M5 Max" width="860">
+  </picture>
+</p>
 
-| What is on the screen | M4 Pro: btop | rtop | per update | M5 Max: btop | rtop | per update |
-|---|---|---|---|---|---|---|
-| All five boxes | 5.1 % | 3.1 % | **36 %** | 7.9 % | 3.3 % | **32 %** |
-| CPU | 5.4 % | 0.7 % | **12 %** | 8.7 % | 1.0 % | **11 %** |
-| GPU | 3.6 % | 0.2 % | **6 %** | 5.1 % | 0.3 % | **6 %** |
-| Memory and disks | 4.8 % | 1.0 % | **20 %** | 5.6 % | 1.3 % | **23 %** |
-| Network | 4.0 % | 0.4 % | **9 %** | 6.8 % | 0.5 % | **7 %** |
-| Processes | 5.2 % | 1.5 % | **28 %** | 9.3 % | 1.8 % | **19 %** |
-| Processes as a tree | 6.1 % | 1.8 % | **27 %** | 7.8 % | 1.8 % | **24 %** |
-| Options menu over all boxes | 4.1 % | 2.7 % | **25 %** | 6.8 % | 3.2 % | **22 %** |
+With all five boxes on the screen and the default of one update every two seconds:
 
-The total alone would hide something: at this speed btop skips updates. With all boxes it drew 3.4 pictures a second on the
-M4 Pro and rtop 5.8 (the clock counts too), with a menu open 1.9 and 4.8.
+| | btop 1.4.8 | rtop 0.4.2 |
+|:---|---:|---:|
+| CPU, M4 Pro | 1.02% | **0.35%** |
+| CPU, M5 Max | 1.45% | **0.38%** |
+| Memory, M4 Pro | 17.0&nbsp;MB | **13.3&nbsp;MB** |
+| Memory, M5 Max | 16.4&nbsp;MB | **13.1&nbsp;MB** |
+| Memory, Linux on ARM | 6.1&nbsp;MB | **3.9&nbsp;MB** |
+| First picture, M4 Pro | 0.25&nbsp;s | **0.17&nbsp;s** |
+| First picture, M5 Max | 0.21&nbsp;s | **0.15&nbsp;s** |
 
-**One update every two seconds**, the default, with all five boxes:
+- At five updates a second btop cannot keep up on these Macs: with a menu open it draws about two of the five, rtop nearly all.
+- On Linux (ARM) an update with all boxes costs rtop 73% of btop's CPU time.
+- rtop needed less CPU time for an update in all 106 comparisons, which also cover small and large windows, the filter and the help.
 
-| | btop | rtop | per update |
-|---|---|---|---|
-| M4 Pro | 1.02 % | 0.35 % | **34 %** |
-| M5 Max | 1.45 % | 0.38 % | **26 %** |
+<details>
+<summary>How this was measured</summary>
 
-**Memory and start**, with all five boxes:
+Both programs ran side by side with the same settings, in a window of 125x49 characters; the chart is from runs at five updates a
+second. CPU is in percent of one core. Both Macs did other work at the same time. Linux ran in a container, which has few
+processes and no sensors. The small shell that waits beside rtop (see above) takes another 1.4&nbsp;MB, which is not in the table.
+`just perf` compares the two on your machine.
 
-| | Memory: btop | rtop | First picture: btop | rtop |
-|---|---|---|---|---|
-| M4 Pro | 18.6 MB | 13.3 MB | 0.25 s | 0.17 s |
-| M5 Max | 17.7 MB | 13.3 MB | 0.21 s | 0.15 s |
-| Linux, ARM | 6.1 MB | 3.9 MB | under 0.01 s | under 0.01 s |
-
-**Linux on ARM**, in a container, five updates a second: an update costs rtop 73 % of btop's CPU time with all boxes, 67 % with
-the tree and 36 % with the options menu open.
-
-In all 106 comparisons, which also cover small and large windows, the filter, the details of a process and the help, rtop needed
-less CPU time per update than btop. What to know about the numbers: both Macs did other work at the same time, a container has
-few processes and no sensors, and the small shell that waits beside rtop (see above) takes another 1.4 MB. `just perf` compares the
-two on your machine.
+</details>
 
 ## Status
 
