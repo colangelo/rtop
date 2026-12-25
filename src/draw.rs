@@ -219,8 +219,8 @@ const BANNER_SRC: [(&str, &str); 6] = [
     ("#000000", "╚═════╝    ╚═╝    ╚═════╝ ╚═╝"),
 ];
 
-/// rtop's own logo, in the letters of the menu's items. It stands on the
-/// last three of the six rows of btop's, so nothing around it moves
+/// rtop's own logo, in the letters of the menu's items: another colour than btop's, and less huge. It stands on the last
+/// three of the six rows of btop's, so nothing around it moves
 const LOGO: [(&str, &str); 3] = [
     ("#FFB454", "╦═╗╔╦╗╔═╗╔═╗"),
     ("#F7931E", "╠╦╝ ║ ║ ║╠═╝"),

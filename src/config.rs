@@ -1261,6 +1261,37 @@ impl Config {
         }
     }
 
+    /// btop's own config folder, for a first start: `$XDG_CONFIG_HOME/btop` or `$HOME/.config/btop`, if it is there. rtop
+    /// only reads in it.
+    pub fn btop_dir() -> Option<PathBuf> {
+        let base = match std::env::var_os("XDG_CONFIG_HOME") {
+            Some(x) => PathBuf::from(x),
+            None => PathBuf::from(std::env::var_os("HOME")?).join(".config"),
+        };
+        Some(base.join("btop")).filter(|dir| dir.is_dir())
+    }
+
+    /// Load `conf_file`; without one, take over `btop.conf` as it is. What is saved goes to `conf_file` either way.
+    pub fn load_or_take_over(
+        &mut self,
+        btop_dir: Option<&Path>,
+        load_warnings: &mut Vec<String>,
+        term: &Term,
+        shared: &Shared,
+    ) {
+        let Some(file) = self.conf_file.clone() else {
+            return;
+        };
+        let btops = btop_dir.map(|dir| dir.join("btop.conf"));
+        match btops.filter(|f| f.is_file() && !file.exists()) {
+            Some(btops) => {
+                self.load(&btops, load_warnings, term, shared);
+                self.write_new = true;
+            }
+            None => self.load(&file, load_warnings, term, shared),
+        }
+    }
+
     /// Returns a valid config dir (rtop's: `$XDG_CONFIG_HOME/rtop` or `$HOME/.config/rtop`), creating it if it is
     /// missing. The dir might be read only: a warning is printed, but the path is returned anyway.
     pub fn get_config_dir() -> Option<PathBuf> {
@@ -1472,6 +1503,35 @@ mod tests {
                 d.0
             );
         }
+    }
+
+    #[test]
+    fn first_start_takes_over_btop_conf() {
+        let dir = std::env::temp_dir().join(format!("rtop-cfg-first-{}", std::process::id()));
+        let (btop, rtop) = (dir.join("btop"), dir.join("rtop"));
+        std::fs::create_dir_all(&btop).unwrap();
+        std::fs::create_dir_all(&rtop).unwrap();
+        let (theirs, ours) = (btop.join("btop.conf"), rtop.join("rtop.conf"));
+        let text = "#? Config file for btop v.1.4.8\nupdate_ms = 1500\ncolor_theme = \"nord\"\n";
+        std::fs::write(&theirs, text).unwrap();
+        let start = |btop_dir: Option<&Path>| {
+            let mut c = Config::new();
+            c.init_conf = true;
+            c.conf_file = Some(ours.clone());
+            c.load_or_take_over(btop_dir, &mut Vec::new(), &Term::new(), &Shared::default());
+            c
+        };
+        assert_eq!(start(None).get_i("update_ms"), 2000);
+        let mut c = start(Some(&btop));
+        assert_eq!(c.get_i("update_ms"), 1500);
+        assert_eq!(c.get_s("color_theme"), "nord");
+        // what changes is saved in rtop's file, and btop's stays as it was
+        c.set_i("update_ms", 700);
+        c.save_on_exit();
+        assert_eq!(std::fs::read_to_string(&theirs).unwrap(), text);
+        // from then on rtop's own file counts
+        assert_eq!(start(Some(&btop)).get_i("update_ms"), 700);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -1,8 +1,8 @@
 // rtop's own look for the menus (rtop, Apache-2.0; original, not ported)
 
-//! Visible sections, easy on the eyes, and less black.
-//! The menus stand on surfaces mixed from the theme's own background and text colours, so every theme keeps its
-//! character. btop's menus are drawn as they are for a comparison (`looks_like_btop`) and in tty mode, which has 16 colours.
+//! Visible sections, easy on the eyes, and less black. The menus stand on surfaces mixed from the theme's own
+//! background and text colours, so every theme keeps its character. btop's menus are drawn as they are for a comparison
+//! (`looks_like_btop`) and in tty mode, which has 16 colours.
 
 use crate::draw::{Env, symbols};
 use crate::theme::{Theme, dec_to_color};

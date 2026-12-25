@@ -1,4 +1,4 @@
-// Replay fixtures (rtop, Apache-2.0; original, not ported).
+// Replay fixtures (rtop, Apache-2.0; original, not ported). A patched btop reads the same files, for the comparisons.
 // Copyright 2026 Alfredo Colangelo.
 
 //! Deterministic screens: with `RTOP_REPLAY=FILE` the collectors are replaced by the values of a fixture, one JSON

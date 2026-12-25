@@ -23,6 +23,7 @@ mod widechar_width;
 
 use std::ffi::{OsString, c_char, c_int};
 use std::io::{IsTerminal, Write, stdout};
+use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -200,6 +201,8 @@ struct App {
     low_color: bool,
     /// `--filter`
     filter: Option<String>,
+    /// btop's config folder, taken over from as long as rtop has no config of its own
+    btop_dir: Option<PathBuf>,
 }
 
 fn time_ms() -> u64 {
@@ -368,9 +371,10 @@ impl App {
     fn init_config(&mut self) {
         self.cfg.init_conf = true;
         let mut load_warnings = Vec::new();
-        if let Some(f) = self.cfg.conf_file.clone() {
+        {
             let (term, shared) = (&self.term, &self.shared);
-            self.cfg.load(&f, &mut load_warnings, term, shared);
+            self.cfg
+                .load_or_take_over(self.btop_dir.as_deref(), &mut load_warnings, term, shared);
         }
         let lowcolor = if self.low_color {
             true
@@ -573,12 +577,16 @@ fn main() {
         menu: Menu::with_look(!draw::looks_like_btop()),
         low_color: cli.low_color,
         filter: cli.filter.clone(),
+        btop_dir: None,
     };
 
     app.cfg.own = !draw::looks_like_btop();
 
     {
         let config_dir = Config::get_config_dir();
+        // whoever comes from btop finds their settings and themes here; a comparison with btop does not look
+        let btop_dir = app.cfg.own.then(Config::btop_dir).flatten();
+        app.theme.btop_theme_dir = btop_dir.as_ref().map(|dir| dir.join("themes"));
         if let Some(f) = &cli.config_file {
             app.cfg.conf_file = Some(f.clone());
         } else if let Some(dir) = config_dir {
@@ -589,6 +597,7 @@ fn main() {
                 user_themes.exists() || std::fs::create_dir_all(&user_themes).is_ok();
             app.theme.user_theme_dir = themes_there.then_some(user_themes);
             app.cfg.conf_dir = Some(dir);
+            app.btop_dir = btop_dir;
         }
     }
 

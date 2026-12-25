@@ -3,6 +3,14 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.3.1 (2026-12-25)
+
+The first release for everyone, on GitHub and in Homebrew. Matches the same btop as 0.3.0.
+
+- A first start takes over btop's settings from `~/.config/btop/btop.conf` and finds the themes added to btop. rtop never writes
+  there: it saves to `~/.config/rtop/rtop.conf`.
+- Binaries for macOS on Apple Silicon and for Linux on ARM and x86-64.
+
 ## 0.3.0 (2026-12-25)
 
 Matches the same btop as 0.2.1. The menus are now rtop's own:

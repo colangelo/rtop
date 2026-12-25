@@ -272,6 +272,8 @@ pub struct Theme {
     pub theme_dir_embedded: bool,
     pub user_theme_dir: Option<PathBuf>,
     pub custom_theme_dir: Option<PathBuf>,
+    /// The themes that btop's user has added to btop
+    pub btop_theme_dir: Option<PathBuf>,
     /// Contains "Default" and "TTY" at indices 0 and 1, otherwise theme files
     pub themes: Vec<ThemeEntry>,
     pub colors: HashMap<String, String>,
@@ -471,6 +473,7 @@ impl Theme {
         Self {
             theme_dir_embedded: true,
             user_theme_dir: None,
+            btop_theme_dir: None,
             custom_theme_dir: None,
             themes: Vec::new(),
             colors: HashMap::new(),
@@ -721,11 +724,13 @@ impl Theme {
         self.themes.push(ThemeEntry::Builtin("Default"));
         self.themes.push(ThemeEntry::Builtin("TTY"));
 
-        //? Priority: custom_theme_dir -> user_theme_dir -> theme_dir
-        for dir in [self.custom_theme_dir.clone(), self.user_theme_dir.clone()]
-            .into_iter()
-            .flatten()
-        {
+        //? Priority: custom_theme_dir -> user_theme_dir -> (btop's user_theme_dir) -> theme_dir
+        let dirs = [
+            &self.custom_theme_dir,
+            &self.user_theme_dir,
+            &self.btop_theme_dir,
+        ];
+        for dir in dirs.map(Clone::clone).into_iter().flatten() {
             if let Ok(rd) = std::fs::read_dir(&dir) {
                 let mut found: Vec<PathBuf> = rd
                     .flatten()
