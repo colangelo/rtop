@@ -623,46 +623,44 @@ impl MemCollector {
                 self.mem.disks.remove(&mountpoint);
                 continue;
             }
-            if let Some(worker) = self.workers.get_mut(&mountpoint) {
-                worker.poll();
-                match std::mem::replace(&mut worker.reading, Reading::Idle) {
-                    Reading::Asked => {
-                        worker.reading = Reading::Asked;
-                        continue;
-                    }
-                    Reading::Done(None) => {
-                        self.workers.remove(&mountpoint);
-                        self.mem.disks.remove(&mountpoint);
-                        self.linux.ignore_list.push(mountpoint);
-                        continue;
-                    }
-                    Reading::Done(Some(updated)) => {
-                        if let Some(disk) = self.mem.disks.get_mut(&mountpoint) {
-                            disk.total = updated.total;
-                            disk.free = updated.free;
-                            disk.used = updated.used;
-                            disk.used_percent = updated.used_percent;
-                            disk.free_percent = updated.free_percent;
-                        }
-                    }
-                    Reading::Idle => {}
-                }
+            if !self.workers.contains_key(&mountpoint) {
+                self.workers.insert(mountpoint.clone(), StatsWorker::new());
             }
-            // a thread for this disk, or a new one when disk_free_priv was switched
-            if !self.workers.contains_key(&mountpoint)
-                || self.linux.free_priv.get(&mountpoint) != Some(&free_priv)
-            {
-                let Some(worker) = StatsWorker::spawn(&mountpoint, statvfs[usize::from(free_priv)])
-                else {
+            let worker = self.workers.get_mut(&mountpoint).expect("inserted above");
+            worker.poll();
+            match std::mem::replace(&mut worker.reading, Reading::Idle) {
+                Reading::Asked => {
+                    worker.reading = Reading::Asked;
                     continue;
-                };
-                self.workers.insert(mountpoint.clone(), worker);
+                }
+                Reading::Done(None) => {
+                    self.workers.remove(&mountpoint);
+                    self.mem.disks.remove(&mountpoint);
+                    self.linux.ignore_list.push(mountpoint);
+                    continue;
+                }
+                Reading::Done(Some(updated)) => {
+                    if let Some(disk) = self.mem.disks.get_mut(&mountpoint) {
+                        disk.total = updated.total;
+                        disk.free = updated.free;
+                        disk.used = updated.used;
+                        disk.used_percent = updated.used_percent;
+                        disk.free_percent = updated.free_percent;
+                    }
+                }
+                Reading::Idle => {}
+            }
+            // the thread counts what it was started for: a new one when disk_free_priv was switched
+            if self.linux.free_priv.get(&mountpoint) != Some(&free_priv) {
+                worker.rest();
                 self.linux.free_priv.insert(mountpoint.clone(), free_priv);
             }
-            if let Some(worker) = self.workers.get_mut(&mountpoint) {
-                worker.ask();
-            }
+            worker.ask(&mountpoint, statvfs[usize::from(free_priv)]);
         }
+        self.rest_gone_workers();
+        let (disks, workers, linux) = (&self.mem.disks, &self.workers, &mut self.linux);
+        linux.files.retain(|name, _| disks.contains_key(name));
+        linux.free_priv.retain(|name, _| workers.contains_key(name));
     }
 
     /// Setup disks order in UI and add swap if enabled

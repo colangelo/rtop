@@ -229,15 +229,20 @@ pub(super) enum Reading {
 
 /// btop's future for one disk in `disks_stats_promises`: a thread of its own reads the mountpoint when asked, so a mount
 /// that hangs holds back only its own disk. btop starts a new `std::async` for every disk at every collect; this thread
-/// lives as long as its disk, or its reading, and sleeps in between.
+/// lives as long as its disk and sleeps in between. The reading may outlive it, as a future's value does.
 pub(super) struct StatsWorker {
-    ask: Sender<()>,
-    answer: Receiver<Option<DiskStats>>,
+    thread: Option<StatsThread>,
     pub(super) reading: Reading,
 }
 
-impl StatsWorker {
-    pub(super) fn spawn(mountpoint: &str, statvfs: Statvfs) -> Option<Self> {
+/// It ends when this is dropped, or as soon as the statvfs under way comes back
+struct StatsThread {
+    ask: Sender<()>,
+    answer: Receiver<Option<DiskStats>>,
+}
+
+impl StatsThread {
+    fn spawn(mountpoint: &str, statvfs: Statvfs) -> Option<Self> {
         let (ask, asks) = channel::<()>();
         let (answers, answer) = channel();
         let path = mountpoint.to_string();
@@ -252,24 +257,45 @@ impl StatsWorker {
                 }
             })
             .ok()?;
-        Some(Self {
-            ask,
-            answer,
+        Some(Self { ask, answer })
+    }
+}
+
+impl StatsWorker {
+    pub(super) const fn new() -> Self {
+        Self {
+            thread: None,
             reading: Reading::Idle,
-        })
+        }
     }
 
-    /// Start a reading
-    pub(super) fn ask(&mut self) {
-        if self.ask.send(()).is_ok() {
+    /// Start a reading, and the thread if there is none
+    pub(super) fn ask(&mut self, mountpoint: &str, statvfs: Statvfs) {
+        if self.thread.is_none() {
+            self.thread = StatsThread::spawn(mountpoint, statvfs);
+        }
+        if let Some(thread) = &self.thread
+            && thread.ask.send(()).is_ok()
+        {
             self.reading = Reading::Asked;
         }
     }
 
+    /// End the thread unless its statvfs is still under way. Whether there is a reading, taken or to come
+    pub(super) fn rest(&mut self) -> bool {
+        self.poll();
+        if self.reading != Reading::Asked {
+            self.thread = None;
+        }
+        self.reading != Reading::Idle
+    }
+
     /// btop's `wait_for(0)`: take the answer if it is there
     pub(super) fn poll(&mut self) {
-        if self.reading == Reading::Asked {
-            match self.answer.try_recv() {
+        if self.reading == Reading::Asked
+            && let Some(thread) = &self.thread
+        {
+            match thread.answer.try_recv() {
                 Ok(stats) => self.reading = Reading::Done(stats),
                 Err(TryRecvError::Disconnected) => self.reading = Reading::Done(None),
                 Err(TryRecvError::Empty) => {}
@@ -279,8 +305,10 @@ impl StatsWorker {
 
     /// Wait for the answer (tests)
     fn wait(&mut self) {
-        if self.reading == Reading::Asked {
-            self.reading = Reading::Done(self.answer.recv().unwrap_or(None));
+        if self.reading == Reading::Asked
+            && let Some(thread) = &self.thread
+        {
+            self.reading = Reading::Done(thread.answer.recv().unwrap_or(None));
         }
     }
 }
@@ -516,10 +544,7 @@ impl MemCollector {
                 continue;
             }
             if !self.workers.contains_key(mountpoint) {
-                let Some(worker) = StatsWorker::spawn(mountpoint, statvfs) else {
-                    continue;
-                };
-                self.workers.insert(mountpoint.clone(), worker);
+                self.workers.insert(mountpoint.clone(), StatsWorker::new());
             }
             let worker = self.workers.get_mut(mountpoint).expect("inserted above");
             worker.poll();
@@ -539,12 +564,16 @@ impl MemCollector {
                 }
                 Reading::Idle => {}
             }
-            worker.ask();
+            worker.ask(mountpoint, statvfs);
         }
-        // btop keeps a reading until its disk takes it, also while the disk is gone; a reader with none to give goes
+        self.rest_gone_workers();
+    }
+
+    /// btop keeps a reading until its disk takes it, also while the disk is gone: so does this, without the thread
+    pub(super) fn rest_gone_workers(&mut self) {
         let disks = &self.mem.disks;
         self.workers
-            .retain(|mountpoint, w| disks.contains_key(mountpoint) || w.reading != Reading::Idle);
+            .retain(|mountpoint, worker| disks.contains_key(mountpoint) || worker.rest());
     }
 
     /// Wait for the statvfs readings under way (tests)
@@ -1159,6 +1188,29 @@ pub mod tests {
         assert!(!c.workers.contains_key("swap"));
     }
 
+    #[test]
+    fn a_gone_disk_leaves_its_reading_and_no_thread() {
+        let cfg = cfg(&[("show_swap", true), ("swap_disk", true)]);
+        let mut c = collector(&cfg, true);
+        let step = |c: &mut MemCollector, mounts: &[Mount]| {
+            c.update_disks(&cfg, mounts);
+            c.update_disk_stats(fake_statvfs);
+            c.wait_disk_stats();
+        };
+        step(&mut c, &macos_mounts());
+        assert!(c.workers["/Volumes/Photos"].thread.is_some());
+        let mut fewer = macos_mounts();
+        fewer.pop();
+        step(&mut c, &fewer);
+        let gone = &c.workers["/Volumes/Photos"];
+        assert!(gone.thread.is_none());
+        assert!(matches!(gone.reading, Reading::Done(Some(_))));
+        // it comes back: the kept reading shows at once, and a new thread reads the next one
+        step(&mut c, &macos_mounts());
+        assert_eq!(c.mem.disks["/Volumes/Photos"].used_percent, 75);
+        assert!(c.workers["/Volumes/Photos"].thread.is_some());
+    }
+
     /// Held while the test below wants its mount to hang
     static HOLD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
@@ -1209,6 +1261,14 @@ pub mod tests {
         step(&mut c, &mounts);
         step(&mut c, &mounts);
         assert_eq!(values(&c.mem.disks["/Volumes/New"]), good);
+        assert_eq!(values(&c.mem.disks["/Volumes/Hung"]), (4096, 7, 0, 0));
+        // unmounted while it hangs, it keeps its thread, and takes up the same reading when it is back
+        let hung = mounts.remove(mounts.len() - 2);
+        step(&mut c, &mounts);
+        assert!(!c.mem.disks.contains_key("/Volumes/Hung"));
+        assert!(c.workers["/Volumes/Hung"].thread.is_some());
+        mounts.push(hung);
+        step(&mut c, &mounts);
         assert_eq!(values(&c.mem.disks["/Volumes/Hung"]), (4096, 7, 0, 0));
         // once the mount answers, its disk takes the reading at the next collect
         HOLD.store(false, std::sync::atomic::Ordering::SeqCst);

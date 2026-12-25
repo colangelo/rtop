@@ -402,6 +402,37 @@ fn a_hung_mount_holds_back_only_its_own_disk() {
     assert_eq!(total(&c, "/mnt/hung"), 4_096_000);
 }
 
+/// Nothing stays of an unmounted disk but the reading that btop's future keeps, which shows when it is mounted again
+#[test]
+fn a_gone_disk_leaves_only_its_reading() {
+    let root = Root::new();
+    let (one, two) = (
+        "/dev/fake1 / ext4 rw 0 0\n",
+        "/dev/fake2 /mnt/usb ext4 rw 0 0\n",
+    );
+    root.put("proc/meminfo", "MemTotal: 1000 kB\nMemFree: 10 kB\n");
+    let mut cfg = Config::new();
+    cfg.set_b("show_disks", true);
+    cfg.set_b("use_fstab", false);
+    cfg.set_b("only_physical", false);
+    cfg.set_b("swap_disk", false);
+    let mut c = MemCollector::empty(0, 4096);
+    c.linux = State::with_root(root.0.clone());
+    let read: super::Statvfs = |_| Some(DiskStats::from_statvfs(1000, 250, 4096));
+    let mut step = |mounts: String| {
+        root.put("etc/mtab", &mounts);
+        c.collect_linux(&cfg, 20, false, [read, read]);
+        c.wait_disk_stats();
+        let total = c.mem.disks.get("/mnt/usb").map(|disk| disk.total);
+        let kept = c.workers.get("/mnt/usb").map(|worker| worker.reading);
+        (total, kept)
+    };
+    let reading = Some(super::Reading::Done(read("")));
+    assert_eq!(step(format!("{one}{two}")), (Some(0), reading));
+    assert_eq!(step(one.to_string()), (None, reading));
+    assert_eq!(step(format!("{one}{two}")), (Some(4_096_000), reading));
+}
+
 /// A device given by a link shows as what it points to, and takes that name's IO counters
 #[test]
 fn a_linked_device_is_followed() {

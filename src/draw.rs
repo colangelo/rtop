@@ -2790,7 +2790,11 @@ impl Draw {
                 for current in boxes.split_whitespace() {
                     if current.starts_with("gpu") {
                         let last = current.as_bytes()[current.len() - 1];
-                        g.shown_panels.push(last as i32 - b'0' as i32);
+                        let panel = last as i32 - b'0' as i32;
+                        // btop takes any number, and reads past the end of the heights for one that is not there
+                        if sh.gpu_b_height_offsets.get(panel as usize).is_some() {
+                            g.shown_panels.push(panel);
+                        }
                     }
                 }
             }
@@ -3393,6 +3397,20 @@ mod tests {
         assert_eq!(s.net, (1, 37, 72, 14));
         assert_eq!(s.net_b, (45, 40, 27, 9));
         assert_eq!(s.proc_, (73, 18, 88, 33));
+    }
+
+    #[test]
+    fn a_gpu_box_that_is_not_there_is_left_out() {
+        let there = sizes("cpu mem net proc", 125, 49);
+        for boxes in [
+            "cpu mem net proc gpu1",
+            "gpu cpu mem net proc",
+            "cpu mem net proc gpux",
+        ] {
+            let s = sizes(boxes, 125, 49);
+            assert!(s.gpu0.is_none());
+            assert_eq!((s.mem, s.net, s.proc_), (there.mem, there.net, there.proc_));
+        }
     }
 
     #[test]

@@ -23,6 +23,66 @@ unsafe extern "C" {
     fn access(path: *const std::ffi::c_char, mode: std::ffi::c_int) -> std::ffi::c_int;
 }
 
+/// Write <bytes> to the file at <path>. btop empties the file and writes it anew, so that a full disk or a crash in between
+/// costs the settings. Here they go to a new file beside it, which then takes its name, with the same owner and rights.
+/// Where that cannot be done, or would change more than the text, it is written as btop does.
+fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write as _;
+    use std::os::unix::fs::{MetadataExt, OpenOptionsExt, fchown};
+    // through a link to the file itself. No file yet: nothing to lose
+    let Ok(path) = path.canonicalize() else {
+        return std::fs::write(path, bytes);
+    };
+    // a file that may not be written stays as it is, also in a folder where it could be replaced
+    let old = std::fs::OpenOptions::new()
+        .write(true)
+        .open(&path)?
+        .metadata()?;
+    let (Some(dir), Some(name)) = (path.parent(), path.file_name()) else {
+        return std::fs::write(path, bytes);
+    };
+    if !old.is_file() || old.nlink() > 1 {
+        return std::fs::write(&path, bytes);
+    }
+    let new_path = dir.join(format!(
+        ".{}.{}",
+        name.to_string_lossy(),
+        std::process::id()
+    ));
+    let mut options = std::fs::OpenOptions::new();
+    let Ok(mut file) = options
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&new_path)
+    else {
+        return std::fs::write(&path, bytes);
+    };
+    // the owner first: giving a file away takes some rights off it
+    let kept = file
+        .metadata()
+        .and_then(|new| {
+            if (new.uid(), new.gid()) != (old.uid(), old.gid()) {
+                fchown(&file, Some(old.uid()), Some(old.gid()))?;
+            }
+            file.set_permissions(old.permissions())
+        })
+        .is_ok();
+    if !kept {
+        let _ = std::fs::remove_file(&new_path);
+        return std::fs::write(&path, bytes);
+    }
+    if let Err(full) = file.write_all(bytes).and_then(|()| file.sync_all()) {
+        let _ = std::fs::remove_file(&new_path);
+        return Err(full);
+    }
+    std::fs::rename(&new_path, &path).or_else(|_| {
+        // the file may be a mount of its own, as in a container
+        let _ = std::fs::remove_file(&new_path);
+        std::fs::write(&path, bytes)
+    })
+}
+
 /// What `cycle_preset` did, for the key handler
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PresetCycle {
@@ -976,6 +1036,24 @@ impl Config {
         true
     }
 
+    /// Whether shown_boxes names a gpu box that this machine does not have. A reload takes the boxes unchecked, as in
+    /// btop, which then reads past the end of its list of gpu heights
+    pub fn shows_missing_gpu(&self, shared: &Shared) -> bool {
+        let there = |n: i32| (0..shared.gpu_count).contains(&n);
+        GPU_SUPPORT
+            && shared.gpu_count > 0
+            && ssplit(self.get_s("shown_boxes"), ' ')
+                .iter()
+                .filter_map(|bx| bx.strip_prefix("gpu"))
+                .any(|n| !n.parse::<i32>().is_ok_and(there))
+    }
+
+    /// The boxes shown when those of the config cannot be
+    pub fn set_default_boxes(&mut self, shared: &Shared) {
+        self.set_boxes("cpu mem net proc", shared);
+        self.set_s("shown_boxes", "cpu mem net proc");
+    }
+
     //* Toggle box and update config string shown_boxes
     pub fn toggle_box(&mut self, bx: &str, term: &Term, shared: &Shared) -> bool {
         let old_boxes = self.current_boxes.clone();
@@ -1215,7 +1293,7 @@ impl Config {
             return;
         }
         // btop ignores a failure here
-        let _ = std::fs::write(conf_file, to_bytes(&self.current_config()));
+        let _ = replace_file(conf_file, &to_bytes(&self.current_config()));
     }
 
     /// The config part of btop's `clean_quit`
@@ -1461,6 +1539,30 @@ mod tests {
     }
 
     #[test]
+    fn a_gpu_box_without_a_gpu_is_noticed() {
+        let shared = Shared::m4_pro(); // one gpu, where gpus are supported
+        let mut c = Config::new();
+        for (boxes, missing) in [
+            ("cpu mem net proc", false),
+            ("cpu gpu0", false),
+            ("cpu gpu1", true),
+            ("gpu", true),
+            ("cpu gpux proc", true),
+            ("cpu other", false),
+        ] {
+            c.set_s("shown_boxes", boxes);
+            assert_eq!(
+                c.shows_missing_gpu(&shared),
+                missing && GPU_SUPPORT,
+                "{boxes}"
+            );
+        }
+        c.set_default_boxes(&shared);
+        assert_eq!(c.get_s("shown_boxes"), "cpu mem net proc");
+        assert_eq!(c.current_boxes, ["cpu", "mem", "net", "proc"]);
+    }
+
+    #[test]
     fn write_and_save_on_exit() {
         let f = tmp("write");
         let mut c = Config::new();
@@ -1475,6 +1577,54 @@ mod tests {
         c.save_on_exit();
         assert_eq!(std::fs::read_to_string(&f).unwrap(), c.current_config());
         let _ = std::fs::remove_file(&f);
+    }
+
+    #[test]
+    fn a_config_is_replaced_whole_and_stays_what_it_was() {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt, chown, symlink};
+        let dir = tmp("replace");
+        std::fs::create_dir_all(dir.join("dotfiles")).unwrap();
+        let (file, link) = (dir.join("dotfiles/real.conf"), dir.join("rtop.conf"));
+        let rights = |path: &Path, mode| {
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+        };
+        let text = |path: &Path| std::fs::read_to_string(path).unwrap();
+        // no file yet, also at the end of a link
+        symlink("dotfiles/real.conf", &link).unwrap();
+        replace_file(&link, b"one").unwrap();
+        assert_eq!(text(&file), "one");
+        // a new file under the old name, with its rights; another owner only root can try
+        rights(&file, 0o640);
+        let _ = chown(&file, Some(1234), Some(2345));
+        let old = std::fs::metadata(&file).unwrap();
+        replace_file(&link, b"two").unwrap();
+        let new = std::fs::metadata(&file).unwrap();
+        assert_eq!(text(&file), "two");
+        assert_ne!(old.ino(), new.ino());
+        assert_eq!(
+            (old.mode(), old.uid(), old.gid()),
+            (new.mode(), new.uid(), new.gid())
+        );
+        assert!(std::fs::symlink_metadata(&link).unwrap().is_symlink());
+        // a second name of the file keeps the same text
+        let twin = dir.join("dotfiles/twin.conf");
+        std::fs::hard_link(&file, &twin).unwrap();
+        replace_file(&link, b"three").unwrap();
+        assert_eq!((text(&file), text(&twin)), ("three".into(), "three".into()));
+        std::fs::remove_file(&twin).unwrap();
+        // a folder that takes no new file (root may still write there)
+        rights(&dir.join("dotfiles"), 0o555);
+        replace_file(&link, b"four").unwrap();
+        assert_eq!(text(&file), "four");
+        rights(&dir.join("dotfiles"), 0o755);
+        // a file that may not be written stays, except for root
+        rights(&file, 0o444);
+        let may = std::fs::OpenOptions::new().write(true).open(&file).is_ok();
+        assert_eq!(replace_file(&link, b"five").is_ok(), may);
+        assert_eq!(text(&file), if may { "five" } else { "four" });
+        // nothing is left behind
+        assert_eq!(std::fs::read_dir(dir.join("dotfiles")).unwrap().count(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

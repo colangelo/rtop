@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use crate::config::Config;
 use crate::regex::{Grammar, Regex, TooComplex};
-use crate::tools::{Humanize, byte_order, floating_humanizer, s_contains_ic, sec_to_dhms};
+use crate::tools::{Humanize, byte_order, digits, floating_humanizer, s_contains_ic, sec_to_dhms};
 
 /// The state of a process that died while the list is paused
 pub const DEAD: u8 = b'X';
@@ -127,7 +127,7 @@ impl Filter {
             (_, Some(regex)) => {
                 let search = || {
                     Ok::<_, TooComplex>(
-                        regex.search(&p.pid.to_string())?
+                        regex.search(digits(p.pid, &mut [0; 10]))?
                             || regex.search(&p.name)?
                             || regex.matches(&p.cmd)?
                             || regex.search(&p.user)?,
@@ -138,7 +138,7 @@ impl Filter {
             // not a valid expression, or not finished yet
             (text, None) if text.starts_with('!') => false,
             (text, None) => {
-                p.pid.to_string().contains(text)
+                digits(p.pid, &mut [0; 10]).contains(text)
                     || s_contains_ic(&p.name, text)
                     || s_contains_ic(&p.cmd, text)
                     || s_contains_ic(&p.user, text)

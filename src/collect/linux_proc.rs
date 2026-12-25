@@ -202,12 +202,13 @@ fn total_ticks(stat: &[u8]) -> u64 {
     sum
 }
 
-/// Read /proc/[pid]/stat into <process>, whose name has <spaces>. Gives its cpu time when all of it was there
+/// Read /proc/[pid]/stat into <process>, whose name has <spaces>. Gives its cpu time when all of it was there.
+/// <total_mem>: the machine's memory, and how many digits its KiB have
 fn read_stat(
     stat: &[u8],
     spaces: usize,
     process: &mut ProcInfo,
-    total_mem: u64,
+    (total_mem, total_mem_len): (u64, usize),
     page_size: u64,
 ) -> StatRead {
     let mut text = Text::new(stat);
@@ -242,7 +243,7 @@ fn read_stat(
                 None => return StatRead::Broken,
             },
             //? RSS memory (can be inaccurate, but parsing smaps increases total cpu usage by ~20x)
-            (24, _) if word.len() > (total_mem >> 10).to_string().len() => {
+            (24, _) if word.len() > total_mem_len => {
                 process.mem = total_mem;
                 return StatRead::Whole(cpu_t);
             }
@@ -552,6 +553,8 @@ impl ProcCollector {
         let mut known_pids = std::mem::take(&mut self.known);
         pids.clear();
         source.pids(&mut pids);
+        let total = machine.total_mem;
+        let total = (total, (total >> 10).to_string().len());
 
         for &pid in &pids {
             if filter_kernel && self.kernel_pids.contains(&pid) {
@@ -586,7 +589,6 @@ impl ProcCollector {
             let Some(stat) = source.read(Some(pid), "stat") else {
                 continue;
             };
-            let total = machine.total_mem;
             let stat = read_stat(stat, known.spaces, process, total, self.page_size);
             if stat == StatRead::Broken {
                 continue;

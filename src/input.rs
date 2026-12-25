@@ -2,12 +2,18 @@
 // Copyright 2021 Aristocratos, 2026 Alfredo Colangelo. Licensed under the Apache License, Version 2.0.
 
 //! Reading keys. btop waits in `pselect()` and is woken by a SIGUSR1 sent by `Input::interrupt()`; rtop waits in
-//! `poll()` on stdin plus a self-pipe that the signal handlers write to, which wakes it the same way.
+//! `poll()` on two pipes: the signal handlers write to one, which wakes it the same way, and `read_keys` to the other.
+//! btop collects and draws on a thread of its own, so that its main loop takes a key at once, and the next one waits in the
+//! terminal. rtop does that work in the main loop, so here the reading has the thread.
 //! `Input::process` and the menu calls it makes are methods of `App`, which owns what btop keeps in globals.
 
 use std::collections::{HashMap, VecDeque};
 use std::ffi::{c_int, c_short, c_void};
+use std::io::{PipeReader, PipeWriter, Read, Write};
+use std::os::fd::AsRawFd;
 use std::sync::atomic::{AtomicI32, Ordering};
+use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
+use std::time::Duration;
 
 use crate::App;
 use crate::config::PresetCycle;
@@ -152,8 +158,58 @@ pub fn interrupt() {
     }
 }
 
+/// What `read_keys` has for the main loop: a byte in the pipe for each reading, which the channel then hands over
+struct Keys {
+    ready: PipeReader,
+    readings: Receiver<Vec<u8>>,
+}
+
+/// Readings without a byte in them, 10 ms apart, after which the terminal is gone
+const GONE: u32 = 20;
+
+/// Read <fd>, a terminal in raw mode, until it is gone. As in btop one reading is taken at once, also while the boxes are
+/// collected and drawn, and what comes before the main loop has it stays in the terminal and is then read as one: so keys
+/// typed a moment apart count one by one, a paste stays a paste, and a held key does not run on after its release.
+fn read_keys(fd: c_int, mut ready: PipeWriter, readings: &SyncSender<Vec<u8>>) {
+    let mut empty = 0;
+    while empty < GONE {
+        let mut fds = PollFd {
+            fd,
+            events: POLLIN,
+            revents: 0,
+        };
+        // SAFETY: fds is one valid pollfd struct.
+        if unsafe { poll(&mut fds, 1, -1) } <= 0 {
+            continue;
+        }
+        let mut input = Vec::new();
+        let mut buf = [0u8; 1024];
+        loop {
+            // SAFETY: reading into a local buffer; with VMIN=0/VTIME=0 read returns 0 when drained.
+            let count = unsafe { read(fd, buf.as_mut_ptr().cast(), buf.len()) };
+            input.extend_from_slice(&buf[..count.max(0) as usize]);
+            // Only a full buffer can have left something. After fg the shell's line mode may still be on for a moment, and
+            // there a second read would wait for the next line
+            if count < buf.len() as isize {
+                break;
+            }
+        }
+        // input was announced and none is there
+        if input.is_empty() {
+            empty += 1;
+            std::thread::sleep(Duration::from_millis(10));
+            continue;
+        }
+        empty = 0;
+        if ready.write_all(&[1]).is_err() || readings.send(input).is_err() {
+            return;
+        }
+    }
+}
+
 pub struct Input {
     input: Vec<u8>,
+    keys: Option<Keys>,
     /// Mouse column and line position
     pub mouse_pos: [i32; 2],
     /// Last entered keys
@@ -168,6 +224,7 @@ impl Default for Input {
     fn default() -> Self {
         Self {
             input: Vec::new(),
+            keys: None,
             mouse_pos: [0; 2],
             history: std::iter::repeat_n(String::new(), HISTORY).collect(),
             dragging_scroll: false,
@@ -181,12 +238,29 @@ impl Input {
         Self::default()
     }
 
+    /// Start to read the keys from <fd>. <gone> is called when that terminal is no longer there
+    pub fn listen(&mut self, fd: c_int, gone: fn()) -> std::io::Result<()> {
+        let (ready, announce) = std::io::pipe()?;
+        let (hand_over, readings) = sync_channel(0);
+        std::thread::Builder::new()
+            .name("keys".to_string())
+            .stack_size(64 * 1024)
+            .spawn(move || {
+                read_keys(fd, announce, &hand_over);
+                gone();
+            })?;
+        self.keys = Some(Keys { ready, readings });
+        Ok(())
+    }
+
     /// Poll keyboard & mouse input for <timeout> ms and return input availability as a bool
     pub fn poll(&mut self, timeout: u64) -> bool {
         let wake = WAKE_READ.load(Ordering::Relaxed);
+        // poll passes over a negative fd
+        let ready = self.keys.as_ref().map_or(-1, |keys| keys.ready.as_raw_fd());
         let mut fds = [
             PollFd {
-                fd: 0,
+                fd: ready,
                 events: POLLIN,
                 revents: 0,
             },
@@ -209,20 +283,18 @@ impl Input {
             while unsafe { read(wake, buf.as_mut_ptr().cast(), buf.len()) } > 0 {}
             return false;
         }
-        if fds[0].revents & POLLIN != 0 {
-            self.input.clear();
-            let mut buf = [0u8; 1024];
-            loop {
-                // SAFETY: reading into a local buffer; with VMIN=0/VTIME=0 read returns 0 when drained.
-                let count = unsafe { read(0, buf.as_mut_ptr().cast(), buf.len()) };
-                if count <= 0 {
-                    break;
-                }
-                self.input.extend_from_slice(&buf[..count as usize]);
+        let Some(keys) = &mut self.keys else {
+            return false;
+        };
+        if fds[0].revents & POLLIN == 0 || keys.ready.read_exact(&mut [0]).is_err() {
+            // the reader has ended, and main quits as <gone> told it to: do not poll its closed pipe until then
+            if fds[0].revents != 0 {
+                self.keys = None;
             }
-            return true;
+            return false;
         }
-        false
+        self.input = keys.readings.recv().unwrap_or_default();
+        true
     }
 
     /// Get a key or mouse action from input. `mouse_mappings` are the menu's while a menu is open.
@@ -500,6 +572,50 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    static TERMINAL_GONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+    /// What is typed while the main loop is busy: the first reading is taken at once, the rest waits in the terminal and
+    /// is then one, as in btop. The end of the terminal is noticed
+    #[test]
+    fn keys_typed_while_the_main_loop_is_busy() {
+        // a pipe that gives nothing when it is empty stands in for the terminal
+        let (terminal, mut typed) = std::io::pipe().unwrap();
+        let fd = terminal.as_raw_fd();
+        // SAFETY: only the flags of our own fd change.
+        unsafe { fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK) };
+        let mut input = Input::new();
+        let gone = || TERMINAL_GONE.store(true, Ordering::SeqCst);
+        input.listen(fd, gone).unwrap();
+        for (burst, want) in [
+            (vec!["j", "j"], ["j", "j"]),
+            (vec!["\x1b[B", "\x1b[B"], ["down", "down"]),
+            (vec!["\x1b", "q"], ["escape", "q"]),
+            // the second and third are one reading, which is no key
+            (vec!["j", "k", "l"], ["j", ""]),
+            (vec!["f", "a paste"], ["f", ""]),
+        ] {
+            for key in &burst {
+                typed.write_all(key.as_bytes()).unwrap();
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            for want in want {
+                assert!(input.poll(2000), "{burst:?}");
+                assert_eq!(input.get(false, &HashMap::new()), want, "{burst:?}");
+            }
+            assert!(!input.poll(0), "{burst:?}");
+        }
+        assert!(!TERMINAL_GONE.load(Ordering::SeqCst));
+        drop(typed);
+        for _ in 0..200 {
+            if TERMINAL_GONE.load(Ordering::SeqCst) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(TERMINAL_GONE.load(Ordering::SeqCst));
+        assert!(!input.poll(0));
+    }
 
     fn get(input: &mut Input, bytes: &str, mappings: &HashMap<String, MouseLoc>) -> String {
         input.input = bytes.as_bytes().to_vec();

@@ -22,9 +22,9 @@ mod tools;
 mod widechar_width;
 
 use std::ffi::{OsString, c_char, c_int};
-use std::io::{IsTerminal, stdout};
+use std::io::{IsTerminal, Write, stdout};
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use collect::gpu::GpuData;
@@ -37,7 +37,7 @@ use menu::Menu;
 use runner::{RunConf, Runner};
 use shared::{GPU_SUPPORT, Shared};
 use theme::Theme;
-use tools::{Term, cout, isint, mv, term};
+use tools::{Term, Termios, cout, isint, mv, term};
 
 //* btop.cpp `Global` strings used here
 const FG_WHITE: &str = "\x1b[1;97m";
@@ -47,6 +47,8 @@ const FG_RED: &str = "\x1b[1;91m";
 //* btop.cpp `Global` atomics that the signal handlers touch
 static RESIZED: AtomicBool = AtomicBool::new(false);
 static SHOULD_QUIT: AtomicBool = AtomicBool::new(false);
+/// The signal that asked to quit and that btop would die of, 0 for none
+static QUIT_SIGNAL: AtomicI32 = AtomicI32::new(0);
 static SHOULD_SLEEP: AtomicBool = AtomicBool::new(false);
 static SHOULD_RESUME: AtomicBool = AtomicBool::new(false);
 static RELOAD_CONF: AtomicBool = AtomicBool::new(false);
@@ -55,7 +57,14 @@ static RELOAD_CONF: AtomicBool = AtomicBool::new(false);
 
 #[cfg(target_os = "macos")]
 mod sig {
+    pub const SIGHUP: i32 = 1;
     pub const SIGINT: i32 = 2;
+    pub const SIGQUIT: i32 = 3;
+    pub const SIGTERM: i32 = 15;
+    pub const SIG_DFL: usize = 0;
+    pub const SIG_IGN: usize = 1;
+    /// They end btop where it stands
+    pub const DEADLY: [i32; 3] = [SIGHUP, SIGQUIT, SIGTERM];
     pub const SIGTSTP: i32 = 18;
     pub const SIGCONT: i32 = 19;
     pub const SIGSTOP: i32 = 17;
@@ -72,7 +81,14 @@ mod sig {
 
 #[cfg(not(target_os = "macos"))]
 mod sig {
+    pub const SIGHUP: i32 = 1;
     pub const SIGINT: i32 = 2;
+    pub const SIGQUIT: i32 = 3;
+    pub const SIGTERM: i32 = 15;
+    pub const SIG_DFL: usize = 0;
+    pub const SIG_IGN: usize = 1;
+    /// They end btop where it stands
+    pub const DEADLY: [i32; 3] = [SIGHUP, SIGQUIT, SIGTERM];
     pub const SIGTSTP: i32 = 20;
     pub const SIGCONT: i32 = 18;
     pub const SIGSTOP: i32 = 19;
@@ -107,6 +123,15 @@ extern "C" fn signal_handler(sig: c_int) {
             SHOULD_QUIT.store(true, Ordering::SeqCst);
             input::interrupt();
         }
+        sig::SIGHUP | sig::SIGQUIT | sig::SIGTERM => {
+            // quit in order; when the main loop is stuck, the next of them ends rtop at once
+            QUIT_SIGNAL.store(sig, Ordering::SeqCst);
+            SHOULD_QUIT.store(true, Ordering::SeqCst);
+            for s in sig::DEADLY {
+                set_signal(s, sig::SIG_DFL);
+            }
+            input::interrupt();
+        }
         sig::SIGTSTP => {
             SHOULD_SLEEP.store(true, Ordering::SeqCst);
             input::interrupt();
@@ -128,17 +153,30 @@ extern "C" fn signal_handler(sig: c_int) {
     }
 }
 
-fn install_signal(signum: i32, handler: usize) {
-    // SAFETY: a zeroed sigaction (empty mask, no flags, so no SA_RESTART) with a plain handler.
+/// The keys' terminal is gone. SIGHUP tells the same, unless it is ignored, as under nohup
+fn terminal_gone() {
+    QUIT_SIGNAL.store(sig::SIGHUP, Ordering::SeqCst);
+    SHOULD_QUIT.store(true, Ordering::SeqCst);
+    input::interrupt();
+}
+
+/// Set the handler of a signal and give the one before. Async-signal-safe.
+fn set_signal(signum: i32, handler: usize) -> usize {
+    // SAFETY: a zeroed sigaction (empty mask, no flags, so no SA_RESTART) with a plain handler, or SIG_DFL.
     unsafe {
         let mut act: sig::SigAction = std::mem::zeroed();
+        let mut old: sig::SigAction = std::mem::zeroed();
         act.sa_sigaction = handler;
-        sigaction(signum, &act, std::ptr::null_mut());
+        sigaction(signum, &act, &mut old);
+        old.sa_sigaction
     }
 }
 
-/// What the panic hook needs to put the terminal back (btop's `_crash_handler`).
-static CRASH_RESET: OnceLock<String> = OnceLock::new();
+/// What the panic hook needs to put the terminal back (btop's `_crash_handler`): the theme's reset, the options
+static CRASH_RESET: OnceLock<(String, Option<Termios>)> = OnceLock::new();
+
+/// The first panic of a thread that rtop can go on without, told at the end
+static THREAD_PANIC: OnceLock<String> = OnceLock::new();
 
 //? --------------------------------------------------- App -----------------------------------------------------------
 
@@ -352,27 +390,51 @@ impl App {
         if self.term.initialized {
             self.term.restore(&self.theme.reset);
         }
+        // eprintln! panics when the terminal is gone
+        let error = |text: &str| {
+            let _ = writeln!(
+                std::io::stderr(),
+                "\x1b[1;91mERROR: \x1b[1;97m{text}\x1b[0m"
+            );
+        };
+        if let Some(panic) = THREAD_PANIC.get() {
+            error(&format!("A thread {panic}"));
+        }
         let mut excode = if sig != -1 { sig } else { 0 };
         if let Some(problem) = self.record.as_ref().and_then(Recorder::problem) {
-            eprintln!("\x1b[1;91mERROR: \x1b[1;97m{problem}\x1b[0m");
+            error(&problem.to_string());
             excode = excode.max(1);
+        }
+        // whoever waits for rtop must see that a signal ended it
+        let quit_signal = QUIT_SIGNAL.load(Ordering::SeqCst);
+        if quit_signal != 0 {
+            set_signal(quit_signal, sig::SIG_DFL);
+            // SAFETY: raising the signal on ourselves, with its default action.
+            unsafe {
+                raise(quit_signal);
+            }
+            excode = 128 + quit_signal;
         }
         std::process::exit(excode);
     }
 
-    //* Handler for SIGTSTP; restores terminal and sends SIGSTOP
-    fn sleep(&mut self) {
-        self.term.restore(&self.theme.reset);
-        // SAFETY: raising SIGSTOP on ourselves.
-        unsafe {
-            raise(sig::SIGSTOP);
+    //* Handlers for SIGTSTP, which restores the terminal and sends SIGSTOP, and SIGCONT, which sets it up again. Returns
+    //* true when it was set up: everything must be drawn anew, as after a resize
+    fn sleep_or_resume(&mut self) -> bool {
+        let sleep = SHOULD_SLEEP.swap(false, Ordering::SeqCst);
+        if sleep {
+            self.term.restore(&self.theme.reset);
+            // SAFETY: raising SIGSTOP on ourselves.
+            unsafe {
+                raise(sig::SIGSTOP);
+            }
         }
-    }
-
-    //* Handler for SIGCONT; re-initialize terminal and force a resize event
-    fn resume(&mut self) {
-        self.term.init(self.cfg.get_b("disable_mouse"));
-        self.term_resize(true);
+        // btop sets it up in the signal handler; here nothing may be drawn between the stop and this
+        let resume = SHOULD_RESUME.swap(false, Ordering::SeqCst);
+        if sleep || resume {
+            self.term.init(self.cfg.get_b("disable_mouse"));
+        }
+        sleep || resume
     }
 
     //* Handler for SIGWINCH and general resizing events, does nothing if terminal hasn't been resized unless force=true
@@ -418,9 +480,16 @@ impl App {
                     mv::to((height / 2) + 2, (width / 2) - 10),
                 ));
 
+                // a resize, the other signals and keys end the wait at once
                 let mut got_key = false;
                 while !self.term.refresh(false) && !got_key {
-                    got_key = self.input.poll(10);
+                    if SHOULD_QUIT.load(Ordering::SeqCst) {
+                        self.clean_quit(0);
+                    }
+                    if self.sleep_or_resume() {
+                        break;
+                    }
+                    got_key = self.input.poll(1000);
                 }
                 if got_key {
                     let key = self.input.get(false, &self.draw.mouse_mappings);
@@ -611,17 +680,21 @@ fn main() {
 
     let shown = app.cfg.get_s("shown_boxes").to_string();
     if !app.cfg.set_boxes(&shown, &app.shared) {
-        app.cfg.set_boxes("cpu mem net proc", &app.shared);
-        app.cfg.set_s("shown_boxes", "cpu mem net proc");
+        app.cfg.set_default_boxes(&app.shared);
     }
 
     //? Update list of available themes and generate the selected theme
     app.theme.update_themes();
     app.theme.set_theme(&app.cfg);
-    let _ = CRASH_RESET.set(app.theme.reset.clone());
+    let _ = CRASH_RESET.set((app.theme.reset.clone(), app.term.initial_settings()));
 
     //? Setup signal handlers for CTRL-C, CTRL-Z, resume and terminal resize
     input::init();
+    if let Err(e) = app.input.listen(0, terminal_gone) {
+        app.term.restore(&app.theme.reset);
+        eprintln!("\x1b[1;91mERROR: \x1b[1;97mCannot read the keys: {e}\x1b[0m");
+        std::process::exit(1);
+    }
     let handler = signal_handler as extern "C" fn(c_int) as usize;
     for s in [
         sig::SIGINT,
@@ -631,12 +704,30 @@ fn main() {
         sig::SIGUSR1,
         sig::SIGUSR2,
     ] {
-        install_signal(s, handler);
+        set_signal(s, handler);
     }
-    // Restore the terminal before a panic message, as btop's _crash_handler does for crashes.
+    for s in sig::DEADLY {
+        // one that was ignored at the start, as SIGHUP under nohup, stays so
+        if set_signal(s, handler) == sig::SIG_IGN {
+            set_signal(s, sig::SIG_IGN);
+        }
+    }
+    // Restore the terminal before a panic message, as btop's _crash_handler does for crashes. The threads that read
+    // sensors and disks may end while rtop goes on: then the screen stays as it is.
     let default_hook = std::panic::take_hook();
+    let main_thread = std::thread::current().id();
     std::panic::set_hook(Box::new(move |info| {
-        let reset = CRASH_RESET.get().map(String::as_str).unwrap_or("\x1b[0m");
+        if std::thread::current().id() != main_thread {
+            let _ = THREAD_PANIC.set(info.to_string());
+            return;
+        }
+        let (reset, settings) = match CRASH_RESET.get() {
+            Some((reset, settings)) => (reset.as_str(), settings.as_ref()),
+            None => ("\x1b[0m", None),
+        };
+        if let Some(settings) = settings {
+            settings.apply();
+        }
         tools::raw_write(&format!(
             "{}{}{}{}{}",
             term::MOUSE_OFF,
@@ -695,14 +786,15 @@ fn main() {
     loop {
         if SHOULD_QUIT.load(Ordering::SeqCst) {
             app.clean_quit(0);
-        } else if SHOULD_SLEEP.swap(false, Ordering::SeqCst) {
-            app.sleep();
-        } else if SHOULD_RESUME.swap(false, Ordering::SeqCst) {
-            app.resume();
+        } else if app.sleep_or_resume() {
+            app.term_resize(true);
         }
         //? Hot reload config from SIGUSR2
         else if RELOAD_CONF.swap(false, Ordering::SeqCst) {
             app.init_config();
+            if app.cfg.shows_missing_gpu(&app.shared) {
+                app.cfg.set_default_boxes(&app.shared);
+            }
             app.theme.update_themes();
             app.theme.set_theme(&app.cfg);
             {
