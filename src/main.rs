@@ -10,6 +10,7 @@ mod config;
 mod config_options;
 mod draw;
 mod draw_graph;
+mod ending;
 mod input;
 mod menu;
 mod proc_keys;
@@ -18,12 +19,12 @@ mod runner;
 mod shared;
 mod text_edit;
 mod theme;
+mod toml;
 mod tools;
 mod widechar_width;
 
 use std::ffi::{OsString, c_char, c_int};
 use std::io::{IsTerminal, Write, stdout};
-use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -33,12 +34,13 @@ use collect::replay::{Collectors, Recorded, Recorder, Replay};
 use collect::{CpuCollector, GpuCollector, MemCollector, NetCollector, ProcCollector};
 use config::Config;
 use draw::{Draw, Env};
+use ending::End;
 use input::Input;
 use menu::Menu;
 use runner::{RunConf, Runner};
 use shared::{GPU_SUPPORT, Shared};
 use theme::Theme;
-use tools::{Term, Termios, cout, isint, mv, term};
+use tools::{Term, cout, isint, mv, term};
 
 //* btop.cpp `Global` strings used here
 const FG_WHITE: &str = "\x1b[1;97m";
@@ -72,6 +74,7 @@ mod sig {
     pub const SIGWINCH: i32 = 28;
     pub const SIGUSR1: i32 = 30;
     pub const SIGUSR2: i32 = 31;
+    pub const SA_ONSTACK: i32 = 0x0001;
     #[repr(C)]
     pub struct SigAction {
         pub sa_sigaction: usize,
@@ -96,6 +99,7 @@ mod sig {
     pub const SIGWINCH: i32 = 28;
     pub const SIGUSR1: i32 = 10;
     pub const SIGUSR2: i32 = 12;
+    pub const SA_ONSTACK: i32 = 0x0800_0000;
     #[repr(C)]
     pub struct SigAction {
         pub sa_sigaction: usize,
@@ -128,8 +132,9 @@ extern "C" fn signal_handler(sig: c_int) {
             // quit in order; when the main loop is stuck, the next of them ends rtop at once
             QUIT_SIGNAL.store(sig, Ordering::SeqCst);
             SHOULD_QUIT.store(true, Ordering::SeqCst);
+            let now = signal_ends as extern "C" fn(c_int) as usize;
             for s in sig::DEADLY {
-                set_signal(s, sig::SIG_DFL);
+                set_signal(s, now);
             }
             input::interrupt();
         }
@@ -154,6 +159,21 @@ extern "C" fn signal_handler(sig: c_int) {
     }
 }
 
+/// A crash, or the second signal that asks rtop to end while the main loop is stuck: give the terminal back, say why, and die
+/// of the same signal, so that whoever waits for rtop and the system's crash report see it
+extern "C" fn signal_ends(sig: c_int) {
+    ending::on_signal(if sig::DEADLY.contains(&sig) {
+        End::Asked(sig)
+    } else {
+        End::Crash(sig)
+    });
+    set_signal(sig, sig::SIG_DFL);
+    // SAFETY: the signal waits until this handler returns.
+    unsafe {
+        raise(sig);
+    }
+}
+
 /// The keys' terminal is gone. SIGHUP tells the same, unless it is ignored, as under nohup
 fn terminal_gone() {
     QUIT_SIGNAL.store(sig::SIGHUP, Ordering::SeqCst);
@@ -163,18 +183,57 @@ fn terminal_gone() {
 
 /// Set the handler of a signal and give the one before. Async-signal-safe.
 fn set_signal(signum: i32, handler: usize) -> usize {
-    // SAFETY: a zeroed sigaction (empty mask, no flags, so no SA_RESTART) with a plain handler, or SIG_DFL.
+    // SAFETY: a zeroed sigaction (empty mask, no SA_RESTART) with a plain handler, or SIG_DFL.
     unsafe {
         let mut act: sig::SigAction = std::mem::zeroed();
         let mut old: sig::SigAction = std::mem::zeroed();
         act.sa_sigaction = handler;
+        // a stack that is full has no room for a handler; Rust gives each thread another one for this
+        act.sa_flags = sig::SA_ONSTACK;
         sigaction(signum, &act, &mut old);
         old.sa_sigaction
     }
 }
 
-/// What the panic hook needs to put the terminal back (btop's `_crash_handler`): the theme's reset, the options
-static CRASH_RESET: OnceLock<(String, Option<Termios>)> = OnceLock::new();
+fn handle_signals() {
+    let handler = signal_handler as extern "C" fn(c_int) as usize;
+    for s in [
+        sig::SIGINT,
+        sig::SIGTSTP,
+        sig::SIGCONT,
+        sig::SIGWINCH,
+        sig::SIGUSR1,
+        sig::SIGUSR2,
+    ] {
+        set_signal(s, handler);
+    }
+    for s in sig::DEADLY {
+        // one that was ignored at the start, as SIGHUP under nohup, stays so
+        if set_signal(s, handler) == sig::SIG_IGN {
+            set_signal(s, sig::SIG_IGN);
+        }
+    }
+    let ends = signal_ends as extern "C" fn(c_int) as usize;
+    for (s, _) in ending::CRASHES {
+        set_signal(s, ends);
+    }
+}
+
+/// Give the terminal back before a panic's message, as btop's _crash_handler does for crashes. The threads that read sensors
+/// and disks may end while rtop goes on: then the screen stays as it is, and `clean_quit` tells
+fn handle_panics() {
+    let default_hook = std::panic::take_hook();
+    let main_thread = std::thread::current().id();
+    std::panic::set_hook(Box::new(move |info| {
+        if std::thread::current().id() != main_thread {
+            let _ = THREAD_PANIC.set(info.to_string());
+            return;
+        }
+        ending::on_panic();
+        default_hook(info);
+        ending::say(End::Panic);
+    }));
+}
 
 /// The first panic of a thread that rtop can go on without, told at the end
 static THREAD_PANIC: OnceLock<String> = OnceLock::new();
@@ -201,8 +260,24 @@ struct App {
     low_color: bool,
     /// `--filter`
     filter: Option<String>,
-    /// btop's config folder, taken over from as long as rtop has no config of its own
-    btop_dir: Option<PathBuf>,
+    /// Mistakes in rtop.toml that the user has not seen yet
+    reports: Vec<String>,
+    /// Those that were printed at the start
+    seen: Vec<String>,
+}
+
+/// <text> without what a terminal would obey: it may quote a file
+fn visible(text: &str) -> String {
+    let shown = |c: char| {
+        let code = c.is_control().then(|| c.escape_default());
+        code.into_iter()
+            .flatten()
+            .chain((!c.is_control()).then_some(c))
+    };
+    String::from_utf8_lossy(&tools::to_bytes(text))
+        .chars()
+        .flat_map(shown)
+        .collect()
 }
 
 fn time_ms() -> u64 {
@@ -371,10 +446,14 @@ impl App {
     fn init_config(&mut self) {
         self.cfg.init_conf = true;
         let mut load_warnings = Vec::new();
-        {
+        if let Some(f) = self.cfg.conf_file.clone() {
             let (term, shared) = (&self.term, &self.shared);
-            self.cfg
-                .load_or_take_over(self.btop_dir.as_deref(), &mut load_warnings, term, shared);
+            self.cfg.load(&f, &mut load_warnings, term, shared);
+        }
+        // btop logs these. Those of its own format are not shown, those of rtop.toml are
+        if self.cfg.has_toml() {
+            load_warnings.retain(|w| !self.seen.contains(w));
+            self.reports.append(&mut load_warnings);
         }
         let lowcolor = if self.low_color {
             true
@@ -388,12 +467,23 @@ impl App {
         self.cfg.init_conf = false;
     }
 
+    /// Say what is wrong in the config file, on the terminal's own screen
+    fn print_reports(&mut self) {
+        let mut err = std::io::stderr();
+        for report in &self.reports {
+            let _ = writeln!(err, "\x1b[1;33mrtop:\x1b[0m {}", visible(report));
+        }
+        self.seen.append(&mut self.reports);
+    }
+
     //* Exit handler; stops threads, restores terminal and saves config changes
     fn clean_quit(&mut self, sig: i32) -> ! {
-        self.cfg.save_on_exit();
+        let saved = self.cfg.save_on_exit();
         if self.term.initialized {
             self.term.restore(&self.theme.reset);
         }
+        self.reports.extend(saved.err());
+        self.print_reports();
         // eprintln! panics when the terminal is gone
         let error = |text: &str| {
             let _ = writeln!(
@@ -411,6 +501,13 @@ impl App {
         }
         // whoever waits for rtop must see that a signal ended it
         let quit_signal = QUIT_SIGNAL.load(Ordering::SeqCst);
+        if !self.cfg.own {
+            ending::say_nothing(); // as btop
+        } else if quit_signal != 0 {
+            ending::say(End::Asked(quit_signal));
+        } else {
+            ending::say(End::Quit);
+        }
         if quit_signal != 0 {
             set_signal(quit_signal, sig::SIG_DFL);
             // SAFETY: raising the signal on ourselves, with its default action.
@@ -559,6 +656,7 @@ fn main() {
         return;
     }
 
+    ending::begin();
     let mut app = App {
         cfg: Config::new(),
         theme: Theme::new(),
@@ -577,7 +675,8 @@ fn main() {
         menu: Menu::with_look(!draw::looks_like_btop()),
         low_color: cli.low_color,
         filter: cli.filter.clone(),
-        btop_dir: None,
+        reports: Vec::new(),
+        seen: Vec::new(),
     };
 
     app.cfg.own = !draw::looks_like_btop();
@@ -590,14 +689,18 @@ fn main() {
         if let Some(f) = &cli.config_file {
             app.cfg.conf_file = Some(f.clone());
         } else if let Some(dir) = config_dir {
-            app.cfg.conf_file = Some(dir.join("rtop.conf"));
+            if app.cfg.own {
+                app.cfg
+                    .use_toml(&dir, btop_dir.as_deref(), &mut app.reports);
+            } else {
+                app.cfg.conf_file = Some(dir.join("rtop.conf"));
+            }
             // If necessary create the user theme directory
             let user_themes = dir.join("themes");
             let themes_there =
                 user_themes.exists() || std::fs::create_dir_all(&user_themes).is_ok();
             app.theme.user_theme_dir = themes_there.then_some(user_themes);
             app.cfg.conf_dir = Some(dir);
-            app.btop_dir = btop_dir;
         }
     }
 
@@ -606,6 +709,7 @@ fn main() {
 
     //? Config init
     app.init_config();
+    app.print_reports();
 
     //? Fixtures; before the terminal is set up, so that a bad one is reported plainly
     match (
@@ -628,9 +732,20 @@ fn main() {
         setlocale(LC_TIME, c"C".as_ptr());
     }
 
+    //? Setup signal handlers for CTRL-C, CTRL-Z, resume and terminal resize; before the terminal is taken, so that whatever
+    //? ends rtop gives it back
+    input::init();
+    handle_signals();
+    handle_panics();
+    if app.cfg.own {
+        ending::start_keeper();
+    }
+
     //? Initialize terminal and set options
     if !app.term.init(app.cfg.get_b("disable_mouse")) {
-        app.cfg.save_on_exit();
+        app.reports.extend(app.cfg.save_on_exit().err());
+        app.print_reports();
+        ending::say_nothing();
         eprintln!(
             "\x1b[1;91mERROR: \x1b[1;97mNo tty detected!\nrtop needs an interactive shell to run.\x1b[0m"
         );
@@ -660,8 +775,10 @@ fn main() {
             t_count += 1;
             if t_count == 100 {
                 // btop's clean_quit(1): the config is loaded, so it is saved as on any other exit
-                app.cfg.save_on_exit();
+                app.reports.extend(app.cfg.save_on_exit().err());
                 app.term.restore(&app.theme.reset);
+                app.print_reports();
+                ending::say_nothing();
                 eprintln!("\x1b[1;91mERROR: \x1b[1;97mFailed to get size of terminal!\x1b[0m");
                 std::process::exit(1);
             }
@@ -697,59 +814,13 @@ fn main() {
     //? Update list of available themes and generate the selected theme
     app.theme.update_themes();
     app.theme.set_theme(&app.cfg);
-    let _ = CRASH_RESET.set((app.theme.reset.clone(), app.term.initial_settings()));
 
-    //? Setup signal handlers for CTRL-C, CTRL-Z, resume and terminal resize
-    input::init();
     if let Err(e) = app.input.listen(0, terminal_gone) {
         app.term.restore(&app.theme.reset);
+        ending::say_nothing();
         eprintln!("\x1b[1;91mERROR: \x1b[1;97mCannot read the keys: {e}\x1b[0m");
         std::process::exit(1);
     }
-    let handler = signal_handler as extern "C" fn(c_int) as usize;
-    for s in [
-        sig::SIGINT,
-        sig::SIGTSTP,
-        sig::SIGCONT,
-        sig::SIGWINCH,
-        sig::SIGUSR1,
-        sig::SIGUSR2,
-    ] {
-        set_signal(s, handler);
-    }
-    for s in sig::DEADLY {
-        // one that was ignored at the start, as SIGHUP under nohup, stays so
-        if set_signal(s, handler) == sig::SIG_IGN {
-            set_signal(s, sig::SIG_IGN);
-        }
-    }
-    // Restore the terminal before a panic message, as btop's _crash_handler does for crashes. The threads that read
-    // sensors and disks may end while rtop goes on: then the screen stays as it is.
-    let default_hook = std::panic::take_hook();
-    let main_thread = std::thread::current().id();
-    std::panic::set_hook(Box::new(move |info| {
-        if std::thread::current().id() != main_thread {
-            let _ = THREAD_PANIC.set(info.to_string());
-            return;
-        }
-        let (reset, settings) = match CRASH_RESET.get() {
-            Some((reset, settings)) => (reset.as_str(), settings.as_ref()),
-            None => ("\x1b[0m", None),
-        };
-        if let Some(settings) = settings {
-            settings.apply();
-        }
-        tools::raw_write(&format!(
-            "{}{}{}{}{}",
-            term::MOUSE_OFF,
-            term::CLEAR,
-            reset,
-            term::NORMAL_SCREEN,
-            term::SHOW_CURSOR
-        ));
-        default_hook(info);
-    }));
-
     //? Calculate sizes of all boxes
     let presets = app.cfg.get_s("presets").to_string();
     app.cfg.presets_valid(&presets);
@@ -802,6 +873,7 @@ fn main() {
         }
         //? Hot reload config from SIGUSR2
         else if RELOAD_CONF.swap(false, Ordering::SeqCst) {
+            app.reports.clear();
             app.init_config();
             if app.cfg.shows_missing_gpu(&app.shared) {
                 app.cfg.set_default_boxes(&app.shared);

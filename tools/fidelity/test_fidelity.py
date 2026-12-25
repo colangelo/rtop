@@ -423,3 +423,27 @@ def test_only_a_moving_reference_is_shot_again(monkeypatch, outcomes, command, c
     monkeypatch.setattr(f.sys, "argv", ["fidelity.py", command])
     assert f.main() == code
     assert len(outcomes) - len(left) == runs
+
+
+# ---------- pauses ----------
+
+def test_a_key_is_answered_when_the_screen_has_changed_and_stands_still():
+    shots = iter(["menu", "menu", "me", "menu 2", "menu 2", "menu 2"])
+    assert f.answered(lambda: next(shots), "menu", pause=0)
+    assert next(shots, None) is None, "it waits for three equal shots, not for the half-drawn one"
+
+
+def test_a_key_that_shows_nothing_gets_the_whole_pause():
+    assert not f.answered(lambda: "menu", "menu", limit=0.05, pause=0.001)
+
+
+@pytest.mark.parametrize(("conf", "exact", "interval"), [
+    ("update_ms = 2000", False, 1.1),       # the mask needs shots that far apart
+    ("update_ms = 2000", True, 0.55),       # 5 shots over 2.2 s: one update is among them
+    ("update_ms = 100", True, 0.2),
+    ("update_ms = 8000", True, 1.1),        # never longer than without --exact
+    ("update_ms = 86400000", True, 0.2),    # no update comes
+    ("", True, 1.1),
+])
+def test_exact_shots_span_one_update(conf, exact, interval):
+    assert f.shot_interval(conf, exact, 5) == pytest.approx(interval)

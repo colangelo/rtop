@@ -477,7 +477,9 @@ impl Menu {
                 "save_config_on_exit" if !cfg.get_b("save_config_on_exit") => {
                     let old_write_new = cfg.write_new;
                     cfg.write_new = true;
-                    cfg.write();
+                    if let Err(why) = cfg.write() {
+                        st.warnings = why;
+                    }
                     cfg.write_new = old_write_new;
                 }
                 "disable_mouse" => effects.mouse = Some(!cfg.get_b("disable_mouse")),

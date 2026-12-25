@@ -98,7 +98,7 @@ pub fn parse(args: &[OsString], tty: bool, out: &mut dyn Write) -> Result<Cli, i
     while let Some(arg) = it.next() {
         match arg.to_str().unwrap_or("") {
             "--default-config" => {
-                default_config(tty, out);
+                default_config(!crate::draw::looks_like_btop(), tty, out);
                 return Err(0);
             }
             "-h" | "--help" => {
@@ -164,10 +164,14 @@ pub fn parse(args: &[OsString], tty: bool, out: &mut dyn Write) -> Result<Cli, i
 }
 
 /// Print the default config: the command line is read before any config file, so these are the defaults
-pub fn default_config(tty: bool, out: &mut dyn Write) {
-    let mut config = Config::new();
-    config.own = !crate::draw::looks_like_btop();
-    let config = config.current_config();
+///
+/// `own`: rtop.toml, else btop's format
+pub fn default_config(own: bool, tty: bool, out: &mut dyn Write) {
+    let config = if own {
+        crate::config::own_file::default_text()
+    } else {
+        Config::new().current_config()
+    };
     if !tty {
         let _ = out.write_all(config.as_bytes());
         return;
@@ -175,7 +179,11 @@ pub fn default_config(tty: bool, out: &mut dyn Write) {
     let mut buffer = String::new();
     // The config ends in `\n`: without it, no empty line is added at the very end
     for line in config.strip_suffix('\n').unwrap_or(&config).split('\n') {
-        if line.starts_with('#') {
+        // in our own format a setting is a comment without a space, and [section] has no value
+        let is_note = line.starts_with("# ") || line == "#" || (!own && line.starts_with('#'));
+        if own && line.trim_start_matches('#').starts_with('[') {
+            buffer += &format!("{BOLD}{line}{RESET}\n");
+        } else if is_note {
             buffer += &format!("{BOLD_BRIGHT_BLACK}{line}{RESET}\n");
         } else if let Some((name, value)) = line.split_once('=') {
             buffer += &format!("{BOLD_YELLOW}{name}{RESET}={BOLD_GREEN}{value}{RESET}\n");
@@ -331,10 +339,17 @@ mod tests {
     #[test]
     fn coloured_default_config() {
         let mut out = Vec::new();
-        default_config(true, &mut out);
+        default_config(false, true, &mut out);
         let out = String::from_utf8(out).unwrap();
         assert!(out.starts_with("\x1b[1;90m#? Config file for btop v.1.4.8\x1b[0m\n\n"));
         assert!(out.contains("\n\x1b[1;33mupdate_ms \x1b[0m=\x1b[1;32m 2000\x1b[0m\n"));
         assert!(!out.ends_with("\n\n"));
+
+        let mut out = Vec::new();
+        default_config(true, true, &mut out);
+        let out = String::from_utf8(out).unwrap();
+        assert!(out.starts_with("\x1b[1;90m# rtop's settings"));
+        assert!(out.contains("\n\x1b[1m[cpu]\x1b[0m\n"));
+        assert!(out.contains("\n\x1b[1;33m#update_ms \x1b[0m=\x1b[1;32m 2000\x1b[0m\n"));
     }
 }

@@ -180,6 +180,43 @@ def tmux(server: str, *args: str, check: bool = True) -> subprocess.CompletedPro
     return done
 
 
+class Control:
+    """One tmux client that runs all commands of a capture. A program started for each of them, some hundred for one row,
+    costs a Mac with a virus scanner more than btop and rtop do."""
+
+    def __init__(self, session: str) -> None:
+        self.proc = subprocess.Popen(["tmux", "-L", session, "-C", "attach-session", "-f", "no-output,ignore-size", "-t", session],
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.answer("attach-session")
+
+    def __call__(self, *args: str) -> str:
+        self.proc.stdin.write((shlex.join(args) + "\n").encode())
+        self.proc.stdin.flush()
+        return self.answer(args[0])
+
+    def answer(self, command: str) -> str:
+        """What stands between %begin and the %end or %error of the same number; all other lines are news of the session."""
+        lines: list[bytes] | None = None
+        number: list[bytes] = []
+        for line in self.proc.stdout:
+            line = line.removesuffix(b"\n")
+            if lines is None:
+                if line.startswith(b"%begin "):
+                    lines, number = [], line.split()[1:3]
+            elif line.startswith((b"%end ", b"%error ")) and line.split()[1:3] == number:
+                text = "".join(part.decode() + "\n" for part in lines)
+                if line.startswith(b"%error "):
+                    raise CaptureError(f"tmux {command}: {text.strip()}")
+                return text
+            else:
+                lines.append(line)
+        raise CaptureError(f"tmux ended during {command}")
+
+    def close(self) -> None:
+        self.proc.stdin.close()
+        self.proc.wait(10)
+
+
 class CaptureError(Exception):
     """The command could not be started or died before the shots were taken."""
 
@@ -227,9 +264,9 @@ def prepare(cmd: str, conf: Path | None, out: Path, sets: list[str] = ()) -> str
     return cmd
 
 
-def pane_state(session: str) -> list[str]:
+def pane_state(run: Callable[..., str]) -> list[str]:
     fmt = "#{pane_dead} #{pane_dead_status} #{alternate_on} #{cursor_flag}"
-    return tmux(session, "display-message", "-p", "-t", session, fmt).stdout.split()
+    return run("display-message", "-p", fmt).split()
 
 
 def settled(shoot: Callable[[], str], pause: float = 0.03, tries: int = 40, equal: int = 5) -> str:
@@ -246,6 +283,27 @@ def settled(shoot: Callable[[], str], pause: float = 0.03, tries: int = 40, equa
     return text
 
 
+def answered(shoot: Callable[[], str], before: str, limit: float = 0.5, pause: float = 0.03, equal: int = 3) -> bool:
+    """True once the screen is not <before> any more and stands still for <equal> shots; False when a key has shown nothing
+    after <limit> seconds. Only for a screen that nothing but a key changes: with live boxes an update would pass for the answer."""
+    end = time.monotonic() + limit
+    while time.monotonic() < end:
+        time.sleep(pause)
+        if shoot() != before and settled(shoot, pause, tries=8 * equal, equal=equal) != before:
+            return True
+    return False
+
+
+def shot_interval(conf: str, exact: bool, shots: int) -> float:
+    """Seconds between shots. 1.1 where the mask is made from what changes between them. With --exact all cells count and
+    the shots only have to span one update, which must leave the screen as it is; with none in sight, 0.2 s apart."""
+    ms = re.search(r"^update_ms\s*=\s*(\d+)", conf, re.M)
+    if not exact or not ms or shots < 2:
+        return 1.1
+    seconds = int(ms[1]) / 1000
+    return 0.2 if seconds > 3600 else min(1.1, max(0.2, 1.1 * seconds / (shots - 1)))
+
+
 def wait_read(tty: str, limit: float = 20, pause: float = 0.05) -> bool:
     """Wait until the program on <tty> has read what was typed. btop and rtop take all that waits as one key, and drop it
     when they know no such key: a key pressed while a busy Mac still holds up the one before is lost with it."""
@@ -260,47 +318,63 @@ def wait_read(tty: str, limit: float = 20, pause: float = 0.05) -> bool:
         os.close(fd)
 
 
-def capture(cmd: str, width: int, height: int, out: Path, shots: int, warmup: float, interval: float,
+def capture(cmd: str, width: int, height: int, out: Path, shots: int, warmup: float, interval: float | None,
             env: dict[str, str], keys: list[str], conf: Path | None = None, sets: list[str] = (),
-            start: tuple[int, int] | None = None, quit_key: str | None = None, still: float = 0) -> list[Path]:
-    """Shoot cmd at width x height. start: open the pane at that size first, then resize-window to width x height.
+            start: tuple[int, int] | None = None, quit_key: str | None = None, still: float = 0,
+            exact: bool = False, after: float = 0) -> list[Path]:
+    """Shoot cmd at width x height. interval: None takes shot_interval's. start: open the pane at that size first, then resize-window to width x height.
+    after: seconds to wait once the last key is read, on top of the usual.
     still: after the warm-up wait until the screen has not changed for 2 s, <still> seconds at most.
     quit_key: after the shots, send it and record the exit status and the screen state the program left."""
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("shot*.ans"):
         old.unlink()
     cmd = prepare(cmd, conf, out, sets)
+    settings = (out / "btop.conf").read_text() if conf else ""
+    if interval is None:
+        interval = shot_interval(settings, exact, shots)
+    only_keys = exact and re.search(r'^shown_boxes\s*=\s*""', settings, re.M)  # no box: only a key changes the screen
     session = f"rtopfid-{os.getpid()}-{out.name}"  # its own tmux server too, so captures can run side by side
     envs = " ".join(f"{k}={shlex.quote(v)}" for k, v in env.items())
     sw, sh = start or (width, height)
     tmux(session, "new-session", "-d", "-s", session, "-x", str(sw), "-y", str(sh), "-c", os.getcwd(), f"env {envs} {cmd}")
-    paths, quit_state = [], None
+    paths, quit_state, run = [], None, None
     try:
-        tmux(session, "resize-window", "-t", session, "-x", str(sw), "-y", str(sh), check=False)
+        run = Control(session)
+        run("resize-window", "-x", str(sw), "-y", str(sh))
         time.sleep(warmup)
         if start:
-            tmux(session, "resize-window", "-t", session, "-x", str(width), "-y", str(height))
+            run("resize-window", "-x", str(width), "-y", str(height))
             time.sleep(warmup)
-        shoot = lambda: tmux(session, "capture-pane", "-t", session, "-e", "-p", "-N").stdout
+        shoot = lambda: run("capture-pane", "-e", "-p", "-N")
+        end = time.monotonic() + 20  # a busy Mac may take longer than the warm-up to draw anything
+        while time.monotonic() < end and not shoot().strip() and pane_state(run)[:1] != ["1"]:
+            time.sleep(0.1)
         end, since, before = time.monotonic() + still, time.monotonic(), shoot() if still else ""
         while time.monotonic() < end and time.monotonic() - since < 2:
             time.sleep(0.1)
             if (now := shoot()) != before:
                 since, before = time.monotonic(), now
-        tty = tmux(session, "display-message", "-p", "-t", session, "#{pane_tty}").stdout.strip()
-        for k in keys:
-            tmux(session, "send-keys", "-t", session, k)
-            time.sleep(0.5)
+        tty = run("display-message", "-p", "#{pane_tty}").strip()
+        shown = False
+        for n, k in enumerate(keys, 1):
+            before = shoot() if only_keys else ""
+            run("send-keys", k)
+            if only_keys:  # on a busy Mac half a frame may stand for a while: after the last key wait 0.4 s
+                shown = answered(shoot, before, equal=3 if n < len(keys) else 14)
+            else:
+                time.sleep(0.5)
             if not wait_read(tty):
                 raise CaptureError(f"{cmd!r} did not read the key {k!r}")
-        if keys:
+        if keys and not shown:
             time.sleep(1)  # btop on a busy Mac may take longer than 0.5 s to show what the last one did
+        time.sleep(after)
         for n in range(shots):
             if n:
                 time.sleep(interval)
-            st = pane_state(session)
+            st = pane_state(run)
             if st and st[0] == "1":
-                pane = tmux(session, "capture-pane", "-t", session, "-p").stdout
+                pane = run("capture-pane", "-p")
                 last = [line for line in pane.splitlines() if line.strip()][-5:]
                 raise CaptureError(f"{cmd!r} exited with status {st[1] if len(st) > 1 else '?'} before shot {n}; "
                                    "last lines:\n  " + "\n  ".join(last))
@@ -309,11 +383,11 @@ def capture(cmd: str, width: int, height: int, out: Path, shots: int, warmup: fl
             p.write_text(text)
             paths.append(p)
         if quit_key:
-            tmux(session, "send-keys", "-t", session, quit_key)
+            run("send-keys", quit_key)
             quit_state = {"exited": False}
             for _ in range(50):
                 time.sleep(0.1)
-                st = pane_state(session)
+                st = pane_state(run)
                 if st and st[0] == "1":
                     quit_state = {"exited": True, "status": int(st[1]), "alt_screen": st[2] == "1",
                                   "cursor_visible": st[3] == "1"}
@@ -321,6 +395,8 @@ def capture(cmd: str, width: int, height: int, out: Path, shots: int, warmup: fl
     finally:
         sock = tmux(session, "display-message", "-p", "#{socket_path}", check=False).stdout.strip()
         tmux(session, "kill-server", check=False)
+        if run:
+            run.close()
         if sock:
             Path(sock).unlink(missing_ok=True)
     (out / "meta.json").write_text(json.dumps({"cmd": cmd, "width": width, "height": height, "start": start,
@@ -804,7 +880,7 @@ def add_capture_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--size", type=size, default=(120, 40), help="WxH to shoot at (default 120x40)")
     p.add_argument("--shots", type=int, default=5)
     p.add_argument("--warmup", type=float, default=3.0, help="seconds before the first shot (and after a resize)")
-    p.add_argument("--interval", type=float, default=1.1, help="seconds between shots")
+    p.add_argument("--interval", type=float, help="seconds between shots (default 1.1; with --exact so that they span one update)")
     p.add_argument("--env", action="append", help="KEY=VALUE for the child (repeatable)")
     p.add_argument("--keys", action="append", default=[], help="tmux send-keys before capturing (repeatable)")
     p.add_argument("--conf", type=Path, help="config file; each side gets its own copy, named by {conf} in the command")
@@ -812,6 +888,8 @@ def add_capture_args(p: argparse.ArgumentParser) -> None:
                    help="override a config key in both copies, e.g. --set color_theme=nord (repeatable)")
     p.add_argument("--still", type=float, default=0, metavar="SECONDS",
                    help="after the warm-up wait, at most SECONDS, until the screen has not changed for 2 s: a replay that plays its lines")
+    p.add_argument("--after", type=float, default=0, metavar="SECONDS",
+                   help="wait so much longer after the last key: for what comes only with an update")
     p.add_argument("--quit", dest="quit_key", help="after the shots send this key (e.g. q) and record how it exits")
 
 
@@ -895,7 +973,7 @@ def _main() -> int:
     if a.cmd == "capture":
         w, h = a.size
         capture(a.command, w, h, a.out, a.shots, a.warmup, a.interval, env_from(a), a.keys, a.conf, a.sets,
-                a.start, a.quit_key, a.still)
+                a.start, a.quit_key, a.still, after=a.after)
         return 0
     if a.cmd == "run":
         w, h = a.size
@@ -905,7 +983,7 @@ def _main() -> int:
         # side by side: twice as fast, and both see the same machine state
         with ThreadPoolExecutor(2) as pool:
             jobs = [pool.submit(capture, cmd, w, h, a.out / side, a.shots, a.warmup, a.interval, env, a.keys, a.conf,
-                                a.sets, start, a.quit_key, a.still)
+                                a.sets, start, a.quit_key, a.still, a.mode == "exact", a.after)
                     for side, cmd, start in (("ref", a.ref_cmd, a.ref_from), ("got", a.got_cmd, a.got_from))]
         for j in jobs:
             j.result()

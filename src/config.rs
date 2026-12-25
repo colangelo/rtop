@@ -13,6 +13,9 @@ use std::path::{Path, PathBuf};
 use crate::shared::{GPU_SUPPORT, Shared};
 use crate::tools::{Term, from_bytes, isbool, isint, ssplit, stobool, to_bytes, trim};
 
+#[path = "config_toml.rs"]
+pub mod own_file;
+
 pub const VERSION: &str = "1.4.8";
 
 /// The same number on macOS and Linux
@@ -81,6 +84,22 @@ fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         let _ = std::fs::remove_file(&new_path);
         std::fs::write(&path, bytes)
     })
+}
+
+/// Write <bytes> to a file that is not there yet. Root gives it to the owner of its folder, who else could not save
+fn create_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write as _;
+    use std::os::unix::fs::{MetadataExt, fchown};
+    let mut file = std::fs::File::create(path)?;
+    file.write_all(bytes)?;
+    let there = path.canonicalize()?;
+    if let Some(folder) = there.parent().and_then(|dir| dir.metadata().ok()) {
+        let new = file.metadata()?;
+        if new.uid() == 0 && folder.uid() != 0 {
+            let _ = fchown(&file, Some(folder.uid()), Some(folder.gid()));
+        }
+    }
+    Ok(())
 }
 
 /// What `cycle_preset` did, for the key handler
@@ -586,7 +605,7 @@ pub const OWN_STRINGS: &[(&str, &str, &str)] = &[
     (
         "version_style",
         "#* Style of rtop's name and version on the cpu box: \"none\", \"bold\", \"italic\" or \"bold italic\". btop has no such setting.",
-        "bold",
+        "bold italic",
     ),
 ];
 
@@ -772,6 +791,8 @@ pub struct Config {
     pub current_preset: Option<i32>,
     /// btop's `Global::init_conf`: true while `init_config` loads the file
     pub init_conf: bool,
+    /// Set while the file is an rtop.toml
+    toml: Option<own_file::Kept>,
 }
 
 impl Default for Config {
@@ -810,6 +831,7 @@ impl Config {
             ],
             current_preset: None,
             init_conf: false,
+            toml: None,
         }
     }
 
@@ -843,6 +865,11 @@ impl Config {
         if !self.write_new && (described(name) || own()) {
             self.write_new = true;
         }
+    }
+
+    /// The file is an rtop.toml
+    pub fn has_toml(&self) -> bool {
+        self.toml.is_some()
     }
 
     pub fn has_key(&self, name: &str) -> bool {
@@ -1103,6 +1130,7 @@ impl Config {
     pub fn set_default_boxes(&mut self, shared: &Shared) {
         self.set_boxes("cpu mem net proc", shared);
         self.set_s("shown_boxes", "cpu mem net proc");
+        self.not_changed("shown_boxes");
     }
 
     //* Toggle box and update config string shown_boxes
@@ -1132,6 +1160,10 @@ impl Config {
         shared: &Shared,
     ) {
         if conf_file.as_os_str().is_empty() {
+            return;
+        }
+        if self.own && own_file::is_toml(conf_file) {
+            self.load_toml(conf_file, load_warnings);
             return;
         }
         let bytes = match std::fs::read(conf_file) {
@@ -1271,27 +1303,6 @@ impl Config {
         Some(base.join("btop")).filter(|dir| dir.is_dir())
     }
 
-    /// Load `conf_file`; without one, take over `btop.conf` as it is. What is saved goes to `conf_file` either way.
-    pub fn load_or_take_over(
-        &mut self,
-        btop_dir: Option<&Path>,
-        load_warnings: &mut Vec<String>,
-        term: &Term,
-        shared: &Shared,
-    ) {
-        let Some(file) = self.conf_file.clone() else {
-            return;
-        };
-        let btops = btop_dir.map(|dir| dir.join("btop.conf"));
-        match btops.filter(|f| f.is_file() && !file.exists()) {
-            Some(btops) => {
-                self.load(&btops, load_warnings, term, shared);
-                self.write_new = true;
-            }
-            None => self.load(&file, load_warnings, term, shared),
-        }
-    }
-
     /// Returns a valid config dir (rtop's: `$XDG_CONFIG_HOME/rtop` or `$HOME/.config/rtop`), creating it if it is
     /// missing. The dir might be read only: a warning is printed, but the path is returned anyway.
     pub fn get_config_dir() -> Option<PathBuf> {
@@ -1377,22 +1388,28 @@ impl Config {
     }
 
     //* Write the config file to disk, if anything calls for it
-    pub fn write(&self) {
+    //* An rtop.toml says what went wrong
+    pub fn write(&mut self) -> Result<(), String> {
         let Some(conf_file) = &self.conf_file else {
-            return;
+            return Ok(());
         };
+        if self.toml.is_some() {
+            return self.save_toml();
+        }
         if conf_file.as_os_str().is_empty() || !self.write_new {
-            return;
+            return Ok(());
         }
         // btop ignores a failure here
         let _ = replace_file(conf_file, &to_bytes(&self.current_config()));
+        Ok(())
     }
 
     /// The config part of btop's `clean_quit`
-    pub fn save_on_exit(&self) {
+    pub fn save_on_exit(&mut self) -> Result<(), String> {
         if self.get_b("save_config_on_exit") {
-            self.write();
+            return self.write();
         }
+        Ok(())
     }
 
     /// Set key `name` from its text, validated as btop validates a value typed in the options menu. The error is
@@ -1503,35 +1520,6 @@ mod tests {
                 d.0
             );
         }
-    }
-
-    #[test]
-    fn first_start_takes_over_btop_conf() {
-        let dir = std::env::temp_dir().join(format!("rtop-cfg-first-{}", std::process::id()));
-        let (btop, rtop) = (dir.join("btop"), dir.join("rtop"));
-        std::fs::create_dir_all(&btop).unwrap();
-        std::fs::create_dir_all(&rtop).unwrap();
-        let (theirs, ours) = (btop.join("btop.conf"), rtop.join("rtop.conf"));
-        let text = "#? Config file for btop v.1.4.8\nupdate_ms = 1500\ncolor_theme = \"nord\"\n";
-        std::fs::write(&theirs, text).unwrap();
-        let start = |btop_dir: Option<&Path>| {
-            let mut c = Config::new();
-            c.init_conf = true;
-            c.conf_file = Some(ours.clone());
-            c.load_or_take_over(btop_dir, &mut Vec::new(), &Term::new(), &Shared::default());
-            c
-        };
-        assert_eq!(start(None).get_i("update_ms"), 2000);
-        let mut c = start(Some(&btop));
-        assert_eq!(c.get_i("update_ms"), 1500);
-        assert_eq!(c.get_s("color_theme"), "nord");
-        // what changes is saved in rtop's file, and btop's stays as it was
-        c.set_i("update_ms", 700);
-        c.save_on_exit();
-        assert_eq!(std::fs::read_to_string(&theirs).unwrap(), text);
-        // from then on rtop's own file counts
-        assert_eq!(start(Some(&btop)).get_i("update_ms"), 700);
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -1660,7 +1648,7 @@ mod tests {
             assert_eq!(w.len(), 2, "{wrong}: {w:?}");
             assert_eq!(
                 (c.get_s("version_color"), c.get_s("version_style")),
-                ("orange", "bold")
+                ("orange", "bold italic")
             );
         }
         let names: Vec<&str> = VERSION_COLORS.iter().map(|e| e.0).collect();
@@ -1683,7 +1671,7 @@ mod tests {
         let (term, shared) = screen(200, 60);
         c.load(&f, &mut Vec::new(), &term, &shared);
         c.conf_file = Some(f.clone());
-        c.write();
+        c.write().unwrap();
         let written = std::fs::read(&f).unwrap();
         let _ = std::fs::remove_file(&f);
         let written: Vec<&[u8]> = written.split(|&b| b == b'\n').collect();
@@ -1721,14 +1709,14 @@ mod tests {
         let f = tmp("write");
         let mut c = Config::new();
         c.conf_file = Some(f.clone());
-        c.save_on_exit();
+        c.save_on_exit().unwrap();
         assert!(!f.exists(), "nothing changed");
         c.set_i("update_ms", 1500);
         c.set_b("save_config_on_exit", false);
-        c.save_on_exit();
+        c.save_on_exit().unwrap();
         assert!(!f.exists(), "save_config_on_exit is off");
         c.set_b("save_config_on_exit", true);
-        c.save_on_exit();
+        c.save_on_exit().unwrap();
         assert_eq!(std::fs::read_to_string(&f).unwrap(), c.current_config());
         let _ = std::fs::remove_file(&f);
     }

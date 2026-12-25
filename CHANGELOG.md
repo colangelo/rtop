@@ -3,6 +3,33 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.4.2 (2026-12-25)
+
+Matches the same btop as 0.4.1. However rtop ends, it leaves the terminal clean and one line that says what happened:
+
+- A quit says how long rtop ran, a signal its name, a crash also where to report it. That holds from the first moment on, and
+  when a second signal ends an rtop that hangs.
+- After `kill -9`, or when the system runs out of memory, no program can clean up by itself. A small shell, `terminal-keeper`,
+  waits beside rtop and does it.
+
+## 0.4.1 (2026-12-25)
+
+Matches the same btop as 0.4.0.
+
+- The name and version on the CPU box are now bold and italic. `version_style = "bold"` in `rtop.toml` gives the old look.
+
+## 0.4.0 (2026-12-25)
+
+Matches the same btop as 0.3.1. rtop has a config file of its own, `~/.config/rtop/rtop.toml`:
+
+- TOML, with a section for each box, short names and a table for each preset. `rtop --default-config` prints every setting.
+- The first start with this version takes over `rtop.conf`, or else btop's `btop.conf`. Both stay as they are, and have no
+  effect afterwards.
+- A save changes only the lines that need it. Comments, order and settings that rtop doesn't know stay.
+- What is wrong in the file is said in the terminal: at the start, or after a reload when rtop ends.
+- `-c FILE.conf` reads and saves btop's format as before.
+- Started as root in another user's folder, rtop gives a new file to that user.
+
 ## 0.3.1 (2026-12-25)
 
 The first release for everyone, on GitHub and in Homebrew. Matches the same btop as 0.3.0.

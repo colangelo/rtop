@@ -397,7 +397,8 @@ fn the_version_s_color_and_style_are_chosen_or_typed() {
     f.key("l");
     assert_eq!(f.cfg.get_s("version_color"), "theme");
     f.select("version_style");
-    f.key("l");
+    assert_eq!(f.cfg.get_s("version_style"), "bold italic");
+    f.key("h");
     assert_eq!(f.cfg.get_s("version_style"), "italic");
     // btop's menu does not have them
     let btops = Fixture::new(120, 40);

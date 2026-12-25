@@ -268,7 +268,9 @@ impl Term {
                 settings.c_lflag |= ICANON;
             } else {
                 settings.c_lflag &= !ICANON;
-                settings.c_cc[VMIN] = 0;
+                // btop asks for 0 here, and a shell that a kill gives the terminal back to may keep that for good. `read_keys`
+                // reads only what poll has announced, so 1 is as good
+                settings.c_cc[VMIN] = 1;
                 settings.c_cc[VTIME] = 0;
             }
             tcsetattr(STDIN_FILENO, TCSANOW, &settings) == 0
@@ -354,6 +356,7 @@ impl Term {
                     let mut initial: Termios = std::mem::zeroed();
                     tcgetattr(STDIN_FILENO, &mut initial);
                     self.initial_settings = Some(initial);
+                    crate::ending::screen_taken(&initial);
                     let name = ttyname(STDIN_FILENO);
                     self.current_tty = if name.is_null() {
                         "unknown".to_string()
@@ -382,11 +385,6 @@ impl Term {
         self.initialized
     }
 
-    /// The terminal's options from before `init`
-    pub fn initial_settings(&self) -> Option<Termios> {
-        self.initial_settings
-    }
-
     /// Restore terminal options. `reset` is btop's `Fx::reset` for the current theme.
     pub fn restore(&mut self, reset: &str) {
         if self.initialized {
@@ -402,6 +400,7 @@ impl Term {
                 term::SHOW_CURSOR
             ));
             self.initialized = false;
+            crate::ending::screen_given_back();
         }
     }
 }

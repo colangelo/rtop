@@ -20,7 +20,10 @@ CPU time.
 ## Coming from btop
 
 Just start `rtop`. The first time, it takes over your settings from `~/.config/btop/btop.conf` and finds the themes you added to
-btop. It never writes to btop's files: what you change in rtop is saved in `~/.config/rtop/rtop.conf`, in the same format.
+btop. It never writes to btop's files: rtop's own settings are in `~/.config/rtop/rtop.toml`.
+
+`rtop --default-config` prints every setting with what it does. The options menu saves too, and changes only the lines it has to:
+your comments and your order stay.
 
 To share one file between the two: `rtop -c ~/.config/btop/btop.conf`.
 
@@ -45,7 +48,7 @@ install -m755 rtop-*/rtop ~/.local/bin/
 ### From source
 
 ```bash
-cargo install --git https://github.com/colangelo/rtop --tag v0.3.1
+cargo install --git https://github.com/colangelo/rtop --tag v0.4.2
 ```
 
 ## What it shows
@@ -65,7 +68,9 @@ cargo install --git https://github.com/colangelo/rtop --tag v0.3.1
 The boxes are compared with btop's cell by cell: character, colour and style. On purpose, these differ:
 
 - the menus have their own look, and `h` `j` `k` `l` work in all of them;
-- the logo, and `rtop v…` on the edge of the CPU box (`version_color` and `version_style` change its look).
+- the logo, and `rtop v…` on the edge of the CPU box (`version_color` and `version_style` change its look);
+- however rtop ends, also by a crash or `kill -9`, it leaves the terminal clean and one line that says what happened. For
+  `kill -9` a small shell, `terminal-keeper`, waits beside it.
 
 <p align="center">
   <img src="assets/options.png" alt="The options menu" width="850">

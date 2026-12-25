@@ -185,12 +185,13 @@ fn read_keys(fd: c_int, mut ready: PipeWriter, readings: &SyncSender<Vec<u8>>) {
         let mut input = Vec::new();
         let mut buf = [0u8; 1024];
         loop {
-            // SAFETY: reading into a local buffer; with VMIN=0/VTIME=0 read returns 0 when drained.
+            // SAFETY: reading into a local buffer.
             let count = unsafe { read(fd, buf.as_mut_ptr().cast(), buf.len()) };
             input.extend_from_slice(&buf[..count.max(0) as usize]);
             // Only a full buffer can have left something. After fg the shell's line mode may still be on for a moment, and
             // there a second read would wait for the next line
-            if count < buf.len() as isize {
+            // SAFETY: fds is one valid pollfd struct.
+            if count < buf.len() as isize || unsafe { poll(&mut fds, 1, 0) } <= 0 {
                 break;
             }
         }

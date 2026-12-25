@@ -5,18 +5,18 @@
 set -euo pipefail
 btop=${1:?usage: live_proc.sh BTOP_SRC RTOP_TEST_BINARY}; tests=${2:?the binary cargo test builds}
 here=$(cd "$(dirname "$0")" && pwd); tmp=$(mktemp -d); pids=()
-trap ': >"$tmp/btop.txt"; : >"$tmp/rtop.txt"' EXIT  # command lines are private
+trap ': >"$tmp/btop.txt"; : >"$tmp/rtop.txt"; : >"$tmp/titles.txt"' EXIT  # command lines are private
 for src in "$btop"/src/{btop_tools,btop_shared,osx/btop_collect,osx/sensors,osx/smc}.cpp "$here/live_proc_probe.cpp"; do
   clang++ -std=c++23 -O1 -DFMT_HEADER_ONLY -DGPU_SUPPORT "-I$btop/src" "-I$btop/include" -c "$src" -o "$tmp/$(basename "$src" .cpp).o" & pids+=($!)
 done
 for pid in "${pids[@]}"; do wait "$pid"; done
 clang++ -Wl,-dead_strip "$tmp"/*.o -framework IOKit -framework CoreFoundation -lIOReport -o "$tmp/live"
-for try in 1 2 3; do
+for try in {1..6}; do
   export LIVE_START=$(($(date +%s) + 3))
   "$here/capped.sh" 2048 60 "$tmp/live" > "$tmp/btop.txt" & a=$!
   "$here/capped.sh" 2048 60 "$tests" --ignored --exact --nocapture collect::macos_proc::tests::live > "$tmp/rtop.txt" & b=$!
   wait $a; wait $b
-  rc=0; python3 -I - "$tmp/btop.txt" "$tmp/rtop.txt" <<'PY' || rc=$?
+  rc=0; python3 -I - "$tmp/btop.txt" "$tmp/rtop.txt" "$tmp/titles.txt" <<'PY' || rc=$?
 import sys
 FIELDS = "ppid nice state threads memory cpu cpu_c user name cmd".split()
 def read(path):
@@ -34,7 +34,7 @@ def read(path):
             # a reused pid is another process: its start time tells
             updates[int(n)][int(pid), int(started)] = dict(zip(FIELDS, [float(v) for v in numbers] + texts))
     return at, updates, me
-(at, btop, me), (at2, rtop, me2) = map(read, sys.argv[1:])
+(at, btop, me), (at2, rtop, me2) = map(read, sys.argv[1:3])
 if not len(btop) == len(rtop) == 6:
     sys.exit("FAIL updates: 6 expected on both sides")
 
@@ -79,6 +79,19 @@ def cut(a, b):  # where two texts begin to differ
 for name in ("name", "cmd", "user", "ppid", "nice"):
     bad = [(k, *(cut if name in ("name", "cmd", "user") else lambda a, b: (a, b))(btop[n][k][name], rtop[n][k][name]))
            for k in both for n in near if btop[n][k][name] != rtop[n][k][name]]
+    if name == "cmd" and bad:
+        # A process may change its command line at any moment, as Postgres does for each query, and both programs keep the
+        # first they see. A fault of ours shows the same difference again in the next try, so only that one counts
+        now = {repr(b) for b in bad}
+        try:
+            before = set(open(sys.argv[3]).read().splitlines())
+        except FileNotFoundError:
+            before = None
+        open(sys.argv[3], "w").write("\n".join(now))
+        if before is None:
+            print(f"     cmd: {len({b[0] for b in bad})} processes differ, once more to see whether they do it again")
+            sys.exit(3)
+        bad = [b for b in bad if repr(b) in before]
     check(name, not bad, f"{len({b[0] for b in bad})} processes differ",
           (f"pid {k[0]}: btop {a}, rtop {b}" for k, a, b in bad))
 
@@ -116,4 +129,4 @@ sys.exit(failed)
 PY
   [ $rc -eq 3 ] || exit $rc
 done
-echo "FAIL updates: not comparable 3 times, see above"; exit 1
+echo "FAIL updates: not comparable 6 times, see above"; exit 1
