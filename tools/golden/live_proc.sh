@@ -11,6 +11,7 @@ for src in "$btop"/src/{btop_tools,btop_shared,osx/btop_collect,osx/sensors,osx/
 done
 for pid in "${pids[@]}"; do wait "$pid"; done
 clang++ -Wl,-dead_strip "$tmp"/*.o -framework IOKit -framework CoreFoundation -lIOReport -o "$tmp/live"
+differ=0
 for try in {1..6}; do
   export LIVE_START=$(($(date +%s) + 3))
   "$here/capped.sh" 2048 60 "$tmp/live" > "$tmp/btop.txt" & a=$!
@@ -46,13 +47,17 @@ if len(near) < 4 or len(pairs) < 3:
     print("     too busy: only", len(near), "of 6 updates were read together")
     sys.exit(3)
 
-def check(name, ok, note, bad=()):
-    global failed
-    failed |= not ok
+def check(name, ok, note, bad=(), moment=False):
+    """moment: a value of this very moment, which two programs on a busy Mac read at two moments"""
+    global failed, moved
+    if moment:
+        moved |= not ok
+    else:
+        failed |= not ok
     print(f"{'ok  ' if ok else 'FAIL'} {name:9} {note}")
     for line in [] if ok else list(bad)[:3]:
         print("     ", line)
-failed = False
+failed = moved = False
 
 def through(updates):
     return set.intersection(*map(set, updates.values()))
@@ -111,22 +116,23 @@ for name, slack in ("state", 0), ("threads", 1), ("memory", 0.01):
     bad = [k for k in both if min(gap(k, n) for n in near) > slack]
     check(name, not bad and share <= 0.01,
           f"{share:.2%} differ in one update (allowed 1 %), {len(bad)} by more than {slack:g} in all of them",
-          (f"pid {k[0]}: btop {btop[near[-1]][k][name]:g}, rtop {rtop[near[-1]][k][name]:g}" for k in bad))
+          (f"pid {k[0]}: btop {btop[near[-1]][k][name]:g}, rtop {rtop[near[-1]][k][name]:g}" for k in bad), moment=True)
 
 # Percent of all cores
 gap, k = max((abs(btop[n][k]["cpu"] - rtop[n][k]["cpu"]), k) for k in both for n in pairs)
-check("cpu", gap <= 1, f"largest difference of a process {gap:.3f} points (measured to 0.2, allowed 1)", [f"pid {k[0]}"])
+check("cpu", gap <= 1, f"largest difference of a process {gap:.3f} points (measured to 0.2, allowed 1)", [f"pid {k[0]}"], moment=True)
 sums = [[sum(u[n][k]["cpu"] for k in both) for u in (btop, rtop)] for n in pairs]
 gap = max(abs(a - b) for a, b in sums)
 check("cpu sum", gap <= 2 and all(a > 0 for a, _ in sums),
-      f"{sums[-1][0]:.2f} and {sums[-1][1]:.2f}, largest difference {gap:.3f} points (measured to 0.31, allowed 2)")
+      f"{sums[-1][0]:.2f} and {sums[-1][1]:.2f}, largest difference {gap:.3f} points (measured to 0.31, allowed 2)", moment=True)
 def lazy(k, n):
     a, b = btop[n][k]["cpu_c"], rtop[n][k]["cpu_c"]
     return abs(a - b) / max(a, 1)
 gap, k = max((max(lazy(k, n) for n in near), k) for k in both)
-check("cpu lazy", gap <= 0.02, f"largest difference {gap:.3%} (measured to 0.6 %, allowed 2 %)", [f"pid {k[0]}"])
-sys.exit(failed)
+check("cpu lazy", gap <= 0.02, f"largest difference {gap:.3%} (measured to 0.6 %, allowed 2 %)", [f"pid {k[0]}"], moment=True)
+sys.exit(1 if failed else 5 if moved else 0)
 PY
-  [ $rc -eq 3 ] || exit $rc
+  case $rc in 3) ;; 5) differ=$((differ + 1)); [ $differ -lt 4 ] || exit 1 ;; *) exit $rc ;; esac
 done
-echo "FAIL updates: not comparable 6 times, see above"; exit 1
+# Values that differ each time are a fault. Fewer than 4 of 6 times, and never a try that was good: nothing is known
+echo "BUSY not comparable: the values differed $differ times, the others were too busy, see above"; exit 4

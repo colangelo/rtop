@@ -48,6 +48,58 @@ unsafe extern "C" {
     fn proc_pidpath(pid: c_int, buffer: *mut c_void, size: u32) -> c_int;
     fn proc_pid_rusage(pid: c_int, flavor: c_int, buffer: *mut c_void) -> c_int;
     fn getpwuid(uid: u32) -> *const Passwd;
+    fn mmap(
+        at: *mut c_void,
+        size: usize,
+        prot: c_int,
+        flags: c_int,
+        fd: c_int,
+        offset: i64,
+    ) -> *mut c_void;
+    fn munmap(at: *mut c_void, size: usize) -> c_int;
+}
+
+const PROT_READ_WRITE: c_int = 1 | 2;
+const MAP_PRIVATE_ANON: c_int = 0x0002 | 0x1000;
+
+/// Zeroed memory straight from the system, which takes it back at once. The list of 3000 processes needs 2 MB for an
+/// instant; malloc would keep them, and also those of every size before
+struct Pages {
+    at: *mut u8,
+    size: usize,
+}
+
+impl Pages {
+    fn new(size: usize) -> Option<Self> {
+        // SAFETY: a new private mapping at an address of the system's choice touches no other memory.
+        let at = unsafe {
+            mmap(
+                std::ptr::null_mut(),
+                size,
+                PROT_READ_WRITE,
+                MAP_PRIVATE_ANON,
+                -1,
+                0,
+            )
+        };
+        // MAP_FAILED is -1
+        (at.addr() != usize::MAX).then_some(Self {
+            at: at.cast(),
+            size,
+        })
+    }
+
+    fn bytes(&mut self) -> &mut [u8] {
+        // SAFETY: the mapping has <size> readable and writable bytes, zero or written since, until it is dropped.
+        unsafe { std::slice::from_raw_parts_mut(self.at, self.size) }
+    }
+}
+
+impl Drop for Pages {
+    fn drop(&mut self) {
+        // SAFETY: <at> and <size> are those of the mapping, and no slice of it outlives self.
+        unsafe { munmap(self.at.cast(), self.size) };
+    }
 }
 
 /// The start of `struct passwd`
@@ -195,7 +247,8 @@ trait Source {
 /// This Mac, with the buffers its answers need
 #[derive(Default)]
 struct Mac {
-    list: Vec<u8>,
+    /// Bytes that the list of processes needs
+    list: usize,
     args: Vec<u8>,
 }
 
@@ -208,23 +261,27 @@ impl Source for Mac {
         out.clear();
         let mib = [CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0];
         for _ in 0..4 {
-            let mut size = self.list.len();
-            // SAFETY: the kernel writes at most <size> bytes, the buffer's length, and then sets it to what it wrote.
-            let error = unsafe {
-                sysctl(
-                    mib.as_ptr(),
-                    4,
-                    self.list.as_mut_ptr().cast(),
-                    &mut size,
-                    std::ptr::null_mut(),
-                    0,
-                )
-            };
-            if error == 0 && size > 0 && size <= self.list.len() {
-                out.extend(self.list[..size].as_chunks().0.iter().map(Kinfo::parse));
-                return true;
+            if let Some(mut pages) = (self.list > 0).then(|| Pages::new(self.list)).flatten() {
+                let raw = pages.bytes();
+                let mut size = raw.len();
+                // SAFETY: the kernel writes at most <size> bytes, the buffer's length, and then sets it to what it wrote.
+                let error = unsafe {
+                    sysctl(
+                        mib.as_ptr(),
+                        4,
+                        raw.as_mut_ptr().cast(),
+                        &mut size,
+                        std::ptr::null_mut(),
+                        0,
+                    )
+                };
+                if error == 0 && size > 0 && size <= raw.len() {
+                    out.extend(raw[..size].as_chunks().0.iter().map(Kinfo::parse));
+                    return true;
+                }
             }
             // Too small, or the first time: ask for the size, and leave room for new processes
+            let mut size = 0;
             // SAFETY: without a buffer the kernel only sets <size>.
             let error = unsafe {
                 sysctl(
@@ -239,7 +296,7 @@ impl Source for Mac {
             if error != 0 || size == 0 {
                 return false;
             }
-            self.list = vec![0; size + 64 * Kinfo::SIZE];
+            self.list = size + 64 * Kinfo::SIZE;
         }
         false
     }

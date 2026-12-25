@@ -92,14 +92,43 @@ fn create_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::os::unix::fs::{MetadataExt, fchown};
     let mut file = std::fs::File::create(path)?;
     file.write_all(bytes)?;
-    let there = path.canonicalize()?;
-    if let Some(folder) = there.parent().and_then(|dir| dir.metadata().ok()) {
-        let new = file.metadata()?;
-        if new.uid() == 0 && folder.uid() != 0 {
-            let _ = fchown(&file, Some(folder.uid()), Some(folder.gid()));
+    if file.metadata()?.uid() == 0
+        && let Some((uid, gid)) = owner_around(&path.canonicalize()?)
+    {
+        let _ = fchown(&file, Some(uid), Some(gid));
+    }
+    Ok(())
+}
+
+/// Make the folder at <path> and those above it that are missing. Root gives each to the owner of the folder around it, as
+/// `create_file` does
+pub fn create_folders(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::{MetadataExt, lchown};
+    let missing: Vec<&Path> = path
+        .ancestors()
+        .take_while(|dir| !dir.as_os_str().is_empty() && !dir.exists())
+        .collect();
+    std::fs::create_dir_all(path)?;
+    // from the top down: the owner passes from each folder to the next
+    for dir in missing.into_iter().rev() {
+        if dir.symlink_metadata()?.uid() == 0
+            && let Some((uid, gid)) = owner_around(dir)
+        {
+            let _ = lchown(dir, Some(uid), Some(gid));
         }
     }
     Ok(())
+}
+
+/// User and group of the folder that <path> is in, unless it is root's
+fn owner_around(path: &Path) -> Option<(u32, u32)> {
+    use std::os::unix::fs::MetadataExt;
+    let folder = match path.parent()? {
+        dir if dir.as_os_str().is_empty() => Path::new("."),
+        dir => dir,
+    };
+    let folder = folder.metadata().ok()?;
+    (folder.uid() != 0).then(|| (folder.uid(), folder.gid()))
 }
 
 /// What `cycle_preset` did, for the key handler
@@ -140,7 +169,7 @@ pub fn get_log_file() -> Option<PathBuf> {
             .join(".local")
             .join("state"),
     };
-    std::fs::create_dir_all(&state).ok()?;
+    create_folders(&state).ok()?;
     Some(state.join("rtop.log"))
 }
 
@@ -1344,7 +1373,7 @@ impl Config {
                 }
             }
             Ok(_) => eprintln!("{WARN}`{}` is not a directory", shown()),
-            Err(_) => match std::fs::create_dir_all(&dir) {
+            Err(_) => match create_folders(&dir) {
                 Ok(()) => return Some(dir),
                 Err(e) => eprintln!("{WARN}`{}` could not be created: {e}", shown()),
             },
@@ -1719,6 +1748,42 @@ mod tests {
         c.save_on_exit().unwrap();
         assert_eq!(std::fs::read_to_string(&f).unwrap(), c.current_config());
         let _ = std::fs::remove_file(&f);
+    }
+
+    #[test]
+    fn what_root_makes_belongs_to_the_owner_of_the_folder_around_it() {
+        use std::os::unix::fs::{MetadataExt, chown};
+        let dir = tmp("owner");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let owner = |path: &Path| {
+            let meta = std::fs::metadata(path).unwrap();
+            (meta.uid(), meta.gid())
+        };
+        // only root can give the folder away; for anyone else all of it is theirs anyway
+        let root = chown(&dir, Some(1234), Some(2345)).is_ok();
+        let (folder, themes) = (dir.join(".config/rtop"), dir.join(".config/rtop/themes"));
+        create_folders(&themes).unwrap();
+        create_file(&folder.join("rtop.toml"), b"").unwrap();
+        for new in [
+            ".config",
+            ".config/rtop",
+            ".config/rtop/themes",
+            ".config/rtop/rtop.toml",
+        ] {
+            assert_eq!(owner(&dir.join(new)).0, owner(&dir).0, "{new}");
+            assert!(!root || owner(&dir.join(new)) == (1234, 2345), "{new}");
+        }
+        // a folder that is there keeps its owner, and in root's own folder all stays root's
+        if root {
+            chown(&folder, Some(0), Some(0)).unwrap();
+            create_folders(&folder.join("more")).unwrap();
+            assert_eq!(
+                (owner(&folder), owner(&folder.join("more"))),
+                ((0, 0), (0, 0))
+            );
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

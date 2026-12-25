@@ -123,7 +123,9 @@ impl Runner {
             output += &draw.net_draw(env, net, force_redraw, data_same);
         }
         //? PROC
-        if boxes.iter().any(|b| b == "proc") && !self.pause_output {
+        // After a reload the old list of boxes stays, as in btop. When the file no longer has the process box, it is still
+        // in that list and has no height: btop aborts there
+        if boxes.iter().any(|b| b == "proc") && draw.proc_.shown && !self.pause_output {
             output += &draw.proc_draw(env, procs, force_redraw, data_same);
         }
 

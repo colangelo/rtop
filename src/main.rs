@@ -697,8 +697,7 @@ fn main() {
             }
             // If necessary create the user theme directory
             let user_themes = dir.join("themes");
-            let themes_there =
-                user_themes.exists() || std::fs::create_dir_all(&user_themes).is_ok();
+            let themes_there = user_themes.exists() || config::create_folders(&user_themes).is_ok();
             app.theme.user_theme_dir = themes_there.then_some(user_themes);
             app.cfg.conf_dir = Some(dir);
         }

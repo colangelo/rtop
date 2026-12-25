@@ -17,7 +17,11 @@ A word that one side shows in every shot must stand in every shot of the other, 
 letters): a missing, half-drawn or flickering field fails, also where values change.
 Blank cells compare only what shows: bg, and reverse/underline/strike.
 
-Exit: 0 match · 1 mismatch (or nothing was compared) · 2 sizes differ · 3 a program is missing or died before the shots.
+On a busy machine btop may need many seconds to its first values. Both sides are shot, and get their keys, once every box
+has some; a candidate that needs LATE seconds more than the reference fails.
+
+Exit: 0 match · 1 mismatch (or nothing was compared) · 2 sizes differ · 3 a program is missing or died before the shots ·
+4 not comparable: the reference still had empty boxes, three times.
 """
 
 from __future__ import annotations
@@ -225,6 +229,27 @@ class Unsettled(CaptureError):
     """The reference was still moving, so nothing was compared"""
 
 
+class Unfinished(Unsettled):
+    """The reference had boxes without values, so nothing was compared"""
+
+
+def empty_boxes(grid: Grid) -> list[str]:
+    """btop's boxes that hold nothing but outlines and titles: a program draws those first, and its values when it has them"""
+    boxes = find_boxes(grid)
+    on = border_cells(boxes, len(grid[0]), len(grid))
+    named = [(b, names) for b in boxes if (names := box_names(grid, b))]
+    return [names[0] for b, names in named
+            if not any(grid[y][x].ch.isalnum() and not on[y][x] for y in range(b.y0, b.y1) for x in range(b.x0, b.x1))]
+
+
+def wait_for_values(shoot: Callable[[], str], alive: Callable[[], bool], width: int, height: int, limit: float) -> float:
+    """Wait until every box on the screen has values, <limit> seconds at most. How long that took"""
+    begin = time.monotonic()
+    while time.monotonic() < begin + limit and alive() and empty_boxes(parse(shoot(), width, height)):
+        time.sleep(0.1)
+    return time.monotonic() - begin
+
+
 def apply_sets(text: str, sets: list[str]) -> str:
     """Override btop.conf keys: 'color_theme=nord' keeps the quoting of the key's current value."""
     lines = text.splitlines()
@@ -321,8 +346,9 @@ def wait_read(tty: str, limit: float = 20, pause: float = 0.05) -> bool:
 def capture(cmd: str, width: int, height: int, out: Path, shots: int, warmup: float, interval: float | None,
             env: dict[str, str], keys: list[str], conf: Path | None = None, sets: list[str] = (),
             start: tuple[int, int] | None = None, quit_key: str | None = None, still: float = 0,
-            exact: bool = False, after: float = 0) -> list[Path]:
+            exact: bool = False, after: float = 0, patience: float = 30) -> list[Path]:
     """Shoot cmd at width x height. interval: None takes shot_interval's. start: open the pane at that size first, then resize-window to width x height.
+    patience: seconds that the first values may take after the warm-up.
     after: seconds to wait once the last key is read, on top of the usual.
     still: after the warm-up wait until the screen has not changed for 2 s, <still> seconds at most.
     quit_key: after the shots, send it and record the exit status and the screen state the program left."""
@@ -350,6 +376,7 @@ def capture(cmd: str, width: int, height: int, out: Path, shots: int, warmup: fl
         end = time.monotonic() + 20  # a busy Mac may take longer than the warm-up to draw anything
         while time.monotonic() < end and not shoot().strip() and pane_state(run)[:1] != ["1"]:
             time.sleep(0.1)
+        waited = wait_for_values(shoot, lambda: pane_state(run)[:1] != ["1"], width, height, patience)
         end, since, before = time.monotonic() + still, time.monotonic(), shoot() if still else ""
         while time.monotonic() < end and time.monotonic() - since < 2:
             time.sleep(0.1)
@@ -401,7 +428,7 @@ def capture(cmd: str, width: int, height: int, out: Path, shots: int, warmup: fl
             Path(sock).unlink(missing_ok=True)
     (out / "meta.json").write_text(json.dumps({"cmd": cmd, "width": width, "height": height, "start": start,
                                                "env": env, "keys": keys, "sets": list(sets), "shots": shots,
-                                               "interval": interval, "quit": quit_state}, indent=2))
+                                               "interval": interval, "quit": quit_state, "waited": waited}, indent=2))
     return paths
 
 
@@ -890,6 +917,8 @@ def add_capture_args(p: argparse.ArgumentParser) -> None:
                    help="after the warm-up wait, at most SECONDS, until the screen has not changed for 2 s: a replay that plays its lines")
     p.add_argument("--after", type=float, default=0, metavar="SECONDS",
                    help="wait so much longer after the last key: for what comes only with an update")
+    p.add_argument("--patience", type=float, default=30, metavar="SECONDS",
+                   help="wait so long after the warm-up for a box that has no values yet (default 30)")
     p.add_argument("--quit", dest="quit_key", help="after the shots send this key (e.g. q) and record how it exits")
 
 
@@ -917,6 +946,14 @@ def show_mask(grid: Grid, mask: list[list[bool]]) -> str:
                      for y, row in enumerate(grid))
 
 
+LATE = 5  # seconds that the candidate may need longer than the reference for its first values
+
+
+def compare_waits(ref: dict, got: dict) -> list[str]:
+    a, b = ref.get("waited", 0), got.get("waited", 0)
+    return [f"first values {b:.1f} s after the warm-up, the reference's after {a:.1f} s"] if b > a + LATE else []
+
+
 def compare_quit(ref: dict | None, got: dict | None) -> list[str]:
     """The quit check: the candidate must exit 0 and leave the screen as the reference does."""
     if ref is None and got is None:
@@ -935,14 +972,15 @@ def compare_quit(ref: dict | None, got: dict | None) -> list[str]:
 
 
 def main(tries: int = 3) -> int:
-    """A `run` whose reference never stood still has compared nothing: it starts again, <tries> times in all."""
+    """A `run` whose reference never stood still, or had no values, has compared nothing: it starts again, <tries> times in
+    all."""
     for n in range(1, tries + 1):
         try:
             return _main()
         except CaptureError as e:
             print(f"fidelity: {e}", file=sys.stderr)
             if not isinstance(e, Unsettled) or sys.argv[1:2] != ["run"] or n == tries:
-                return 3
+                return 4 if isinstance(e, Unfinished) else 3
 
 
 def _main() -> int:
@@ -973,7 +1011,7 @@ def _main() -> int:
     if a.cmd == "capture":
         w, h = a.size
         capture(a.command, w, h, a.out, a.shots, a.warmup, a.interval, env_from(a), a.keys, a.conf, a.sets,
-                a.start, a.quit_key, a.still, after=a.after)
+                a.start, a.quit_key, a.still, after=a.after, patience=a.patience)
         return 0
     if a.cmd == "run":
         w, h = a.size
@@ -983,13 +1021,15 @@ def _main() -> int:
         # side by side: twice as fast, and both see the same machine state
         with ThreadPoolExecutor(2) as pool:
             jobs = [pool.submit(capture, cmd, w, h, a.out / side, a.shots, a.warmup, a.interval, env, a.keys, a.conf,
-                                a.sets, start, a.quit_key, a.still, a.mode == "exact", a.after)
+                                a.sets, start, a.quit_key, a.still, a.mode == "exact", a.after, a.patience)
                     for side, cmd, start in (("ref", a.ref_cmd, a.ref_from), ("got", a.got_cmd, a.got_from))]
         for j in jobs:
             j.result()
         a.ref, a.got = a.out / "ref", a.out / "got"
     refs, w, h, rmeta = load(a.ref)
     gots, gw, gh, gmeta = load(a.got)
+    if a.cmd == "run" and (empty := sorted({name for g in refs for name in empty_boxes(g)})):
+        raise Unfinished(f"not comparable: the reference has no values in {', '.join(empty)}")
     if (w, h) != (gw, gh):
         print(f"size differs: ref {w}x{h}, got {gw}x{gh}", file=sys.stderr)
         return 2
@@ -1025,9 +1065,10 @@ def _main() -> int:
         compared, bad, drift = diff(refs[0], gots[0], mask)
     missing = missing_words(refs, gots, region)
     quit_probs = compare_quit(rmeta.get("quit"), gmeta.get("quit"))
+    late = compare_waits(rmeta, gmeta)
     if a.json:
         print(json.dumps({"mode": a.mode, "cells": w * h, "compared": compared, "mismatches": len(bad),
-                          "numeric_drift": len(drift), "quit": quit_probs,
+                          "numeric_drift": len(drift), "quit": quit_probs, "late": late,
                           "missing": [{"x": x, "y": y, "side": side, "word": word, "shows": shows}
                                       for x, y, side, word, shows in missing],
                           "skipped_lines": skipped,
@@ -1040,11 +1081,13 @@ def _main() -> int:
             print(f"missing in {side}: {word!r} at ({x},{y}), it shows {shows!r}")
         for q in quit_probs:
             print(f"quit: {q}")
+        for text in late:
+            print(f"late: {text}")
     if a.show_mask:
         print("\ncompared cells (· = masked):\n" + show_mask(refs[0], mask))
     if not compared:
         print("fidelity: 0 cells compared, this proves nothing: counted as a failure", file=sys.stderr)
-    return 1 if bad or missing or quit_probs or not compared or (a.strict and drift) else 0
+    return 1 if bad or missing or quit_probs or late or not compared or (a.strict and drift) else 0
 
 
 if __name__ == "__main__":

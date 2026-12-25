@@ -124,11 +124,11 @@ class Program:
 class Disks:
     """Disk images of our own, each with a new name, mounted in our own directory and hidden from the Finder"""
 
-    def __init__(self, tmp: Path):
-        self.tmp, self.count, self.mounted = tmp, itertools.count(1), []
+    def __init__(self, tmp: Path, called: str = "soak-"):
+        self.tmp, self.called, self.count, self.mounted = tmp, called, itertools.count(1), []
 
     def come(self) -> None:
-        name = f"soak-{next(self.count)}"
+        name = f"{self.called}{next(self.count)}"
         image, at = self.tmp / f"{name}.dmg", self.tmp / name
         at.mkdir()
         subprocess.run(["hdiutil", "create", "-quiet", "-size", "2m", "-fs", "HFS+", "-volname", name, image], check=True)

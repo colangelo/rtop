@@ -3,6 +3,16 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.4.3 (2026-12-26)
+
+Matches the same btop as 0.4.2.
+
+- A reload with Ctrl-R no longer ends rtop when the process box is on the screen and the config file does not list it. btop
+  1.4.8 aborts there.
+- `sudo rtop` gives the folders it makes, such as `~/.config/rtop/themes`, to the owner of the folder around them, as it did with
+  new files. They were root's before.
+- Less memory on macOS when many processes run: 12.6 to 13.2 MB with 3,000 of them, where btop has 19.6 to 21.9 MB.
+
 ## 0.4.2 (2026-12-25)
 
 Matches the same btop as 0.4.1. However rtop ends, it leaves the terminal clean and one line that says what happened:
