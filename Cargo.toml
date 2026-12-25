@@ -1,0 +1,18 @@
+[package]
+name = "rtop"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "btop++ rebuilt in Rust, displaying identically to it"
+publish = false
+
+[[bin]]
+name = "rtop"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

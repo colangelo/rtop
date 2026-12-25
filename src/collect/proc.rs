@@ -1,0 +1,880 @@
+// Port of Proc::proc_info and Proc::detail_container from btop_shared.hpp, namespace Proc from btop_shared.cpp, and the
+// parts of Proc::collect that are the same on every system (btop v1.4.8)
+// Copyright 2021 Aristocratos, 2026 Alfredo Colangelo. Licensed under the Apache License, Version 2.0.
+
+//! What the process collectors gather, on every system, its order, the filter, the tree and the detail view.
+
+use std::cmp::Ordering;
+use std::collections::{HashSet, VecDeque};
+use std::ops::Range;
+use std::rc::Rc;
+
+use crate::config::Config;
+use crate::regex::{Regex, TooComplex};
+use crate::tools::{Humanize, byte_order, floating_humanizer, s_contains_ic, sec_to_dhms};
+
+/// The state of a process that died while the list is paused
+pub const DEAD: u8 = b'X';
+
+/// btop's `Proc::proc_info`
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ProcInfo {
+    pub pid: u32,
+    pub name: String,
+    pub cmd: String,
+    pub threads: u64,
+    pub user: Rc<str>,
+    pub mem: u64,
+    /// Percent of the cpu since the last update, and since the process started
+    pub cpu_p: f64,
+    pub cpu_c: f64,
+    pub state: u8,
+    pub p_nice: i64,
+    pub ppid: u32,
+    /// Start time in microseconds since 1970, and cpu time used in the system's own unit
+    pub cpu_s: u64,
+    pub cpu_t: u64,
+    /// Age in seconds when it died in a paused list
+    pub death_time: u64,
+    /// The program in <cmd>, set when the tree shows it
+    pub short_cmd: String,
+    /// The tree's lines in front of it
+    pub prefix: String,
+    pub depth: usize,
+    /// Its row in the tree. The length of the list when the tree does not show it
+    pub tree_index: usize,
+    pub collapsed: bool,
+    pub filtered: bool,
+}
+
+/// btop's `Proc::sort_vector`. The comment in btop.conf calls two of them "program" and "arguments", which sort nothing
+pub const SORT_VECTOR: [&str; 8] = [
+    "pid",
+    "name",
+    "command",
+    "threads",
+    "user",
+    "memory",
+    "cpu direct",
+    "cpu lazy",
+];
+
+/// btop's `proc_sorter`: numbers from high to low, texts from a to z, unless <reverse>
+pub fn proc_sorter(procs: &mut [ProcInfo], sorting: &str, reverse: bool, tree: bool) {
+    // without ticks between two updates all are NaN or the most, which btop leaves as they are
+    if sorting == "cpu direct" && procs.iter().any(|p| p.cpu_p.is_nan()) {
+        return;
+    }
+    let order = |a: &ProcInfo, b: &ProcInfo| match sorting {
+        "pid" => b.pid.cmp(&a.pid),
+        "name" => byte_order(&a.name, &b.name),
+        "command" => byte_order(&a.cmd, &b.cmd),
+        "threads" => b.threads.cmp(&a.threads),
+        "user" => byte_order(&a.user, &b.user),
+        "memory" => b.mem.cmp(&a.mem),
+        "cpu direct" => b.cpu_p.total_cmp(&a.cpu_p),
+        // one NaN among numbers is possible here, and sort_by panics without a total order
+        "cpu lazy" => b.cpu_c.total_cmp(&a.cpu_c),
+        _ => Ordering::Equal,
+    };
+    // stable: equal ones keep their order
+    procs.sort_by(|a, b| if reverse { order(b, a) } else { order(a, b) });
+
+    //* When sorting with "cpu lazy" push processes over threshold cpu usage to the front regardless of cumulative usage
+    if !tree && !reverse && sorting == "cpu lazy" {
+        let (mut max, mut target) = (10.0, 30.0);
+        let (mut moved, mut offset) = (0, 0);
+        for i in 0..procs.len() {
+            let cpu = procs[i].cpu_p;
+            if i <= 5 && cpu > max {
+                max = cpu;
+            } else if i == 6 {
+                target = if max > 30.0 { max } else { 10.0 };
+            }
+            if i == offset && cpu > 30.0 {
+                offset += 1;
+            } else if cpu > target {
+                procs[offset..=i].rotate_right(1);
+                moved += 1;
+                if moved > 10 {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+/// The text of `proc_filter`. One that starts with '!' is a regular expression
+#[derive(Default)]
+pub struct Filter {
+    text: String,
+    regex: Option<Regex>,
+}
+
+impl Filter {
+    fn new(text: &str) -> Self {
+        Self {
+            text: text.to_string(),
+            regex: text.strip_prefix('!').and_then(Regex::new),
+        }
+    }
+
+    /// btop's `matches_filter`
+    fn matches(&self, p: &ProcInfo) -> bool {
+        match (self.text.as_str(), &self.regex) {
+            ("" | "!", _) => true,
+            (_, Some(regex)) => {
+                let search = || {
+                    Ok::<_, TooComplex>(
+                        regex.search(&p.pid.to_string())?
+                            || regex.search(&p.name)?
+                            || regex.matches(&p.cmd)?
+                            || regex.search(&p.user)?,
+                    )
+                };
+                search().unwrap_or(false)
+            }
+            // not a valid expression, or not finished yet
+            (text, None) if text.starts_with('!') => false,
+            (text, None) => {
+                p.pid.to_string().contains(text)
+                    || s_contains_ic(&p.name, text)
+                    || s_contains_ic(&p.cmd, text)
+                    || s_contains_ic(&p.user, text)
+            }
+        }
+    }
+}
+
+/// btop's `Proc::detail_container`: the process of the detail view
+#[derive(Clone, Debug)]
+pub struct Detailed {
+    pub last_pid: u32,
+    pub entry: ProcInfo,
+    pub elapsed: String,
+    pub parent: String,
+    pub status: &'static str,
+    pub io_read: String,
+    pub io_write: String,
+    pub memory: String,
+    /// The memory graph's 100 %
+    pub first_mem: i64,
+    pub cpu_percent: VecDeque<i64>,
+    pub mem_bytes: VecDeque<i64>,
+}
+
+impl Default for Detailed {
+    fn default() -> Self {
+        Self {
+            last_pid: 0,
+            entry: ProcInfo::default(),
+            elapsed: String::new(),
+            parent: String::new(),
+            status: "",
+            io_read: String::new(),
+            io_write: String::new(),
+            memory: String::new(),
+            first_mem: -1,
+            cpu_percent: VecDeque::new(),
+            mem_bytes: VecDeque::new(),
+        }
+    }
+}
+
+/// What the detail view needs beside the processes
+pub struct DetailSource {
+    pub core_count: i32,
+    pub total_mem: u64,
+    /// Values the histories keep: the box's width
+    pub width: i32,
+    pub now_seconds: u64,
+    pub status: fn(u8) -> &'static str,
+    /// Bytes read from and written to disks, when the system tells them
+    pub io: Option<(u64, u64)>,
+}
+
+/// btop's `Proc::collapse`, `expand`, `toggle_children` and `collapse_all`: what the keys want of the next tree
+#[derive(Clone, Debug, Default)]
+pub struct Requests {
+    pub collapse: Option<u32>,
+    pub expand: Option<u32>,
+    pub toggle_children: Option<u32>,
+    pub collapse_all: bool,
+}
+
+/// What changed in the settings since the last collect
+#[derive(Clone, Copy, Debug)]
+pub struct Changes {
+    /// The order, or the filter
+    sorted: bool,
+    tree_mode: bool,
+    /// The filter must be applied again
+    pub filter: bool,
+}
+
+/// A process in the tree, by its place in the list
+struct TreeProc {
+    at: usize,
+    children: Vec<TreeProc>,
+}
+
+/// What a replay (replay.rs) says beside the list
+#[derive(Clone, Copy, Debug)]
+pub struct Replayed {
+    pub core_count: i32,
+    /// A line of the fixture came since the last collect, or only its list once more
+    pub new_line: bool,
+    pub new_list: bool,
+}
+
+/// The list of processes that every system's collector fills, and what btop's `Proc::collect` does with it
+#[derive(Default)]
+pub struct ProcList {
+    pub procs: Vec<ProcInfo>,
+    pub detailed: Detailed,
+    pub requests: Requests,
+    /// The box must be drawn anew
+    pub redraw: bool,
+    /// The selection must follow its process to another row
+    pub locate_selection: bool,
+    /// Processes in the list that are not shown
+    pub filter_found: usize,
+    /// The list comes from a replay's fixture
+    pub replayed: Option<Replayed>,
+    sorting: String,
+    reverse: bool,
+    filter: Filter,
+    tree: bool,
+}
+
+impl ProcList {
+    /// btop's `Proc::numpids`: the processes shown
+    pub fn numpids(&self) -> i32 {
+        self.procs.len() as i32 - self.filter_found as i32
+    }
+
+    /// Take over the settings, at the start of a collect
+    pub fn settings(&mut self, cfg: &Config) -> Changes {
+        let (sorting, reverse) = (cfg.get_s("proc_sorting"), cfg.get_b("proc_reversed"));
+        let (filter, tree) = (cfg.get_s("proc_filter"), cfg.get_b("proc_tree"));
+        let changes = Changes {
+            filter: filter != self.filter.text,
+            sorted: sorting != self.sorting
+                || reverse != self.reverse
+                || filter != self.filter.text,
+            tree_mode: tree != self.tree,
+        };
+        if changes.filter {
+            self.filter = Filter::new(filter);
+        }
+        if changes.sorted {
+            self.sorting = sorting.to_string();
+            self.reverse = reverse;
+        }
+        self.tree = tree;
+        changes
+    }
+
+    /// `Proc::collect` in a replay: nothing is read, the rest is as ever
+    pub fn replay(&mut self, cfg: &Config, no_update: bool, source: &DetailSource) {
+        let Some(replayed) = self.replayed.as_mut() else {
+            return;
+        };
+        let new_line = std::mem::take(&mut replayed.new_line);
+        let new_list = std::mem::take(&mut replayed.new_list);
+        let mut changes = self.settings(cfg);
+        changes.filter |= new_list;
+        changes.sorted |= new_list;
+        let pids: HashSet<u32> = self.procs.iter().map(|p| p.pid).collect();
+        if cfg.get_b("show_detailed") {
+            let pid = cfg.get_i("detailed_pid") as u32;
+            if new_line && !pids.contains(&pid) {
+                self.details_dead();
+            } else if new_line || pid != self.detailed.last_pid {
+                self.collect_details(cfg, pid, source);
+            }
+        }
+        self.arrange(cfg, changes, no_update, |pid| pids.contains(&pid));
+    }
+
+    /// btop's `_collect_details`
+    pub fn collect_details(&mut self, cfg: &Config, pid: u32, source: &DetailSource) {
+        let Some(entry) = self.procs.iter().find(|p| p.pid == pid) else {
+            return;
+        };
+        if pid != self.detailed.last_pid {
+            self.detailed = Detailed {
+                last_pid: pid,
+                ..Default::default()
+            };
+        }
+        let d = &mut self.detailed;
+        d.entry = entry.clone();
+
+        //? Update cpu percent deque for process cpu graph
+        if !cfg.get_b("proc_per_core") {
+            d.entry.cpu_p *= f64::from(source.core_count);
+        }
+        let width = source.width.max(0) as usize;
+        let push = |history: &mut VecDeque<i64>, value| {
+            history.push_back(value);
+            while history.len() > width {
+                history.pop_front();
+            }
+        };
+        push(
+            &mut d.cpu_percent,
+            (d.entry.cpu_p.round() as i64).clamp(0, 100),
+        );
+
+        //? Process runtime
+        let seconds = if d.entry.state == DEAD {
+            d.entry.death_time
+        } else {
+            source.now_seconds.wrapping_sub(d.entry.cpu_s / 1_000_000)
+        };
+        d.elapsed = sec_to_dhms(seconds, false, false);
+        if d.elapsed.len() > 8 {
+            d.elapsed.truncate(d.elapsed.len() - 3);
+        }
+
+        //? Get parent process name
+        if d.parent.is_empty()
+            && let Some(parent) = self.procs.iter().find(|p| p.pid == d.entry.ppid)
+        {
+            d.parent.clone_from(&parent.name);
+        }
+
+        //? Expand process status from single char to explanative string
+        d.status = (source.status)(d.entry.state);
+
+        let mem = d.entry.mem as i64;
+        push(&mut d.mem_bytes, mem);
+        d.memory = floating_humanizer(cfg, d.entry.mem, Humanize::default());
+        if d.first_mem == -1 || d.first_mem < mem / 2 || d.first_mem > mem * 4 {
+            d.first_mem = (mem as u64 * 2).min(source.total_mem) as i64;
+            self.redraw = true;
+        }
+        if let Some((read, written)) = source.io {
+            d.io_read = floating_humanizer(cfg, read, Humanize::default());
+            d.io_write = floating_humanizer(cfg, written, Humanize::default());
+        }
+    }
+
+    /// The process of the detail view is gone
+    pub fn details_dead(&mut self) {
+        if self.detailed.status != "Dead" {
+            self.detailed.status = "Dead";
+            self.redraw = true;
+        }
+    }
+
+    /// Filter, sort and build the tree: the part of `Proc::collect` after "Collection done". <is_found> tells whether
+    /// the last update saw a pid
+    pub fn arrange(
+        &mut self,
+        cfg: &Config,
+        changes: Changes,
+        no_update: bool,
+        is_found: impl Fn(u32) -> bool,
+    ) {
+        let pause = cfg.get_b("pause_proc_list");
+
+        //* Match filter if defined
+        if changes.filter {
+            self.filter_found = 0;
+            let filter = (!self.tree && !self.filter.text.is_empty()).then_some(&self.filter);
+            for p in &mut self.procs {
+                p.filtered = filter.is_some_and(|f| !f.matches(p));
+                self.filter_found += usize::from(p.filtered);
+            }
+        }
+
+        //* Sort processes
+        if changes.sorted || changes.tree_mode || (!no_update && !pause) {
+            proc_sorter(&mut self.procs, &self.sorting, self.reverse, self.tree);
+        }
+
+        //* Generate tree view if enabled
+        if self.tree && (!no_update || changes.filter || changes.sorted) {
+            self.arrange_tree(cfg, changes, no_update, pause, is_found);
+        }
+    }
+
+    fn arrange_tree(
+        &mut self,
+        cfg: &Config,
+        changes: Changes,
+        no_update: bool,
+        pause: bool,
+        is_found: impl Fn(u32) -> bool,
+    ) {
+        let requests = std::mem::take(&mut self.requests);
+        let mut asked = false;
+        if let Some(pid) = requests.toggle_children
+            && self.procs.iter().any(|p| p.pid == pid)
+        {
+            for p in self.procs.iter_mut().filter(|p| p.ppid == pid) {
+                p.collapsed = !p.collapsed;
+            }
+            asked = true;
+        }
+        if let Some(pid) = requests.collapse.or(requests.expand)
+            && let Some(p) = self.procs.iter_mut().find(|p| p.pid == pid)
+        {
+            p.collapsed = if requests.collapse == requests.expand {
+                !p.collapsed
+            } else {
+                requests.collapse.is_some()
+            };
+            asked = true;
+        }
+        if requests.collapse_all {
+            toggle_tree_collapse(&mut self.procs);
+            asked = true;
+        }
+        self.locate_selection = asked && cfg.get_i("proc_selected") > 0;
+
+        if changes.filter || !self.filter.text.is_empty() {
+            self.filter_found = 0;
+        }
+        if !pause {
+            for p in &mut self.procs {
+                if !is_found(p.ppid) {
+                    p.ppid = 0;
+                }
+            }
+        }
+
+        //? Stable sort to retain selected sorting among processes with the same parent
+        self.procs.sort_by_key(|p| p.ppid);
+        let Some(root) = self.procs.first().map(|p| p.ppid) else {
+            return;
+        };
+        if changes.tree_mode {
+            auto_collapse_oversized(&mut self.procs, cfg.get_i("proc_tree_auto_collapse"));
+        }
+
+        //? Start recursive iteration over processes with the lowest shared parent pids
+        let mut tree = Vec::new();
+        let mut generator = TreeGen {
+            procs: &mut self.procs,
+            filter: &self.filter,
+            filter_found: &mut self.filter_found,
+            no_update,
+            should_filter: changes.filter || !self.filter.text.is_empty(),
+            aggregate: cfg.get_b("proc_aggregate"),
+        };
+        for at in children(generator.procs, root) {
+            tree.push(generator.generate(at, 0, false, false));
+        }
+
+        //? Recursive sort over tree structure to account for collapsed processes in the tree
+        let sorting = if pause && !(changes.sorted || changes.tree_mode) {
+            ""
+        } else {
+            &self.sorting
+        };
+        let hidden = self.procs.len();
+        tree_sort(
+            &mut tree,
+            &mut self.procs,
+            (sorting, self.reverse),
+            &mut 0,
+            hidden,
+        );
+
+        //? Recursive construction of ASCII tree prefixes
+        let last = tree.len().saturating_sub(1);
+        for (at, branch) in tree.iter().enumerate() {
+            collect_prefixes(branch, &mut self.procs, at == last, &mut String::new());
+        }
+
+        //? Final sort based on tree index
+        self.procs.sort_by_key(|p| p.tree_index);
+    }
+}
+
+/// The places of the processes with this parent, in a list sorted by parent
+fn children(procs: &[ProcInfo], parent: u32) -> Range<usize> {
+    let start = procs.partition_point(|p| p.ppid < parent);
+    let count = procs[start..].iter().take_while(|p| p.ppid == parent);
+    start..start + count.count()
+}
+
+/// The arguments of btop's `_tree_gen` that stay the same
+struct TreeGen<'a> {
+    procs: &'a mut [ProcInfo],
+    filter: &'a Filter,
+    filter_found: &'a mut usize,
+    no_update: bool,
+    /// Also when nothing changed but there is a filter
+    should_filter: bool,
+    aggregate: bool,
+}
+
+impl TreeGen<'_> {
+    /// btop's `_tree_gen`: the process at <at> with its children, their values added to it when it hides them
+    fn generate(
+        &mut self,
+        at: usize,
+        mut depth: usize,
+        collapsed: bool,
+        mut found: bool,
+    ) -> TreeProc {
+        let p = &mut self.procs[at];
+        let mut filtering = false;
+
+        //? If filtering, include children of matching processes
+        if !found && self.should_filter {
+            if self.filter.matches(p) {
+                found = true;
+                depth = 0;
+            } else {
+                filtering = true;
+                p.filtered = true;
+                *self.filter_found += 1;
+            }
+        } else {
+            p.filtered = false;
+        }
+        p.depth = depth;
+
+        //? Try to find name of the binary file and append to program name if not the same
+        if !collapsed && !filtering && p.short_cmd.is_empty() {
+            let program = p.cmd.split(' ').next().unwrap_or("");
+            p.short_cmd = program.rsplit('/').next().unwrap_or("").to_string();
+        }
+
+        let (pid, hides) = (p.pid, collapsed || p.collapsed);
+        let places = children(self.procs, pid);
+        let mut branch = TreeProc {
+            at,
+            children: Vec::with_capacity(places.len()),
+        };
+        for child in places {
+            if collapsed && !filtering {
+                self.procs[at].filtered = true;
+            }
+            let part = self.generate(child, depth + 1, hides, found);
+            branch.children.push(part);
+
+            let hidden = !filtering && hides;
+            if !self.no_update && (hidden || self.aggregate) {
+                let c = &mut self.procs[child];
+                let (cpu_p, cpu_c, mem, threads) = (c.cpu_p, c.cpu_c, c.mem, c.threads);
+                let alive = c.state != DEAD;
+                if hidden {
+                    c.filtered = true;
+                    *self.filter_found += 1;
+                }
+                if alive {
+                    let p = &mut self.procs[at];
+                    p.cpu_p += cpu_p;
+                    p.cpu_c += cpu_c;
+                    p.mem = p.mem.wrapping_add(mem);
+                    p.threads = p.threads.wrapping_add(threads);
+                }
+            }
+        }
+        branch
+    }
+}
+
+/// btop's `tree_sort`: order the branches by the values that children add to, and number the rows. <hidden> is the row
+/// of what the filter hides. btop's call for the children has one argument too few: they get as <hidden> whether their
+/// parent hides them, and the filter alone decides
+fn tree_sort(
+    tree: &mut [TreeProc],
+    procs: &mut [ProcInfo],
+    (sorting, reverse): (&str, bool),
+    row: &mut usize,
+    hidden: usize,
+) {
+    let order = |a: &ProcInfo, b: &ProcInfo| match sorting {
+        "threads" => b.threads.cmp(&a.threads),
+        "memory" => b.mem.cmp(&a.mem),
+        "cpu direct" => b.cpu_p.total_cmp(&a.cpu_p),
+        "cpu lazy" => b.cpu_c.total_cmp(&a.cpu_c),
+        _ => Ordering::Equal,
+    };
+    let unordered = sorting == "cpu direct" && tree.iter().any(|t| procs[t.at].cpu_p.is_nan());
+    if !unordered {
+        tree.sort_by(|a, b| {
+            let (a, b) = (&procs[a.at], &procs[b.at]);
+            if reverse { order(b, a) } else { order(a, b) }
+        });
+    }
+
+    for branch in tree {
+        let p = &mut procs[branch.at];
+        p.tree_index = if p.filtered {
+            hidden
+        } else {
+            *row += 1;
+            *row - 1
+        };
+        let hides = p.collapsed || p.tree_index == hidden;
+        let order = (sorting, reverse);
+        tree_sort(&mut branch.children, procs, order, row, usize::from(hides));
+    }
+}
+
+/// btop's `_collect_prefixes`; <header> is the lines of the parents
+fn collect_prefixes(branch: &TreeProc, procs: &mut [ProcInfo], is_last: bool, header: &mut String) {
+    let p = &mut procs[branch.at];
+    let is_filtered = p.filtered;
+    if is_filtered {
+        p.depth = 0;
+    }
+    p.prefix.clear();
+    p.prefix.push_str(header);
+    p.prefix
+        .push_str(match (branch.children.is_empty(), p.collapsed) {
+            (false, true) => "[+]─",
+            (false, false) => "[-]─",
+            _ if is_last => " └─",
+            _ => " ├─",
+        });
+
+    let Some(last) = branch.children.len().checked_sub(1) else {
+        return;
+    };
+    let length = header.len();
+    let mut none = String::new();
+    let header = if is_filtered {
+        &mut none
+    } else {
+        header.push_str(if is_last { "   " } else { " │ " });
+        header
+    };
+    for (at, child) in branch.children.iter().enumerate() {
+        collect_prefixes(child, procs, at == last, header);
+    }
+    header.truncate(length);
+}
+
+/// Collapse every parent, or expand all when every one is. Roots, whose parent is not in the list, stay as they are
+fn toggle_tree_collapse(procs: &mut [ProcInfo]) {
+    let pids: HashSet<u32> = procs.iter().map(|p| p.pid).collect();
+    let parents: HashSet<u32> = procs.iter().map(|p| p.ppid).collect();
+    let collapse = procs
+        .iter()
+        .any(|p| parents.contains(&p.pid) && pids.contains(&p.ppid) && !p.collapsed);
+    for p in procs.iter_mut().filter(|p| pids.contains(&p.ppid)) {
+        p.collapsed = collapse;
+    }
+}
+
+/// Collapse the parents with many children, except the roots and their children. <procs> is sorted by parent
+fn auto_collapse_oversized(procs: &mut [ProcInfo], threshold: i32) {
+    let Some(root) = procs.first().map(|p| p.ppid) else {
+        return;
+    };
+    if threshold <= 0 {
+        return;
+    }
+    let roots: HashSet<u32> = procs[children(procs, root)].iter().map(|p| p.pid).collect();
+    for at in 0..procs.len() {
+        let p = &procs[at];
+        if p.ppid != root
+            && !roots.contains(&p.ppid)
+            && children(procs, p.pid).len() >= threshold as usize
+        {
+            procs[at].collapsed = true;
+        }
+    }
+}
+
+/// Until Linux has a collector (M9): no processes
+#[cfg(not(target_os = "macos"))]
+#[derive(Default)]
+pub struct ProcCollector {
+    pub list: ProcList,
+}
+
+#[cfg(not(target_os = "macos"))]
+impl ProcCollector {
+    pub fn collect(&mut self, _cfg: &Config, _no_update: bool, _width: i32, _total_mem: u64) {}
+}
+
+#[cfg(test)]
+pub mod tests {
+    //! Every row of tests/golden/proc.tsv is what btop v1.4.8's own code made of these processes
+    //! (tools/golden/proc_probe.cpp). The sorter's rows are here, the collector's in macos_proc.rs.
+    use super::*;
+
+    /// Check every row whose name <replay> knows, which gives None for the others; returns how many it knew
+    pub fn golden(replay: impl Fn(&[&str], &str) -> Option<Result<(), String>>) -> usize {
+        let (mut rows, mut wrong) = (0, Vec::new());
+        for line in include_str!("../../tests/golden/proc.tsv").lines() {
+            let (call, expected) = line.rsplit_once('\t').unwrap();
+            let Some(result) = replay(&call.split('\t').collect::<Vec<_>>(), expected) else {
+                continue;
+            };
+            rows += 1;
+            wrong.extend(result.err());
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} of {rows} differ:\n{}",
+            wrong.len(),
+            wrong[..wrong.len().min(6)].join("\n")
+        );
+        rows
+    }
+
+    fn bits(hex: &str) -> f64 {
+        f64::from_bits(u64::from_str_radix(hex, 16).unwrap())
+    }
+
+    /// cpu_t is the place in the list before the sort
+    fn process(at: usize, row: &str) -> ProcInfo {
+        let f: Vec<&str> = row.split(':').collect();
+        ProcInfo {
+            pid: f[0].parse().unwrap(),
+            name: f[1].into(),
+            cmd: f[2].into(),
+            threads: f[3].parse().unwrap(),
+            user: f[4].into(),
+            mem: f[5].parse().unwrap(),
+            cpu_p: bits(f[6]),
+            cpu_c: bits(f[7]),
+            cpu_t: at as u64,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn sorts_as_btop() {
+        let rows = golden(|row, expected| {
+            let ["sort", keys, list] = row else {
+                return None;
+            };
+            let list: Vec<ProcInfo> = list
+                .split(';')
+                .filter(|p| !p.is_empty())
+                .enumerate()
+                .map(|(at, p)| process(at, p))
+                .collect();
+            let calls = keys.split(';').flat_map(|key| [(key, false), (key, true)]);
+            let orders: Vec<&str> = expected.split(';').collect();
+            assert_eq!(calls.clone().count(), orders.len());
+            for ((key, reverse), order) in calls.zip(orders) {
+                let mut procs = list.clone();
+                proc_sorter(&mut procs, key, reverse, false);
+                let got: Vec<_> = procs.iter().map(|p| p.cpu_t.to_string()).collect();
+                if got.join(" ") != order {
+                    let got = got.join(" ");
+                    return Some(Err(format!(
+                        "{key:?} reverse {reverse}\n  btop {order}\n  rtop {got}"
+                    )));
+                }
+            }
+            Some(Ok(()))
+        });
+        assert!(rows > 100, "only {rows} golden rows");
+    }
+
+    /// A process that starts in the microsecond of an update has used 0 in 0: btop's order is then up to its compiler,
+    /// but rtop must not stop
+    #[test]
+    fn sorts_a_nan() {
+        for at in 0..200 {
+            let mut procs: Vec<ProcInfo> = (0..200u32)
+                .map(|i| ProcInfo {
+                    cpu_c: f64::from(i * 7919 % 200),
+                    ..Default::default()
+                })
+                .collect();
+            procs[at].cpu_c = f64::NAN;
+            for reverse in [false, true] {
+                proc_sorter(&mut procs, "cpu lazy", reverse, false);
+            }
+        }
+    }
+
+    /// A text written as the hex numbers of its bytes
+    fn text(hex: &str) -> String {
+        let byte = |at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap();
+        let bytes: Vec<u8> = (0..hex.len()).step_by(2).map(byte).collect();
+        crate::tools::from_bytes(&bytes)
+    }
+
+    /// Each expression on every text: search and match, 0 no, 1 yes, 2 too complex; nothing when it is not valid
+    #[test]
+    fn regexes_as_cpp() {
+        let texts = std::cell::OnceCell::new();
+        let rows = golden(|row, expected| {
+            let pattern = match row {
+                ["texts", some] => {
+                    texts
+                        .set(some.split(',').map(text).collect::<Vec<_>>())
+                        .unwrap();
+                    return None;
+                }
+                ["regex", pattern] => text(pattern),
+                _ => return None,
+            };
+            let digit = |answer: Result<bool, TooComplex>| match answer {
+                Ok(is_match) => char::from(b'0' + u8::from(is_match)),
+                Err(TooComplex) => '2',
+            };
+            let regex = Regex::new(&pattern);
+            let got: String = regex.iter().fold(String::new(), |mut got, regex| {
+                for text in texts.get().unwrap() {
+                    got.extend([digit(regex.search(text)), digit(regex.matches(text))]);
+                }
+                got
+            });
+            let differ = || format!("{pattern:?}: btop {expected} rtop {got}");
+            Some((got == expected).then_some(()).ok_or_else(differ))
+        });
+        assert!(rows > 6000, "only {rows} golden rows");
+    }
+
+    #[test]
+    fn filters_as_btop() {
+        let rows = golden(|row, expected| {
+            let ["filter", filter, some] = row else {
+                return None;
+            };
+            let filter = Filter::new(&text(filter));
+            let answer = |row: &str| {
+                let f: Vec<&str> = row.split(':').collect();
+                let p = ProcInfo {
+                    pid: f[0].parse().unwrap(),
+                    name: text(f[1]),
+                    cmd: text(f[2]),
+                    user: text(f[3]).into(),
+                    ..Default::default()
+                };
+                if filter.matches(&p) { '1' } else { '0' }
+            };
+            let got: String = some.split(';').map(answer).collect();
+            let differ = || format!("{:?}: btop {expected} rtop {got}", filter.text);
+            Some((got == expected).then_some(()).ok_or_else(differ))
+        });
+        assert!(rows > 800, "only {rows} golden rows");
+
+        // the characters with a name, as in [[.hyphen.]]: which bytes match
+        let rows = golden(|row, expected| {
+            let ["named", name] = row else {
+                return None;
+            };
+            let filter = Filter::new(&format!("!^[[{}]]$", text(name)));
+            let is_match = |byte: &u8| {
+                filter.matches(&ProcInfo {
+                    pid: 10,
+                    cmd: crate::tools::from_bytes(&[*byte]),
+                    ..Default::default()
+                })
+            };
+            let got = (1..=255).filter(is_match).map(|b| format!("{b:02x}"));
+            let got = got.collect::<String>();
+            let differ = || format!("{:?}: btop {expected} rtop {got}", filter.text);
+            Some((got == expected).then_some(()).ok_or_else(differ))
+        });
+        assert!(rows > 180, "only {rows} golden rows");
+    }
+}

@@ -1,0 +1,19 @@
+#? Config file for btop v.1.4.8
+theme_background = yes
+update_ms = 50
+net_download = 12abc
+net_upload = -3
+proc_tree_auto_collapse = 20000
+graph_symbol = "default"
+graph_symbol_cpu = "dots"
+log_level = "LOUD"
+show_gpu_info = "Maybe"
+presets = "cpu:2:tty"
+cpu_core_map = "4:a"
+io_graph_speeds = ":1"
+custom_cpu_name = "kept
+two lines"
+clock_format = ""
+truecolor =
+check_temp = false
+vim_keys = true

@@ -1,0 +1,5199 @@
+floating_humanizer	0	0	0	0	0	0	Auto	0 Byte
+floating_humanizer	0	0	0	0	1	0	Auto	0 Byte/s
+floating_humanizer	0	0	0	1	0	0	Auto	0 bit
+floating_humanizer	0	0	0	1	1	0	Auto	0 bitps
+floating_humanizer	0	0	1	0	0	0	Auto	0 KiB
+floating_humanizer	0	0	1	0	1	0	Auto	0 KiB/s
+floating_humanizer	0	0	1	1	0	0	Auto	0 Kib
+floating_humanizer	0	0	1	1	1	0	Auto	0 Kibps
+floating_humanizer	0	1	0	0	0	0	Auto	0B
+floating_humanizer	0	1	0	0	1	0	Auto	0B/s
+floating_humanizer	0	1	0	1	0	0	Auto	0b
+floating_humanizer	0	1	0	1	1	0	Auto	0bps
+floating_humanizer	0	1	1	0	0	0	Auto	0K
+floating_humanizer	0	1	1	0	1	0	Auto	0K/s
+floating_humanizer	0	1	1	1	0	0	Auto	0K
+floating_humanizer	0	1	1	1	1	0	Auto	0Kps
+floating_humanizer	1	0	0	0	0	0	Auto	1 Byte
+floating_humanizer	1	0	0	0	1	0	Auto	1 Byte/s
+floating_humanizer	1	0	0	1	0	0	Auto	8 bit
+floating_humanizer	1	0	0	1	1	0	Auto	8 bitps
+floating_humanizer	1	0	1	0	0	0	Auto	1.00 KiB
+floating_humanizer	1	0	1	0	1	0	Auto	1.00 KiB/s
+floating_humanizer	1	0	1	1	0	0	Auto	8.00 Kib
+floating_humanizer	1	0	1	1	1	0	Auto	8.00 Kibps
+floating_humanizer	1	1	0	0	0	0	Auto	1B
+floating_humanizer	1	1	0	0	1	0	Auto	1B/s
+floating_humanizer	1	1	0	1	0	0	Auto	8b
+floating_humanizer	1	1	0	1	1	0	Auto	8bps
+floating_humanizer	1	1	1	0	0	0	Auto	1.0K
+floating_humanizer	1	1	1	0	1	0	Auto	1.0K/s
+floating_humanizer	1	1	1	1	0	0	Auto	8.0K
+floating_humanizer	1	1	1	1	1	0	Auto	8.0Kps
+floating_humanizer	9	0	0	0	0	0	Auto	9 Byte
+floating_humanizer	9	0	0	0	1	0	Auto	9 Byte/s
+floating_humanizer	9	0	0	1	0	0	Auto	72 bit
+floating_humanizer	9	0	0	1	1	0	Auto	72 bitps
+floating_humanizer	9	0	1	0	0	0	Auto	9.00 KiB
+floating_humanizer	9	0	1	0	1	0	Auto	9.00 KiB/s
+floating_humanizer	9	0	1	1	0	0	Auto	72.0 Kib
+floating_humanizer	9	0	1	1	1	0	Auto	72.0 Kibps
+floating_humanizer	9	1	0	0	0	0	Auto	9B
+floating_humanizer	9	1	0	0	1	0	Auto	9B/s
+floating_humanizer	9	1	0	1	0	0	Auto	72b
+floating_humanizer	9	1	0	1	1	0	Auto	72bps
+floating_humanizer	9	1	1	0	0	0	Auto	9.0K
+floating_humanizer	9	1	1	0	1	0	Auto	9.0K/s
+floating_humanizer	9	1	1	1	0	0	Auto	72K
+floating_humanizer	9	1	1	1	1	0	Auto	72Kps
+floating_humanizer	10	0	0	0	0	0	Auto	10 Byte
+floating_humanizer	10	0	0	0	1	0	Auto	10 Byte/s
+floating_humanizer	10	0	0	1	0	0	Auto	80 bit
+floating_humanizer	10	0	0	1	1	0	Auto	80 bitps
+floating_humanizer	10	0	1	0	0	0	Auto	10.0 KiB
+floating_humanizer	10	0	1	0	1	0	Auto	10.0 KiB/s
+floating_humanizer	10	0	1	1	0	0	Auto	80.0 Kib
+floating_humanizer	10	0	1	1	1	0	Auto	80.0 Kibps
+floating_humanizer	10	1	0	0	0	0	Auto	10B
+floating_humanizer	10	1	0	0	1	0	Auto	10B/s
+floating_humanizer	10	1	0	1	0	0	Auto	80b
+floating_humanizer	10	1	0	1	1	0	Auto	80bps
+floating_humanizer	10	1	1	0	0	0	Auto	10K
+floating_humanizer	10	1	1	0	1	0	Auto	10K/s
+floating_humanizer	10	1	1	1	0	0	Auto	80K
+floating_humanizer	10	1	1	1	1	0	Auto	80Kps
+floating_humanizer	99	0	0	0	0	0	Auto	99 Byte
+floating_humanizer	99	0	0	0	1	0	Auto	99 Byte/s
+floating_humanizer	99	0	0	1	0	0	Auto	792 bit
+floating_humanizer	99	0	0	1	1	0	Auto	792 bitps
+floating_humanizer	99	0	1	0	0	0	Auto	99.0 KiB
+floating_humanizer	99	0	1	0	1	0	Auto	99.0 KiB/s
+floating_humanizer	99	0	1	1	0	0	Auto	792 Kib
+floating_humanizer	99	0	1	1	1	0	Auto	792 Kibps
+floating_humanizer	99	1	0	0	0	0	Auto	99B
+floating_humanizer	99	1	0	0	1	0	Auto	99B/s
+floating_humanizer	99	1	0	1	0	0	Auto	792b
+floating_humanizer	99	1	0	1	1	0	Auto	792bps
+floating_humanizer	99	1	1	0	0	0	Auto	99K
+floating_humanizer	99	1	1	0	1	0	Auto	99K/s
+floating_humanizer	99	1	1	1	0	0	Auto	792K
+floating_humanizer	99	1	1	1	1	0	Auto	792Kps
+floating_humanizer	100	0	0	0	0	0	Auto	100 Byte
+floating_humanizer	100	0	0	0	1	0	Auto	100 Byte/s
+floating_humanizer	100	0	0	1	0	0	Auto	800 bit
+floating_humanizer	100	0	0	1	1	0	Auto	800 bitps
+floating_humanizer	100	0	1	0	0	0	Auto	100 KiB
+floating_humanizer	100	0	1	0	1	0	Auto	100 KiB/s
+floating_humanizer	100	0	1	1	0	0	Auto	800 Kib
+floating_humanizer	100	0	1	1	1	0	Auto	800 Kibps
+floating_humanizer	100	1	0	0	0	0	Auto	100B
+floating_humanizer	100	1	0	0	1	0	Auto	100B/s
+floating_humanizer	100	1	0	1	0	0	Auto	800b
+floating_humanizer	100	1	0	1	1	0	Auto	800bps
+floating_humanizer	100	1	1	0	0	0	Auto	100K
+floating_humanizer	100	1	1	0	1	0	Auto	100K/s
+floating_humanizer	100	1	1	1	0	0	Auto	800K
+floating_humanizer	100	1	1	1	1	0	Auto	800Kps
+floating_humanizer	512	0	0	0	0	0	Auto	512 Byte
+floating_humanizer	512	0	0	0	1	0	Auto	512 Byte/s
+floating_humanizer	512	0	0	1	0	0	Auto	4.00 Kib
+floating_humanizer	512	0	0	1	1	0	Auto	4.00 Kibps
+floating_humanizer	512	0	1	0	0	0	Auto	512 KiB
+floating_humanizer	512	0	1	0	1	0	Auto	512 KiB/s
+floating_humanizer	512	0	1	1	0	0	Auto	4.00 Mib
+floating_humanizer	512	0	1	1	1	0	Auto	4.00 Mibps
+floating_humanizer	512	1	0	0	0	0	Auto	512B
+floating_humanizer	512	1	0	0	1	0	Auto	512B/s
+floating_humanizer	512	1	0	1	0	0	Auto	4.0K
+floating_humanizer	512	1	0	1	1	0	Auto	4.0Kps
+floating_humanizer	512	1	1	0	0	0	Auto	512K
+floating_humanizer	512	1	1	0	1	0	Auto	512K/s
+floating_humanizer	512	1	1	1	0	0	Auto	4.0M
+floating_humanizer	512	1	1	1	1	0	Auto	4.0Mps
+floating_humanizer	999	0	0	0	0	0	Auto	999 Byte
+floating_humanizer	999	0	0	0	1	0	Auto	999 Byte/s
+floating_humanizer	999	0	0	1	0	0	Auto	7.80 Kib
+floating_humanizer	999	0	0	1	1	0	Auto	7.80 Kibps
+floating_humanizer	999	0	1	0	0	0	Auto	999 KiB
+floating_humanizer	999	0	1	0	1	0	Auto	999 KiB/s
+floating_humanizer	999	0	1	1	0	0	Auto	7.80 Mib
+floating_humanizer	999	0	1	1	1	0	Auto	7.80 Mibps
+floating_humanizer	999	1	0	0	0	0	Auto	999B
+floating_humanizer	999	1	0	0	1	0	Auto	999B/s
+floating_humanizer	999	1	0	1	0	0	Auto	7.8K
+floating_humanizer	999	1	0	1	1	0	Auto	7.8Kps
+floating_humanizer	999	1	1	0	0	0	Auto	999K
+floating_humanizer	999	1	1	0	1	0	Auto	999K/s
+floating_humanizer	999	1	1	1	0	0	Auto	7.8M
+floating_humanizer	999	1	1	1	1	0	Auto	7.8Mps
+floating_humanizer	1000	0	0	0	0	0	Auto	1000 Byte
+floating_humanizer	1000	0	0	0	1	0	Auto	1000 Byte/s
+floating_humanizer	1000	0	0	1	0	0	Auto	7.81 Kib
+floating_humanizer	1000	0	0	1	1	0	Auto	7.81 Kibps
+floating_humanizer	1000	0	1	0	0	0	Auto	1000 KiB
+floating_humanizer	1000	0	1	0	1	0	Auto	1000 KiB/s
+floating_humanizer	1000	0	1	1	0	0	Auto	7.81 Mib
+floating_humanizer	1000	0	1	1	1	0	Auto	7.81 Mibps
+floating_humanizer	1000	1	0	0	0	0	Auto	1.0K
+floating_humanizer	1000	1	0	0	1	0	Auto	1.0K/s
+floating_humanizer	1000	1	0	1	0	0	Auto	7.8K
+floating_humanizer	1000	1	0	1	1	0	Auto	7.8Kps
+floating_humanizer	1000	1	1	0	0	0	Auto	1.0M
+floating_humanizer	1000	1	1	0	1	0	Auto	1.0M/s
+floating_humanizer	1000	1	1	1	0	0	Auto	7.8M
+floating_humanizer	1000	1	1	1	1	0	Auto	7.8Mps
+floating_humanizer	1001	0	0	0	0	0	Auto	1001 Byte
+floating_humanizer	1001	0	0	0	1	0	Auto	1001 Byte/s
+floating_humanizer	1001	0	0	1	0	0	Auto	7.82 Kib
+floating_humanizer	1001	0	0	1	1	0	Auto	7.82 Kibps
+floating_humanizer	1001	0	1	0	0	0	Auto	1001 KiB
+floating_humanizer	1001	0	1	0	1	0	Auto	1001 KiB/s
+floating_humanizer	1001	0	1	1	0	0	Auto	7.82 Mib
+floating_humanizer	1001	0	1	1	1	0	Auto	7.82 Mibps
+floating_humanizer	1001	1	0	0	0	0	Auto	1.0K
+floating_humanizer	1001	1	0	0	1	0	Auto	1.0K/s
+floating_humanizer	1001	1	0	1	0	0	Auto	7.8K
+floating_humanizer	1001	1	0	1	1	0	Auto	7.8Kps
+floating_humanizer	1001	1	1	0	0	0	Auto	1.0M
+floating_humanizer	1001	1	1	0	1	0	Auto	1.0M/s
+floating_humanizer	1001	1	1	1	0	0	Auto	7.8M
+floating_humanizer	1001	1	1	1	1	0	Auto	7.8Mps
+floating_humanizer	1023	0	0	0	0	0	Auto	1023 Byte
+floating_humanizer	1023	0	0	0	1	0	Auto	1023 Byte/s
+floating_humanizer	1023	0	0	1	0	0	Auto	7.99 Kib
+floating_humanizer	1023	0	0	1	1	0	Auto	7.99 Kibps
+floating_humanizer	1023	0	1	0	0	0	Auto	1023 KiB
+floating_humanizer	1023	0	1	0	1	0	Auto	1023 KiB/s
+floating_humanizer	1023	0	1	1	0	0	Auto	7.99 Mib
+floating_humanizer	1023	0	1	1	1	0	Auto	7.99 Mibps
+floating_humanizer	1023	1	0	0	0	0	Auto	1.0K
+floating_humanizer	1023	1	0	0	1	0	Auto	1.0K/s
+floating_humanizer	1023	1	0	1	0	0	Auto	8.0K
+floating_humanizer	1023	1	0	1	1	0	Auto	8.0Kps
+floating_humanizer	1023	1	1	0	0	0	Auto	1.0M
+floating_humanizer	1023	1	1	0	1	0	Auto	1.0M/s
+floating_humanizer	1023	1	1	1	0	0	Auto	8.0M
+floating_humanizer	1023	1	1	1	1	0	Auto	8.0Mps
+floating_humanizer	1024	0	0	0	0	0	Auto	1.00 KiB
+floating_humanizer	1024	0	0	0	1	0	Auto	1.00 KiB/s
+floating_humanizer	1024	0	0	1	0	0	Auto	8.00 Kib
+floating_humanizer	1024	0	0	1	1	0	Auto	8.00 Kibps
+floating_humanizer	1024	0	1	0	0	0	Auto	1.00 MiB
+floating_humanizer	1024	0	1	0	1	0	Auto	1.00 MiB/s
+floating_humanizer	1024	0	1	1	0	0	Auto	8.00 Mib
+floating_humanizer	1024	0	1	1	1	0	Auto	8.00 Mibps
+floating_humanizer	1024	1	0	0	0	0	Auto	1.0K
+floating_humanizer	1024	1	0	0	1	0	Auto	1.0K/s
+floating_humanizer	1024	1	0	1	0	0	Auto	8.0K
+floating_humanizer	1024	1	0	1	1	0	Auto	8.0Kps
+floating_humanizer	1024	1	1	0	0	0	Auto	1.0M
+floating_humanizer	1024	1	1	0	1	0	Auto	1.0M/s
+floating_humanizer	1024	1	1	1	0	0	Auto	8.0M
+floating_humanizer	1024	1	1	1	1	0	Auto	8.0Mps
+floating_humanizer	1025	0	0	0	0	0	Auto	1.00 KiB
+floating_humanizer	1025	0	0	0	1	0	Auto	1.00 KiB/s
+floating_humanizer	1025	0	0	1	0	0	Auto	8.00 Kib
+floating_humanizer	1025	0	0	1	1	0	Auto	8.00 Kibps
+floating_humanizer	1025	0	1	0	0	0	Auto	1.00 MiB
+floating_humanizer	1025	0	1	0	1	0	Auto	1.00 MiB/s
+floating_humanizer	1025	0	1	1	0	0	Auto	8.00 Mib
+floating_humanizer	1025	0	1	1	1	0	Auto	8.00 Mibps
+floating_humanizer	1025	1	0	0	0	0	Auto	1.0K
+floating_humanizer	1025	1	0	0	1	0	Auto	1.0K/s
+floating_humanizer	1025	1	0	1	0	0	Auto	8.0K
+floating_humanizer	1025	1	0	1	1	0	Auto	8.0Kps
+floating_humanizer	1025	1	1	0	0	0	Auto	1.0M
+floating_humanizer	1025	1	1	0	1	0	Auto	1.0M/s
+floating_humanizer	1025	1	1	1	0	0	Auto	8.0M
+floating_humanizer	1025	1	1	1	1	0	Auto	8.0Mps
+floating_humanizer	1075	0	0	0	0	0	Auto	1.04 KiB
+floating_humanizer	1075	0	0	0	1	0	Auto	1.04 KiB/s
+floating_humanizer	1075	0	0	1	0	0	Auto	8.39 Kib
+floating_humanizer	1075	0	0	1	1	0	Auto	8.39 Kibps
+floating_humanizer	1075	0	1	0	0	0	Auto	1.04 MiB
+floating_humanizer	1075	0	1	0	1	0	Auto	1.04 MiB/s
+floating_humanizer	1075	0	1	1	0	0	Auto	8.39 Mib
+floating_humanizer	1075	0	1	1	1	0	Auto	8.39 Mibps
+floating_humanizer	1075	1	0	0	0	0	Auto	1.0K
+floating_humanizer	1075	1	0	0	1	0	Auto	1.0K/s
+floating_humanizer	1075	1	0	1	0	0	Auto	8.4K
+floating_humanizer	1075	1	0	1	1	0	Auto	8.4Kps
+floating_humanizer	1075	1	1	0	0	0	Auto	1.0M
+floating_humanizer	1075	1	1	0	1	0	Auto	1.0M/s
+floating_humanizer	1075	1	1	1	0	0	Auto	8.4M
+floating_humanizer	1075	1	1	1	1	0	Auto	8.4Mps
+floating_humanizer	1100	0	0	0	0	0	Auto	1.07 KiB
+floating_humanizer	1100	0	0	0	1	0	Auto	1.07 KiB/s
+floating_humanizer	1100	0	0	1	0	0	Auto	8.59 Kib
+floating_humanizer	1100	0	0	1	1	0	Auto	8.59 Kibps
+floating_humanizer	1100	0	1	0	0	0	Auto	1.07 MiB
+floating_humanizer	1100	0	1	0	1	0	Auto	1.07 MiB/s
+floating_humanizer	1100	0	1	1	0	0	Auto	8.59 Mib
+floating_humanizer	1100	0	1	1	1	0	Auto	8.59 Mibps
+floating_humanizer	1100	1	0	0	0	0	Auto	1.1K
+floating_humanizer	1100	1	0	0	1	0	Auto	1.1K/s
+floating_humanizer	1100	1	0	1	0	0	Auto	8.6K
+floating_humanizer	1100	1	0	1	1	0	Auto	8.6Kps
+floating_humanizer	1100	1	1	0	0	0	Auto	1.1M
+floating_humanizer	1100	1	1	0	1	0	Auto	1.1M/s
+floating_humanizer	1100	1	1	1	0	0	Auto	8.6M
+floating_humanizer	1100	1	1	1	1	0	Auto	8.6Mps
+floating_humanizer	1536	0	0	0	0	0	Auto	1.50 KiB
+floating_humanizer	1536	0	0	0	1	0	Auto	1.50 KiB/s
+floating_humanizer	1536	0	0	1	0	0	Auto	12.0 Kib
+floating_humanizer	1536	0	0	1	1	0	Auto	12.0 Kibps
+floating_humanizer	1536	0	1	0	0	0	Auto	1.50 MiB
+floating_humanizer	1536	0	1	0	1	0	Auto	1.50 MiB/s
+floating_humanizer	1536	0	1	1	0	0	Auto	12.0 Mib
+floating_humanizer	1536	0	1	1	1	0	Auto	12.0 Mibps
+floating_humanizer	1536	1	0	0	0	0	Auto	1.5K
+floating_humanizer	1536	1	0	0	1	0	Auto	1.5K/s
+floating_humanizer	1536	1	0	1	0	0	Auto	12K
+floating_humanizer	1536	1	0	1	1	0	Auto	12Kps
+floating_humanizer	1536	1	1	0	0	0	Auto	1.5M
+floating_humanizer	1536	1	1	0	1	0	Auto	1.5M/s
+floating_humanizer	1536	1	1	1	0	0	Auto	12M
+floating_humanizer	1536	1	1	1	1	0	Auto	12Mps
+floating_humanizer	9999	0	0	0	0	0	Auto	9.76 KiB
+floating_humanizer	9999	0	0	0	1	0	Auto	9.76 KiB/s
+floating_humanizer	9999	0	0	1	0	0	Auto	78.1 Kib
+floating_humanizer	9999	0	0	1	1	0	Auto	78.1 Kibps
+floating_humanizer	9999	0	1	0	0	0	Auto	9.76 MiB
+floating_humanizer	9999	0	1	0	1	0	Auto	9.76 MiB/s
+floating_humanizer	9999	0	1	1	0	0	Auto	78.1 Mib
+floating_humanizer	9999	0	1	1	1	0	Auto	78.1 Mibps
+floating_humanizer	9999	1	0	0	0	0	Auto	9.8K
+floating_humanizer	9999	1	0	0	1	0	Auto	9.8K/s
+floating_humanizer	9999	1	0	1	0	0	Auto	78K
+floating_humanizer	9999	1	0	1	1	0	Auto	78Kps
+floating_humanizer	9999	1	1	0	0	0	Auto	9.8M
+floating_humanizer	9999	1	1	0	1	0	Auto	9.8M/s
+floating_humanizer	9999	1	1	1	0	0	Auto	78M
+floating_humanizer	9999	1	1	1	1	0	Auto	78Mps
+floating_humanizer	10239	0	0	0	0	0	Auto	9.99 KiB
+floating_humanizer	10239	0	0	0	1	0	Auto	9.99 KiB/s
+floating_humanizer	10239	0	0	1	0	0	Auto	79.9 Kib
+floating_humanizer	10239	0	0	1	1	0	Auto	79.9 Kibps
+floating_humanizer	10239	0	1	0	0	0	Auto	9.99 MiB
+floating_humanizer	10239	0	1	0	1	0	Auto	9.99 MiB/s
+floating_humanizer	10239	0	1	1	0	0	Auto	79.9 Mib
+floating_humanizer	10239	0	1	1	1	0	Auto	79.9 Mibps
+floating_humanizer	10239	1	0	0	0	0	Auto	10K
+floating_humanizer	10239	1	0	0	1	0	Auto	10K/s
+floating_humanizer	10239	1	0	1	0	0	Auto	80K
+floating_humanizer	10239	1	0	1	1	0	Auto	80Kps
+floating_humanizer	10239	1	1	0	0	0	Auto	10M
+floating_humanizer	10239	1	1	0	1	0	Auto	10M/s
+floating_humanizer	10239	1	1	1	0	0	Auto	80M
+floating_humanizer	10239	1	1	1	1	0	Auto	80Mps
+floating_humanizer	10240	0	0	0	0	0	Auto	10.0 KiB
+floating_humanizer	10240	0	0	0	1	0	Auto	10.0 KiB/s
+floating_humanizer	10240	0	0	1	0	0	Auto	80.0 Kib
+floating_humanizer	10240	0	0	1	1	0	Auto	80.0 Kibps
+floating_humanizer	10240	0	1	0	0	0	Auto	10.0 MiB
+floating_humanizer	10240	0	1	0	1	0	Auto	10.0 MiB/s
+floating_humanizer	10240	0	1	1	0	0	Auto	80.0 Mib
+floating_humanizer	10240	0	1	1	1	0	Auto	80.0 Mibps
+floating_humanizer	10240	1	0	0	0	0	Auto	10K
+floating_humanizer	10240	1	0	0	1	0	Auto	10K/s
+floating_humanizer	10240	1	0	1	0	0	Auto	80K
+floating_humanizer	10240	1	0	1	1	0	Auto	80Kps
+floating_humanizer	10240	1	1	0	0	0	Auto	10M
+floating_humanizer	10240	1	1	0	1	0	Auto	10M/s
+floating_humanizer	10240	1	1	1	0	0	Auto	80M
+floating_humanizer	10240	1	1	1	1	0	Auto	80Mps
+floating_humanizer	10752	0	0	0	0	0	Auto	10.5 KiB
+floating_humanizer	10752	0	0	0	1	0	Auto	10.5 KiB/s
+floating_humanizer	10752	0	0	1	0	0	Auto	84.0 Kib
+floating_humanizer	10752	0	0	1	1	0	Auto	84.0 Kibps
+floating_humanizer	10752	0	1	0	0	0	Auto	10.5 MiB
+floating_humanizer	10752	0	1	0	1	0	Auto	10.5 MiB/s
+floating_humanizer	10752	0	1	1	0	0	Auto	84.0 Mib
+floating_humanizer	10752	0	1	1	1	0	Auto	84.0 Mibps
+floating_humanizer	10752	1	0	0	0	0	Auto	10K
+floating_humanizer	10752	1	0	0	1	0	Auto	10K/s
+floating_humanizer	10752	1	0	1	0	0	Auto	84K
+floating_humanizer	10752	1	0	1	1	0	Auto	84Kps
+floating_humanizer	10752	1	1	0	0	0	Auto	10M
+floating_humanizer	10752	1	1	0	1	0	Auto	10M/s
+floating_humanizer	10752	1	1	1	0	0	Auto	84M
+floating_humanizer	10752	1	1	1	1	0	Auto	84Mps
+floating_humanizer	11776	0	0	0	0	0	Auto	11.5 KiB
+floating_humanizer	11776	0	0	0	1	0	Auto	11.5 KiB/s
+floating_humanizer	11776	0	0	1	0	0	Auto	92.0 Kib
+floating_humanizer	11776	0	0	1	1	0	Auto	92.0 Kibps
+floating_humanizer	11776	0	1	0	0	0	Auto	11.5 MiB
+floating_humanizer	11776	0	1	0	1	0	Auto	11.5 MiB/s
+floating_humanizer	11776	0	1	1	0	0	Auto	92.0 Mib
+floating_humanizer	11776	0	1	1	1	0	Auto	92.0 Mibps
+floating_humanizer	11776	1	0	0	0	0	Auto	12K
+floating_humanizer	11776	1	0	0	1	0	Auto	12K/s
+floating_humanizer	11776	1	0	1	0	0	Auto	92K
+floating_humanizer	11776	1	0	1	1	0	Auto	92Kps
+floating_humanizer	11776	1	1	0	0	0	Auto	12M
+floating_humanizer	11776	1	1	0	1	0	Auto	12M/s
+floating_humanizer	11776	1	1	1	0	0	Auto	92M
+floating_humanizer	11776	1	1	1	1	0	Auto	92Mps
+floating_humanizer	12800	0	0	0	0	0	Auto	12.5 KiB
+floating_humanizer	12800	0	0	0	1	0	Auto	12.5 KiB/s
+floating_humanizer	12800	0	0	1	0	0	Auto	100 Kib
+floating_humanizer	12800	0	0	1	1	0	Auto	100 Kibps
+floating_humanizer	12800	0	1	0	0	0	Auto	12.5 MiB
+floating_humanizer	12800	0	1	0	1	0	Auto	12.5 MiB/s
+floating_humanizer	12800	0	1	1	0	0	Auto	100 Mib
+floating_humanizer	12800	0	1	1	1	0	Auto	100 Mibps
+floating_humanizer	12800	1	0	0	0	0	Auto	12K
+floating_humanizer	12800	1	0	0	1	0	Auto	12K/s
+floating_humanizer	12800	1	0	1	0	0	Auto	100K
+floating_humanizer	12800	1	0	1	1	0	Auto	100Kps
+floating_humanizer	12800	1	1	0	0	0	Auto	12M
+floating_humanizer	12800	1	1	0	1	0	Auto	12M/s
+floating_humanizer	12800	1	1	1	0	0	Auto	100M
+floating_humanizer	12800	1	1	1	1	0	Auto	100Mps
+floating_humanizer	13824	0	0	0	0	0	Auto	13.5 KiB
+floating_humanizer	13824	0	0	0	1	0	Auto	13.5 KiB/s
+floating_humanizer	13824	0	0	1	0	0	Auto	108 Kib
+floating_humanizer	13824	0	0	1	1	0	Auto	108 Kibps
+floating_humanizer	13824	0	1	0	0	0	Auto	13.5 MiB
+floating_humanizer	13824	0	1	0	1	0	Auto	13.5 MiB/s
+floating_humanizer	13824	0	1	1	0	0	Auto	108 Mib
+floating_humanizer	13824	0	1	1	1	0	Auto	108 Mibps
+floating_humanizer	13824	1	0	0	0	0	Auto	14K
+floating_humanizer	13824	1	0	0	1	0	Auto	14K/s
+floating_humanizer	13824	1	0	1	0	0	Auto	108K
+floating_humanizer	13824	1	0	1	1	0	Auto	108Kps
+floating_humanizer	13824	1	1	0	0	0	Auto	14M
+floating_humanizer	13824	1	1	0	1	0	Auto	14M/s
+floating_humanizer	13824	1	1	1	0	0	Auto	108M
+floating_humanizer	13824	1	1	1	1	0	Auto	108Mps
+floating_humanizer	99999	0	0	0	0	0	Auto	97.6 KiB
+floating_humanizer	99999	0	0	0	1	0	Auto	97.6 KiB/s
+floating_humanizer	99999	0	0	1	0	0	Auto	781 Kib
+floating_humanizer	99999	0	0	1	1	0	Auto	781 Kibps
+floating_humanizer	99999	0	1	0	0	0	Auto	97.6 MiB
+floating_humanizer	99999	0	1	0	1	0	Auto	97.6 MiB/s
+floating_humanizer	99999	0	1	1	0	0	Auto	781 Mib
+floating_humanizer	99999	0	1	1	1	0	Auto	781 Mibps
+floating_humanizer	99999	1	0	0	0	0	Auto	98K
+floating_humanizer	99999	1	0	0	1	0	Auto	98K/s
+floating_humanizer	99999	1	0	1	0	0	Auto	781K
+floating_humanizer	99999	1	0	1	1	0	Auto	781Kps
+floating_humanizer	99999	1	1	0	0	0	Auto	98M
+floating_humanizer	99999	1	1	0	1	0	Auto	98M/s
+floating_humanizer	99999	1	1	1	0	0	Auto	781M
+floating_humanizer	99999	1	1	1	1	0	Auto	781Mps
+floating_humanizer	100000	0	0	0	0	0	Auto	97.6 KiB
+floating_humanizer	100000	0	0	0	1	0	Auto	97.6 KiB/s
+floating_humanizer	100000	0	0	1	0	0	Auto	781 Kib
+floating_humanizer	100000	0	0	1	1	0	Auto	781 Kibps
+floating_humanizer	100000	0	1	0	0	0	Auto	97.6 MiB
+floating_humanizer	100000	0	1	0	1	0	Auto	97.6 MiB/s
+floating_humanizer	100000	0	1	1	0	0	Auto	781 Mib
+floating_humanizer	100000	0	1	1	1	0	Auto	781 Mibps
+floating_humanizer	100000	1	0	0	0	0	Auto	98K
+floating_humanizer	100000	1	0	0	1	0	Auto	98K/s
+floating_humanizer	100000	1	0	1	0	0	Auto	781K
+floating_humanizer	100000	1	0	1	1	0	Auto	781Kps
+floating_humanizer	100000	1	1	0	0	0	Auto	98M
+floating_humanizer	100000	1	1	0	1	0	Auto	98M/s
+floating_humanizer	100000	1	1	1	0	0	Auto	781M
+floating_humanizer	100000	1	1	1	1	0	Auto	781Mps
+floating_humanizer	101376	0	0	0	0	0	Auto	99.0 KiB
+floating_humanizer	101376	0	0	0	1	0	Auto	99.0 KiB/s
+floating_humanizer	101376	0	0	1	0	0	Auto	792 Kib
+floating_humanizer	101376	0	0	1	1	0	Auto	792 Kibps
+floating_humanizer	101376	0	1	0	0	0	Auto	99.0 MiB
+floating_humanizer	101376	0	1	0	1	0	Auto	99.0 MiB/s
+floating_humanizer	101376	0	1	1	0	0	Auto	792 Mib
+floating_humanizer	101376	0	1	1	1	0	Auto	792 Mibps
+floating_humanizer	101376	1	0	0	0	0	Auto	99K
+floating_humanizer	101376	1	0	0	1	0	Auto	99K/s
+floating_humanizer	101376	1	0	1	0	0	Auto	792K
+floating_humanizer	101376	1	0	1	1	0	Auto	792Kps
+floating_humanizer	101376	1	1	0	0	0	Auto	99M
+floating_humanizer	101376	1	1	0	1	0	Auto	99M/s
+floating_humanizer	101376	1	1	1	0	0	Auto	792M
+floating_humanizer	101376	1	1	1	1	0	Auto	792Mps
+floating_humanizer	102399	0	0	0	0	0	Auto	99.9 KiB
+floating_humanizer	102399	0	0	0	1	0	Auto	99.9 KiB/s
+floating_humanizer	102399	0	0	1	0	0	Auto	799 Kib
+floating_humanizer	102399	0	0	1	1	0	Auto	799 Kibps
+floating_humanizer	102399	0	1	0	0	0	Auto	99.9 MiB
+floating_humanizer	102399	0	1	0	1	0	Auto	99.9 MiB/s
+floating_humanizer	102399	0	1	1	0	0	Auto	799 Mib
+floating_humanizer	102399	0	1	1	1	0	Auto	799 Mibps
+floating_humanizer	102399	1	0	0	0	0	Auto	100K
+floating_humanizer	102399	1	0	0	1	0	Auto	100K/s
+floating_humanizer	102399	1	0	1	0	0	Auto	799K
+floating_humanizer	102399	1	0	1	1	0	Auto	799Kps
+floating_humanizer	102399	1	1	0	0	0	Auto	100M
+floating_humanizer	102399	1	1	0	1	0	Auto	100M/s
+floating_humanizer	102399	1	1	1	0	0	Auto	799M
+floating_humanizer	102399	1	1	1	1	0	Auto	799Mps
+floating_humanizer	102400	0	0	0	0	0	Auto	100 KiB
+floating_humanizer	102400	0	0	0	1	0	Auto	100 KiB/s
+floating_humanizer	102400	0	0	1	0	0	Auto	800 Kib
+floating_humanizer	102400	0	0	1	1	0	Auto	800 Kibps
+floating_humanizer	102400	0	1	0	0	0	Auto	100 MiB
+floating_humanizer	102400	0	1	0	1	0	Auto	100 MiB/s
+floating_humanizer	102400	0	1	1	0	0	Auto	800 Mib
+floating_humanizer	102400	0	1	1	1	0	Auto	800 Mibps
+floating_humanizer	102400	1	0	0	0	0	Auto	100K
+floating_humanizer	102400	1	0	0	1	0	Auto	100K/s
+floating_humanizer	102400	1	0	1	0	0	Auto	800K
+floating_humanizer	102400	1	0	1	1	0	Auto	800Kps
+floating_humanizer	102400	1	1	0	0	0	Auto	100M
+floating_humanizer	102400	1	1	0	1	0	Auto	100M/s
+floating_humanizer	102400	1	1	1	0	0	Auto	800M
+floating_humanizer	102400	1	1	1	1	0	Auto	800Mps
+floating_humanizer	123456	0	0	0	0	0	Auto	120 KiB
+floating_humanizer	123456	0	0	0	1	0	Auto	120 KiB/s
+floating_humanizer	123456	0	0	1	0	0	Auto	964 Kib
+floating_humanizer	123456	0	0	1	1	0	Auto	964 Kibps
+floating_humanizer	123456	0	1	0	0	0	Auto	120 MiB
+floating_humanizer	123456	0	1	0	1	0	Auto	120 MiB/s
+floating_humanizer	123456	0	1	1	0	0	Auto	964 Mib
+floating_humanizer	123456	0	1	1	1	0	Auto	964 Mibps
+floating_humanizer	123456	1	0	0	0	0	Auto	120K
+floating_humanizer	123456	1	0	0	1	0	Auto	120K/s
+floating_humanizer	123456	1	0	1	0	0	Auto	964K
+floating_humanizer	123456	1	0	1	1	0	Auto	964Kps
+floating_humanizer	123456	1	1	0	0	0	Auto	120M
+floating_humanizer	123456	1	1	0	1	0	Auto	120M/s
+floating_humanizer	123456	1	1	1	0	0	Auto	964M
+floating_humanizer	123456	1	1	1	1	0	Auto	964Mps
+floating_humanizer	999999	0	0	0	0	0	Auto	976 KiB
+floating_humanizer	999999	0	0	0	1	0	Auto	976 KiB/s
+floating_humanizer	999999	0	0	1	0	0	Auto	7.62 Mib
+floating_humanizer	999999	0	0	1	1	0	Auto	7.62 Mibps
+floating_humanizer	999999	0	1	0	0	0	Auto	976 MiB
+floating_humanizer	999999	0	1	0	1	0	Auto	976 MiB/s
+floating_humanizer	999999	0	1	1	0	0	Auto	7.62 Gib
+floating_humanizer	999999	0	1	1	1	0	Auto	7.62 Gibps
+floating_humanizer	999999	1	0	0	0	0	Auto	976K
+floating_humanizer	999999	1	0	0	1	0	Auto	976K/s
+floating_humanizer	999999	1	0	1	0	0	Auto	7.6M
+floating_humanizer	999999	1	0	1	1	0	Auto	7.6Mps
+floating_humanizer	999999	1	1	0	0	0	Auto	976M
+floating_humanizer	999999	1	1	0	1	0	Auto	976M/s
+floating_humanizer	999999	1	1	1	0	0	Auto	7.6G
+floating_humanizer	999999	1	1	1	1	0	Auto	7.6Gps
+floating_humanizer	1000000	0	0	0	0	0	Auto	976 KiB
+floating_humanizer	1000000	0	0	0	1	0	Auto	976 KiB/s
+floating_humanizer	1000000	0	0	1	0	0	Auto	7.62 Mib
+floating_humanizer	1000000	0	0	1	1	0	Auto	7.62 Mibps
+floating_humanizer	1000000	0	1	0	0	0	Auto	976 MiB
+floating_humanizer	1000000	0	1	0	1	0	Auto	976 MiB/s
+floating_humanizer	1000000	0	1	1	0	0	Auto	7.62 Gib
+floating_humanizer	1000000	0	1	1	1	0	Auto	7.62 Gibps
+floating_humanizer	1000000	1	0	0	0	0	Auto	976K
+floating_humanizer	1000000	1	0	0	1	0	Auto	976K/s
+floating_humanizer	1000000	1	0	1	0	0	Auto	7.6M
+floating_humanizer	1000000	1	0	1	1	0	Auto	7.6Mps
+floating_humanizer	1000000	1	1	0	0	0	Auto	976M
+floating_humanizer	1000000	1	1	0	1	0	Auto	976M/s
+floating_humanizer	1000000	1	1	1	0	0	Auto	7.6G
+floating_humanizer	1000000	1	1	1	1	0	Auto	7.6Gps
+floating_humanizer	1023999	0	0	0	0	0	Auto	999 KiB
+floating_humanizer	1023999	0	0	0	1	0	Auto	999 KiB/s
+floating_humanizer	1023999	0	0	1	0	0	Auto	7.81 Mib
+floating_humanizer	1023999	0	0	1	1	0	Auto	7.81 Mibps
+floating_humanizer	1023999	0	1	0	0	0	Auto	999 MiB
+floating_humanizer	1023999	0	1	0	1	0	Auto	999 MiB/s
+floating_humanizer	1023999	0	1	1	0	0	Auto	7.81 Gib
+floating_humanizer	1023999	0	1	1	1	0	Auto	7.81 Gibps
+floating_humanizer	1023999	1	0	0	0	0	Auto	999K
+floating_humanizer	1023999	1	0	0	1	0	Auto	999K/s
+floating_humanizer	1023999	1	0	1	0	0	Auto	7.8M
+floating_humanizer	1023999	1	0	1	1	0	Auto	7.8Mps
+floating_humanizer	1023999	1	1	0	0	0	Auto	999M
+floating_humanizer	1023999	1	1	0	1	0	Auto	999M/s
+floating_humanizer	1023999	1	1	1	0	0	Auto	7.8G
+floating_humanizer	1023999	1	1	1	1	0	Auto	7.8Gps
+floating_humanizer	1048575	0	0	0	0	0	Auto	1023 KiB
+floating_humanizer	1048575	0	0	0	1	0	Auto	1023 KiB/s
+floating_humanizer	1048575	0	0	1	0	0	Auto	7.99 Mib
+floating_humanizer	1048575	0	0	1	1	0	Auto	7.99 Mibps
+floating_humanizer	1048575	0	1	0	0	0	Auto	1023 MiB
+floating_humanizer	1048575	0	1	0	1	0	Auto	1023 MiB/s
+floating_humanizer	1048575	0	1	1	0	0	Auto	7.99 Gib
+floating_humanizer	1048575	0	1	1	1	0	Auto	7.99 Gibps
+floating_humanizer	1048575	1	0	0	0	0	Auto	1.0M
+floating_humanizer	1048575	1	0	0	1	0	Auto	1.0M/s
+floating_humanizer	1048575	1	0	1	0	0	Auto	8.0M
+floating_humanizer	1048575	1	0	1	1	0	Auto	8.0Mps
+floating_humanizer	1048575	1	1	0	0	0	Auto	1.0G
+floating_humanizer	1048575	1	1	0	1	0	Auto	1.0G/s
+floating_humanizer	1048575	1	1	1	0	0	Auto	8.0G
+floating_humanizer	1048575	1	1	1	1	0	Auto	8.0Gps
+floating_humanizer	1048576	0	0	0	0	0	Auto	1.00 MiB
+floating_humanizer	1048576	0	0	0	1	0	Auto	1.00 MiB/s
+floating_humanizer	1048576	0	0	1	0	0	Auto	8.00 Mib
+floating_humanizer	1048576	0	0	1	1	0	Auto	8.00 Mibps
+floating_humanizer	1048576	0	1	0	0	0	Auto	1.00 GiB
+floating_humanizer	1048576	0	1	0	1	0	Auto	1.00 GiB/s
+floating_humanizer	1048576	0	1	1	0	0	Auto	8.00 Gib
+floating_humanizer	1048576	0	1	1	1	0	Auto	8.00 Gibps
+floating_humanizer	1048576	1	0	0	0	0	Auto	1.0M
+floating_humanizer	1048576	1	0	0	1	0	Auto	1.0M/s
+floating_humanizer	1048576	1	0	1	0	0	Auto	8.0M
+floating_humanizer	1048576	1	0	1	1	0	Auto	8.0Mps
+floating_humanizer	1048576	1	1	0	0	0	Auto	1.0G
+floating_humanizer	1048576	1	1	0	1	0	Auto	1.0G/s
+floating_humanizer	1048576	1	1	1	0	0	Auto	8.0G
+floating_humanizer	1048576	1	1	1	1	0	Auto	8.0Gps
+floating_humanizer	1153434	0	0	0	0	0	Auto	1.10 MiB
+floating_humanizer	1153434	0	0	0	1	0	Auto	1.10 MiB/s
+floating_humanizer	1153434	0	0	1	0	0	Auto	8.80 Mib
+floating_humanizer	1153434	0	0	1	1	0	Auto	8.80 Mibps
+floating_humanizer	1153434	0	1	0	0	0	Auto	1.10 GiB
+floating_humanizer	1153434	0	1	0	1	0	Auto	1.10 GiB/s
+floating_humanizer	1153434	0	1	1	0	0	Auto	8.80 Gib
+floating_humanizer	1153434	0	1	1	1	0	Auto	8.80 Gibps
+floating_humanizer	1153434	1	0	0	0	0	Auto	1.1M
+floating_humanizer	1153434	1	0	0	1	0	Auto	1.1M/s
+floating_humanizer	1153434	1	0	1	0	0	Auto	8.8M
+floating_humanizer	1153434	1	0	1	1	0	Auto	8.8Mps
+floating_humanizer	1153434	1	1	0	0	0	Auto	1.1G
+floating_humanizer	1153434	1	1	0	1	0	Auto	1.1G/s
+floating_humanizer	1153434	1	1	1	0	0	Auto	8.8G
+floating_humanizer	1153434	1	1	1	1	0	Auto	8.8Gps
+floating_humanizer	5242880	0	0	0	0	0	Auto	5.00 MiB
+floating_humanizer	5242880	0	0	0	1	0	Auto	5.00 MiB/s
+floating_humanizer	5242880	0	0	1	0	0	Auto	40.0 Mib
+floating_humanizer	5242880	0	0	1	1	0	Auto	40.0 Mibps
+floating_humanizer	5242880	0	1	0	0	0	Auto	5.00 GiB
+floating_humanizer	5242880	0	1	0	1	0	Auto	5.00 GiB/s
+floating_humanizer	5242880	0	1	1	0	0	Auto	40.0 Gib
+floating_humanizer	5242880	0	1	1	1	0	Auto	40.0 Gibps
+floating_humanizer	5242880	1	0	0	0	0	Auto	5.0M
+floating_humanizer	5242880	1	0	0	1	0	Auto	5.0M/s
+floating_humanizer	5242880	1	0	1	0	0	Auto	40M
+floating_humanizer	5242880	1	0	1	1	0	Auto	40Mps
+floating_humanizer	5242880	1	1	0	0	0	Auto	5.0G
+floating_humanizer	5242880	1	1	0	1	0	Auto	5.0G/s
+floating_humanizer	5242880	1	1	1	0	0	Auto	40G
+floating_humanizer	5242880	1	1	1	1	0	Auto	40Gps
+floating_humanizer	10485760	0	0	0	0	0	Auto	10.0 MiB
+floating_humanizer	10485760	0	0	0	1	0	Auto	10.0 MiB/s
+floating_humanizer	10485760	0	0	1	0	0	Auto	80.0 Mib
+floating_humanizer	10485760	0	0	1	1	0	Auto	80.0 Mibps
+floating_humanizer	10485760	0	1	0	0	0	Auto	10.0 GiB
+floating_humanizer	10485760	0	1	0	1	0	Auto	10.0 GiB/s
+floating_humanizer	10485760	0	1	1	0	0	Auto	80.0 Gib
+floating_humanizer	10485760	0	1	1	1	0	Auto	80.0 Gibps
+floating_humanizer	10485760	1	0	0	0	0	Auto	10M
+floating_humanizer	10485760	1	0	0	1	0	Auto	10M/s
+floating_humanizer	10485760	1	0	1	0	0	Auto	80M
+floating_humanizer	10485760	1	0	1	1	0	Auto	80Mps
+floating_humanizer	10485760	1	1	0	0	0	Auto	10G
+floating_humanizer	10485760	1	1	0	1	0	Auto	10G/s
+floating_humanizer	10485760	1	1	1	0	0	Auto	80G
+floating_humanizer	10485760	1	1	1	1	0	Auto	80Gps
+floating_humanizer	11010048	0	0	0	0	0	Auto	10.5 MiB
+floating_humanizer	11010048	0	0	0	1	0	Auto	10.5 MiB/s
+floating_humanizer	11010048	0	0	1	0	0	Auto	84.0 Mib
+floating_humanizer	11010048	0	0	1	1	0	Auto	84.0 Mibps
+floating_humanizer	11010048	0	1	0	0	0	Auto	10.5 GiB
+floating_humanizer	11010048	0	1	0	1	0	Auto	10.5 GiB/s
+floating_humanizer	11010048	0	1	1	0	0	Auto	84.0 Gib
+floating_humanizer	11010048	0	1	1	1	0	Auto	84.0 Gibps
+floating_humanizer	11010048	1	0	0	0	0	Auto	10M
+floating_humanizer	11010048	1	0	0	1	0	Auto	10M/s
+floating_humanizer	11010048	1	0	1	0	0	Auto	84M
+floating_humanizer	11010048	1	0	1	1	0	Auto	84Mps
+floating_humanizer	11010048	1	1	0	0	0	Auto	10G
+floating_humanizer	11010048	1	1	0	1	0	Auto	10G/s
+floating_humanizer	11010048	1	1	1	0	0	Auto	84G
+floating_humanizer	11010048	1	1	1	1	0	Auto	84Gps
+floating_humanizer	104857600	0	0	0	0	0	Auto	100 MiB
+floating_humanizer	104857600	0	0	0	1	0	Auto	100 MiB/s
+floating_humanizer	104857600	0	0	1	0	0	Auto	800 Mib
+floating_humanizer	104857600	0	0	1	1	0	Auto	800 Mibps
+floating_humanizer	104857600	0	1	0	0	0	Auto	100 GiB
+floating_humanizer	104857600	0	1	0	1	0	Auto	100 GiB/s
+floating_humanizer	104857600	0	1	1	0	0	Auto	800 Gib
+floating_humanizer	104857600	0	1	1	1	0	Auto	800 Gibps
+floating_humanizer	104857600	1	0	0	0	0	Auto	100M
+floating_humanizer	104857600	1	0	0	1	0	Auto	100M/s
+floating_humanizer	104857600	1	0	1	0	0	Auto	800M
+floating_humanizer	104857600	1	0	1	1	0	Auto	800Mps
+floating_humanizer	104857600	1	1	0	0	0	Auto	100G
+floating_humanizer	104857600	1	1	0	1	0	Auto	100G/s
+floating_humanizer	104857600	1	1	1	0	0	Auto	800G
+floating_humanizer	104857600	1	1	1	1	0	Auto	800Gps
+floating_humanizer	123456789	0	0	0	0	0	Auto	117 MiB
+floating_humanizer	123456789	0	0	0	1	0	Auto	117 MiB/s
+floating_humanizer	123456789	0	0	1	0	0	Auto	941 Mib
+floating_humanizer	123456789	0	0	1	1	0	Auto	941 Mibps
+floating_humanizer	123456789	0	1	0	0	0	Auto	117 GiB
+floating_humanizer	123456789	0	1	0	1	0	Auto	117 GiB/s
+floating_humanizer	123456789	0	1	1	0	0	Auto	941 Gib
+floating_humanizer	123456789	0	1	1	1	0	Auto	941 Gibps
+floating_humanizer	123456789	1	0	0	0	0	Auto	117M
+floating_humanizer	123456789	1	0	0	1	0	Auto	117M/s
+floating_humanizer	123456789	1	0	1	0	0	Auto	941M
+floating_humanizer	123456789	1	0	1	1	0	Auto	941Mps
+floating_humanizer	123456789	1	1	0	0	0	Auto	117G
+floating_humanizer	123456789	1	1	0	1	0	Auto	117G/s
+floating_humanizer	123456789	1	1	1	0	0	Auto	941G
+floating_humanizer	123456789	1	1	1	1	0	Auto	941Gps
+floating_humanizer	999999999	0	0	0	0	0	Auto	953 MiB
+floating_humanizer	999999999	0	0	0	1	0	Auto	953 MiB/s
+floating_humanizer	999999999	0	0	1	0	0	Auto	7.45 Gib
+floating_humanizer	999999999	0	0	1	1	0	Auto	7.45 Gibps
+floating_humanizer	999999999	0	1	0	0	0	Auto	953 GiB
+floating_humanizer	999999999	0	1	0	1	0	Auto	953 GiB/s
+floating_humanizer	999999999	0	1	1	0	0	Auto	7.45 Tib
+floating_humanizer	999999999	0	1	1	1	0	Auto	7.45 Tibps
+floating_humanizer	999999999	1	0	0	0	0	Auto	953M
+floating_humanizer	999999999	1	0	0	1	0	Auto	953M/s
+floating_humanizer	999999999	1	0	1	0	0	Auto	7.5G
+floating_humanizer	999999999	1	0	1	1	0	Auto	7.5Gps
+floating_humanizer	999999999	1	1	0	0	0	Auto	953G
+floating_humanizer	999999999	1	1	0	1	0	Auto	953G/s
+floating_humanizer	999999999	1	1	1	0	0	Auto	7.5T
+floating_humanizer	999999999	1	1	1	1	0	Auto	7.5Tps
+floating_humanizer	1073741823	0	0	0	0	0	Auto	1023 MiB
+floating_humanizer	1073741823	0	0	0	1	0	Auto	1023 MiB/s
+floating_humanizer	1073741823	0	0	1	0	0	Auto	7.99 Gib
+floating_humanizer	1073741823	0	0	1	1	0	Auto	7.99 Gibps
+floating_humanizer	1073741823	0	1	0	0	0	Auto	1023 GiB
+floating_humanizer	1073741823	0	1	0	1	0	Auto	1023 GiB/s
+floating_humanizer	1073741823	0	1	1	0	0	Auto	7.99 Tib
+floating_humanizer	1073741823	0	1	1	1	0	Auto	7.99 Tibps
+floating_humanizer	1073741823	1	0	0	0	0	Auto	1.0G
+floating_humanizer	1073741823	1	0	0	1	0	Auto	1.0G/s
+floating_humanizer	1073741823	1	0	1	0	0	Auto	8.0G
+floating_humanizer	1073741823	1	0	1	1	0	Auto	8.0Gps
+floating_humanizer	1073741823	1	1	0	0	0	Auto	1.0T
+floating_humanizer	1073741823	1	1	0	1	0	Auto	1.0T/s
+floating_humanizer	1073741823	1	1	1	0	0	Auto	8.0T
+floating_humanizer	1073741823	1	1	1	1	0	Auto	8.0Tps
+floating_humanizer	1073741824	0	0	0	0	0	Auto	1.00 GiB
+floating_humanizer	1073741824	0	0	0	1	0	Auto	1.00 GiB/s
+floating_humanizer	1073741824	0	0	1	0	0	Auto	8.00 Gib
+floating_humanizer	1073741824	0	0	1	1	0	Auto	8.00 Gibps
+floating_humanizer	1073741824	0	1	0	0	0	Auto	1.00 TiB
+floating_humanizer	1073741824	0	1	0	1	0	Auto	1.00 TiB/s
+floating_humanizer	1073741824	0	1	1	0	0	Auto	8.00 Tib
+floating_humanizer	1073741824	0	1	1	1	0	Auto	8.00 Tibps
+floating_humanizer	1073741824	1	0	0	0	0	Auto	1.0G
+floating_humanizer	1073741824	1	0	0	1	0	Auto	1.0G/s
+floating_humanizer	1073741824	1	0	1	0	0	Auto	8.0G
+floating_humanizer	1073741824	1	0	1	1	0	Auto	8.0Gps
+floating_humanizer	1073741824	1	1	0	0	0	Auto	1.0T
+floating_humanizer	1073741824	1	1	0	1	0	Auto	1.0T/s
+floating_humanizer	1073741824	1	1	1	0	0	Auto	8.0T
+floating_humanizer	1073741824	1	1	1	1	0	Auto	8.0Tps
+floating_humanizer	1234567890	0	0	0	0	0	Auto	1.14 GiB
+floating_humanizer	1234567890	0	0	0	1	0	Auto	1.14 GiB/s
+floating_humanizer	1234567890	0	0	1	0	0	Auto	9.19 Gib
+floating_humanizer	1234567890	0	0	1	1	0	Auto	9.19 Gibps
+floating_humanizer	1234567890	0	1	0	0	0	Auto	1.14 TiB
+floating_humanizer	1234567890	0	1	0	1	0	Auto	1.14 TiB/s
+floating_humanizer	1234567890	0	1	1	0	0	Auto	9.19 Tib
+floating_humanizer	1234567890	0	1	1	1	0	Auto	9.19 Tibps
+floating_humanizer	1234567890	1	0	0	0	0	Auto	1.1G
+floating_humanizer	1234567890	1	0	0	1	0	Auto	1.1G/s
+floating_humanizer	1234567890	1	0	1	0	0	Auto	9.2G
+floating_humanizer	1234567890	1	0	1	1	0	Auto	9.2Gps
+floating_humanizer	1234567890	1	1	0	0	0	Auto	1.1T
+floating_humanizer	1234567890	1	1	0	1	0	Auto	1.1T/s
+floating_humanizer	1234567890	1	1	1	0	0	Auto	9.2T
+floating_humanizer	1234567890	1	1	1	1	0	Auto	9.2Tps
+floating_humanizer	11811160064	0	0	0	0	0	Auto	11.0 GiB
+floating_humanizer	11811160064	0	0	0	1	0	Auto	11.0 GiB/s
+floating_humanizer	11811160064	0	0	1	0	0	Auto	88.0 Gib
+floating_humanizer	11811160064	0	0	1	1	0	Auto	88.0 Gibps
+floating_humanizer	11811160064	0	1	0	0	0	Auto	11.0 TiB
+floating_humanizer	11811160064	0	1	0	1	0	Auto	11.0 TiB/s
+floating_humanizer	11811160064	0	1	1	0	0	Auto	88.0 Tib
+floating_humanizer	11811160064	0	1	1	1	0	Auto	88.0 Tibps
+floating_humanizer	11811160064	1	0	0	0	0	Auto	11G
+floating_humanizer	11811160064	1	0	0	1	0	Auto	11G/s
+floating_humanizer	11811160064	1	0	1	0	0	Auto	88G
+floating_humanizer	11811160064	1	0	1	1	0	Auto	88Gps
+floating_humanizer	11811160064	1	1	0	0	0	Auto	11T
+floating_humanizer	11811160064	1	1	0	1	0	Auto	11T/s
+floating_humanizer	11811160064	1	1	1	0	0	Auto	88T
+floating_humanizer	11811160064	1	1	1	1	0	Auto	88Tps
+floating_humanizer	68719476736	0	0	0	0	0	Auto	64.0 GiB
+floating_humanizer	68719476736	0	0	0	1	0	Auto	64.0 GiB/s
+floating_humanizer	68719476736	0	0	1	0	0	Auto	512 Gib
+floating_humanizer	68719476736	0	0	1	1	0	Auto	512 Gibps
+floating_humanizer	68719476736	0	1	0	0	0	Auto	64.0 TiB
+floating_humanizer	68719476736	0	1	0	1	0	Auto	64.0 TiB/s
+floating_humanizer	68719476736	0	1	1	0	0	Auto	512 Tib
+floating_humanizer	68719476736	0	1	1	1	0	Auto	512 Tibps
+floating_humanizer	68719476736	1	0	0	0	0	Auto	64G
+floating_humanizer	68719476736	1	0	0	1	0	Auto	64G/s
+floating_humanizer	68719476736	1	0	1	0	0	Auto	512G
+floating_humanizer	68719476736	1	0	1	1	0	Auto	512Gps
+floating_humanizer	68719476736	1	1	0	0	0	Auto	64T
+floating_humanizer	68719476736	1	1	0	1	0	Auto	64T/s
+floating_humanizer	68719476736	1	1	1	0	0	Auto	512T
+floating_humanizer	68719476736	1	1	1	1	0	Auto	512Tps
+floating_humanizer	494384795648	0	0	0	0	0	Auto	460 GiB
+floating_humanizer	494384795648	0	0	0	1	0	Auto	460 GiB/s
+floating_humanizer	494384795648	0	0	1	0	0	Auto	3.59 Tib
+floating_humanizer	494384795648	0	0	1	1	0	Auto	3.59 Tibps
+floating_humanizer	494384795648	0	1	0	0	0	Auto	460 TiB
+floating_humanizer	494384795648	0	1	0	1	0	Auto	460 TiB/s
+floating_humanizer	494384795648	0	1	1	0	0	Auto	3.59 Pib
+floating_humanizer	494384795648	0	1	1	1	0	Auto	3.59 Pibps
+floating_humanizer	494384795648	1	0	0	0	0	Auto	460G
+floating_humanizer	494384795648	1	0	0	1	0	Auto	460G/s
+floating_humanizer	494384795648	1	0	1	0	0	Auto	3.6T
+floating_humanizer	494384795648	1	0	1	1	0	Auto	3.6Tps
+floating_humanizer	494384795648	1	1	0	0	0	Auto	460T
+floating_humanizer	494384795648	1	1	0	1	0	Auto	460T/s
+floating_humanizer	494384795648	1	1	1	0	0	Auto	3.6P
+floating_humanizer	494384795648	1	1	1	1	0	Auto	3.6Pps
+floating_humanizer	1099511627776	0	0	0	0	0	Auto	1.00 TiB
+floating_humanizer	1099511627776	0	0	0	1	0	Auto	1.00 TiB/s
+floating_humanizer	1099511627776	0	0	1	0	0	Auto	8.00 Tib
+floating_humanizer	1099511627776	0	0	1	1	0	Auto	8.00 Tibps
+floating_humanizer	1099511627776	0	1	0	0	0	Auto	1.00 PiB
+floating_humanizer	1099511627776	0	1	0	1	0	Auto	1.00 PiB/s
+floating_humanizer	1099511627776	0	1	1	0	0	Auto	8.00 Pib
+floating_humanizer	1099511627776	0	1	1	1	0	Auto	8.00 Pibps
+floating_humanizer	1099511627776	1	0	0	0	0	Auto	1.0T
+floating_humanizer	1099511627776	1	0	0	1	0	Auto	1.0T/s
+floating_humanizer	1099511627776	1	0	1	0	0	Auto	8.0T
+floating_humanizer	1099511627776	1	0	1	1	0	Auto	8.0Tps
+floating_humanizer	1099511627776	1	1	0	0	0	Auto	1.0P
+floating_humanizer	1099511627776	1	1	0	1	0	Auto	1.0P/s
+floating_humanizer	1099511627776	1	1	1	0	0	Auto	8.0P
+floating_humanizer	1099511627776	1	1	1	1	0	Auto	8.0Pps
+floating_humanizer	1592262918144	0	0	0	0	0	Auto	1.44 TiB
+floating_humanizer	1592262918144	0	0	0	1	0	Auto	1.44 TiB/s
+floating_humanizer	1592262918144	0	0	1	0	0	Auto	11.5 Tib
+floating_humanizer	1592262918144	0	0	1	1	0	Auto	11.5 Tibps
+floating_humanizer	1592262918144	0	1	0	0	0	Auto	1.44 PiB
+floating_humanizer	1592262918144	0	1	0	1	0	Auto	1.44 PiB/s
+floating_humanizer	1592262918144	0	1	1	0	0	Auto	11.5 Pib
+floating_humanizer	1592262918144	0	1	1	1	0	Auto	11.5 Pibps
+floating_humanizer	1592262918144	1	0	0	0	0	Auto	1.4T
+floating_humanizer	1592262918144	1	0	0	1	0	Auto	1.4T/s
+floating_humanizer	1592262918144	1	0	1	0	0	Auto	12T
+floating_humanizer	1592262918144	1	0	1	1	0	Auto	12Tps
+floating_humanizer	1592262918144	1	1	0	0	0	Auto	1.4P
+floating_humanizer	1592262918144	1	1	0	1	0	Auto	1.4P/s
+floating_humanizer	1592262918144	1	1	1	0	0	Auto	12P
+floating_humanizer	1592262918144	1	1	1	1	0	Auto	12Pps
+floating_humanizer	1125899906842624	0	0	0	0	0	Auto	1.00 PiB
+floating_humanizer	1125899906842624	0	0	0	1	0	Auto	1.00 PiB/s
+floating_humanizer	1125899906842624	0	0	1	0	0	Auto	8.00 Pib
+floating_humanizer	1125899906842624	0	0	1	1	0	Auto	8.00 Pibps
+floating_humanizer	1125899906842624	0	1	0	0	0	Auto	1.00 EiB
+floating_humanizer	1125899906842624	0	1	0	1	0	Auto	1.00 EiB/s
+floating_humanizer	1125899906842624	0	1	1	0	0	Auto	8.00 Eib
+floating_humanizer	1125899906842624	0	1	1	1	0	Auto	8.00 Eibps
+floating_humanizer	1125899906842624	1	0	0	0	0	Auto	1.0P
+floating_humanizer	1125899906842624	1	0	0	1	0	Auto	1.0P/s
+floating_humanizer	1125899906842624	1	0	1	0	0	Auto	8.0P
+floating_humanizer	1125899906842624	1	0	1	1	0	Auto	8.0Pps
+floating_humanizer	1125899906842624	1	1	0	0	0	Auto	1.0E
+floating_humanizer	1125899906842624	1	1	0	1	0	Auto	1.0E/s
+floating_humanizer	1125899906842624	1	1	1	0	0	Auto	8.0E
+floating_humanizer	1125899906842624	1	1	1	1	0	Auto	8.0Eps
+floating_humanizer	1152921504606846976	0	0	0	0	0	Auto	40.9 PiB
+floating_humanizer	1152921504606846976	0	0	0	1	0	Auto	40.9 PiB/s
+floating_humanizer	1152921504606846976	0	0	1	0	0	Auto	0 bit
+floating_humanizer	1152921504606846976	0	0	1	1	0	Auto	0 bitps
+floating_humanizer	1152921504606846976	0	1	0	0	0	Auto	40.9 EiB
+floating_humanizer	1152921504606846976	0	1	0	1	0	Auto	40.9 EiB/s
+floating_humanizer	1152921504606846976	0	1	1	0	0	Auto	0 Kib
+floating_humanizer	1152921504606846976	0	1	1	1	0	Auto	0 Kibps
+floating_humanizer	1152921504606846976	1	0	0	0	0	Auto	41P
+floating_humanizer	1152921504606846976	1	0	0	1	0	Auto	41P/s
+floating_humanizer	1152921504606846976	1	0	1	0	0	Auto	0b
+floating_humanizer	1152921504606846976	1	0	1	1	0	Auto	0bps
+floating_humanizer	1152921504606846976	1	1	0	0	0	Auto	41E
+floating_humanizer	1152921504606846976	1	1	0	1	0	Auto	41E/s
+floating_humanizer	1152921504606846976	1	1	1	0	0	Auto	0K
+floating_humanizer	1152921504606846976	1	1	1	1	0	Auto	0Kps
+floating_humanizer	0	0	0	1	1	0	True	0 bitps
+floating_humanizer	0	0	1	1	1	0	True	0 kbps
+floating_humanizer	0	1	0	1	1	0	True	0bps
+floating_humanizer	0	1	1	1	1	0	True	0kps
+floating_humanizer	1	0	0	1	1	0	True	8 bitps
+floating_humanizer	1	0	1	1	1	0	True	8.00 kbps
+floating_humanizer	1	1	0	1	1	0	True	8bps
+floating_humanizer	1	1	1	1	1	0	True	8.0kps
+floating_humanizer	9	0	0	1	1	0	True	72 bitps
+floating_humanizer	9	0	1	1	1	0	True	72 kbps
+floating_humanizer	9	1	0	1	1	0	True	72bps
+floating_humanizer	9	1	1	1	1	0	True	72kps
+floating_humanizer	10	0	0	1	1	0	True	80 bitps
+floating_humanizer	10	0	1	1	1	0	True	80 kbps
+floating_humanizer	10	1	0	1	1	0	True	80bps
+floating_humanizer	10	1	1	1	1	0	True	80kps
+floating_humanizer	99	0	0	1	1	0	True	792 bitps
+floating_humanizer	99	0	1	1	1	0	True	792 kbps
+floating_humanizer	99	1	0	1	1	0	True	792bps
+floating_humanizer	99	1	1	1	1	0	True	792kps
+floating_humanizer	100	0	0	1	1	0	True	800 bitps
+floating_humanizer	100	0	1	1	1	0	True	800 kbps
+floating_humanizer	100	1	0	1	1	0	True	800bps
+floating_humanizer	100	1	1	1	1	0	True	800kps
+floating_humanizer	512	0	0	1	1	0	True	4.09 kbps
+floating_humanizer	512	0	1	1	1	0	True	4.09 Mbps
+floating_humanizer	512	1	0	1	1	0	True	4.1kps
+floating_humanizer	512	1	1	1	1	0	True	4.1Mps
+floating_humanizer	999	0	0	1	1	0	True	7.99 kbps
+floating_humanizer	999	0	1	1	1	0	True	7.99 Mbps
+floating_humanizer	999	1	0	1	1	0	True	8.0kps
+floating_humanizer	999	1	1	1	1	0	True	8.0Mps
+floating_humanizer	1000	0	0	1	1	0	True	8.00 kbps
+floating_humanizer	1000	0	1	1	1	0	True	8.00 Mbps
+floating_humanizer	1000	1	0	1	1	0	True	8.0kps
+floating_humanizer	1000	1	1	1	1	0	True	8.0Mps
+floating_humanizer	1001	0	0	1	1	0	True	8.00 kbps
+floating_humanizer	1001	0	1	1	1	0	True	8.00 Mbps
+floating_humanizer	1001	1	0	1	1	0	True	8.0kps
+floating_humanizer	1001	1	1	1	1	0	True	8.0Mps
+floating_humanizer	1023	0	0	1	1	0	True	8.18 kbps
+floating_humanizer	1023	0	1	1	1	0	True	8.18 Mbps
+floating_humanizer	1023	1	0	1	1	0	True	8.2kps
+floating_humanizer	1023	1	1	1	1	0	True	8.2Mps
+floating_humanizer	1024	0	0	1	1	0	True	8.19 kbps
+floating_humanizer	1024	0	1	1	1	0	True	8.19 Mbps
+floating_humanizer	1024	1	0	1	1	0	True	8.2kps
+floating_humanizer	1024	1	1	1	1	0	True	8.2Mps
+floating_humanizer	1025	0	0	1	1	0	True	8.20 kbps
+floating_humanizer	1025	0	1	1	1	0	True	8.20 Mbps
+floating_humanizer	1025	1	0	1	1	0	True	8.2kps
+floating_humanizer	1025	1	1	1	1	0	True	8.2Mps
+floating_humanizer	1075	0	0	1	1	0	True	8.60 kbps
+floating_humanizer	1075	0	1	1	1	0	True	8.60 Mbps
+floating_humanizer	1075	1	0	1	1	0	True	8.6kps
+floating_humanizer	1075	1	1	1	1	0	True	8.6Mps
+floating_humanizer	1100	0	0	1	1	0	True	8.80 kbps
+floating_humanizer	1100	0	1	1	1	0	True	8.80 Mbps
+floating_humanizer	1100	1	0	1	1	0	True	8.8kps
+floating_humanizer	1100	1	1	1	1	0	True	8.8Mps
+floating_humanizer	1536	0	0	1	1	0	True	12 kbps
+floating_humanizer	1536	0	1	1	1	0	True	12 Mbps
+floating_humanizer	1536	1	0	1	1	0	True	12kps
+floating_humanizer	1536	1	1	1	1	0	True	12Mps
+floating_humanizer	9999	0	0	1	1	0	True	79 kbps
+floating_humanizer	9999	0	1	1	1	0	True	79 Mbps
+floating_humanizer	9999	1	0	1	1	0	True	79kps
+floating_humanizer	9999	1	1	1	1	0	True	79Mps
+floating_humanizer	10239	0	0	1	1	0	True	81 kbps
+floating_humanizer	10239	0	1	1	1	0	True	81 Mbps
+floating_humanizer	10239	1	0	1	1	0	True	81kps
+floating_humanizer	10239	1	1	1	1	0	True	81Mps
+floating_humanizer	10240	0	0	1	1	0	True	81 kbps
+floating_humanizer	10240	0	1	1	1	0	True	81 Mbps
+floating_humanizer	10240	1	0	1	1	0	True	81kps
+floating_humanizer	10240	1	1	1	1	0	True	81Mps
+floating_humanizer	10752	0	0	1	1	0	True	86 kbps
+floating_humanizer	10752	0	1	1	1	0	True	86 Mbps
+floating_humanizer	10752	1	0	1	1	0	True	86kps
+floating_humanizer	10752	1	1	1	1	0	True	86Mps
+floating_humanizer	11776	0	0	1	1	0	True	94 kbps
+floating_humanizer	11776	0	1	1	1	0	True	94 Mbps
+floating_humanizer	11776	1	0	1	1	0	True	94kps
+floating_humanizer	11776	1	1	1	1	0	True	94Mps
+floating_humanizer	12800	0	0	1	1	0	True	102 kbps
+floating_humanizer	12800	0	1	1	1	0	True	102 Mbps
+floating_humanizer	12800	1	0	1	1	0	True	102kps
+floating_humanizer	12800	1	1	1	1	0	True	102Mps
+floating_humanizer	13824	0	0	1	1	0	True	110 kbps
+floating_humanizer	13824	0	1	1	1	0	True	110 Mbps
+floating_humanizer	13824	1	0	1	1	0	True	110kps
+floating_humanizer	13824	1	1	1	1	0	True	110Mps
+floating_humanizer	99999	0	0	1	1	0	True	799 kbps
+floating_humanizer	99999	0	1	1	1	0	True	799 Mbps
+floating_humanizer	99999	1	0	1	1	0	True	799kps
+floating_humanizer	99999	1	1	1	1	0	True	799Mps
+floating_humanizer	100000	0	0	1	1	0	True	800 kbps
+floating_humanizer	100000	0	1	1	1	0	True	800 Mbps
+floating_humanizer	100000	1	0	1	1	0	True	800kps
+floating_humanizer	100000	1	1	1	1	0	True	800Mps
+floating_humanizer	101376	0	0	1	1	0	True	811 kbps
+floating_humanizer	101376	0	1	1	1	0	True	811 Mbps
+floating_humanizer	101376	1	0	1	1	0	True	811kps
+floating_humanizer	101376	1	1	1	1	0	True	811Mps
+floating_humanizer	102399	0	0	1	1	0	True	819 kbps
+floating_humanizer	102399	0	1	1	1	0	True	819 Mbps
+floating_humanizer	102399	1	0	1	1	0	True	819kps
+floating_humanizer	102399	1	1	1	1	0	True	819Mps
+floating_humanizer	102400	0	0	1	1	0	True	819 kbps
+floating_humanizer	102400	0	1	1	1	0	True	819 Mbps
+floating_humanizer	102400	1	0	1	1	0	True	819kps
+floating_humanizer	102400	1	1	1	1	0	True	819Mps
+floating_humanizer	123456	0	0	1	1	0	True	987 kbps
+floating_humanizer	123456	0	1	1	1	0	True	987 Mbps
+floating_humanizer	123456	1	0	1	1	0	True	987kps
+floating_humanizer	123456	1	1	1	1	0	True	987Mps
+floating_humanizer	999999	0	0	1	1	0	True	7.99 Mbps
+floating_humanizer	999999	0	1	1	1	0	True	7.99 Gbps
+floating_humanizer	999999	1	0	1	1	0	True	8.0Mps
+floating_humanizer	999999	1	1	1	1	0	True	8.0Gps
+floating_humanizer	1000000	0	0	1	1	0	True	8.00 Mbps
+floating_humanizer	1000000	0	1	1	1	0	True	8.00 Gbps
+floating_humanizer	1000000	1	0	1	1	0	True	8.0Mps
+floating_humanizer	1000000	1	1	1	1	0	True	8.0Gps
+floating_humanizer	1023999	0	0	1	1	0	True	8.19 Mbps
+floating_humanizer	1023999	0	1	1	1	0	True	8.19 Gbps
+floating_humanizer	1023999	1	0	1	1	0	True	8.2Mps
+floating_humanizer	1023999	1	1	1	1	0	True	8.2Gps
+floating_humanizer	1048575	0	0	1	1	0	True	8.38 Mbps
+floating_humanizer	1048575	0	1	1	1	0	True	8.38 Gbps
+floating_humanizer	1048575	1	0	1	1	0	True	8.4Mps
+floating_humanizer	1048575	1	1	1	1	0	True	8.4Gps
+floating_humanizer	1048576	0	0	1	1	0	True	8.38 Mbps
+floating_humanizer	1048576	0	1	1	1	0	True	8.38 Gbps
+floating_humanizer	1048576	1	0	1	1	0	True	8.4Mps
+floating_humanizer	1048576	1	1	1	1	0	True	8.4Gps
+floating_humanizer	1153434	0	0	1	1	0	True	9.22 Mbps
+floating_humanizer	1153434	0	1	1	1	0	True	9.22 Gbps
+floating_humanizer	1153434	1	0	1	1	0	True	9.2Mps
+floating_humanizer	1153434	1	1	1	1	0	True	9.2Gps
+floating_humanizer	5242880	0	0	1	1	0	True	41 Mbps
+floating_humanizer	5242880	0	1	1	1	0	True	41 Gbps
+floating_humanizer	5242880	1	0	1	1	0	True	41Mps
+floating_humanizer	5242880	1	1	1	1	0	True	41Gps
+floating_humanizer	10485760	0	0	1	1	0	True	83 Mbps
+floating_humanizer	10485760	0	1	1	1	0	True	83 Gbps
+floating_humanizer	10485760	1	0	1	1	0	True	83Mps
+floating_humanizer	10485760	1	1	1	1	0	True	83Gps
+floating_humanizer	11010048	0	0	1	1	0	True	88 Mbps
+floating_humanizer	11010048	0	1	1	1	0	True	88 Gbps
+floating_humanizer	11010048	1	0	1	1	0	True	88Mps
+floating_humanizer	11010048	1	1	1	1	0	True	88Gps
+floating_humanizer	104857600	0	0	1	1	0	True	838 Mbps
+floating_humanizer	104857600	0	1	1	1	0	True	838 Gbps
+floating_humanizer	104857600	1	0	1	1	0	True	838Mps
+floating_humanizer	104857600	1	1	1	1	0	True	838Gps
+floating_humanizer	123456789	0	0	1	1	0	True	987 Mbps
+floating_humanizer	123456789	0	1	1	1	0	True	987 Gbps
+floating_humanizer	123456789	1	0	1	1	0	True	987Mps
+floating_humanizer	123456789	1	1	1	1	0	True	987Gps
+floating_humanizer	999999999	0	0	1	1	0	True	7.99 Gbps
+floating_humanizer	999999999	0	1	1	1	0	True	7.99 Tbps
+floating_humanizer	999999999	1	0	1	1	0	True	8.0Gps
+floating_humanizer	999999999	1	1	1	1	0	True	8.0Tps
+floating_humanizer	1073741823	0	0	1	1	0	True	8.58 Gbps
+floating_humanizer	1073741823	0	1	1	1	0	True	8.58 Tbps
+floating_humanizer	1073741823	1	0	1	1	0	True	8.6Gps
+floating_humanizer	1073741823	1	1	1	1	0	True	8.6Tps
+floating_humanizer	1073741824	0	0	1	1	0	True	8.58 Gbps
+floating_humanizer	1073741824	0	1	1	1	0	True	8.58 Tbps
+floating_humanizer	1073741824	1	0	1	1	0	True	8.6Gps
+floating_humanizer	1073741824	1	1	1	1	0	True	8.6Tps
+floating_humanizer	1234567890	0	0	1	1	0	True	9.87 Gbps
+floating_humanizer	1234567890	0	1	1	1	0	True	9.87 Tbps
+floating_humanizer	1234567890	1	0	1	1	0	True	9.9Gps
+floating_humanizer	1234567890	1	1	1	1	0	True	9.9Tps
+floating_humanizer	11811160064	0	0	1	1	0	True	94 Gbps
+floating_humanizer	11811160064	0	1	1	1	0	True	94 Tbps
+floating_humanizer	11811160064	1	0	1	1	0	True	94Gps
+floating_humanizer	11811160064	1	1	1	1	0	True	94Tps
+floating_humanizer	68719476736	0	0	1	1	0	True	549 Gbps
+floating_humanizer	68719476736	0	1	1	1	0	True	549 Tbps
+floating_humanizer	68719476736	1	0	1	1	0	True	549Gps
+floating_humanizer	68719476736	1	1	1	1	0	True	549Tps
+floating_humanizer	494384795648	0	0	1	1	0	True	3.95 Tbps
+floating_humanizer	494384795648	0	1	1	1	0	True	3.95 Pbps
+floating_humanizer	494384795648	1	0	1	1	0	True	4.0Tps
+floating_humanizer	494384795648	1	1	1	1	0	True	4.0Pps
+floating_humanizer	1099511627776	0	0	1	1	0	True	8.79 Tbps
+floating_humanizer	1099511627776	0	1	1	1	0	True	8.79 Pbps
+floating_humanizer	1099511627776	1	0	1	1	0	True	8.8Tps
+floating_humanizer	1099511627776	1	1	1	1	0	True	8.8Pps
+floating_humanizer	1592262918144	0	0	1	1	0	True	12 Tbps
+floating_humanizer	1592262918144	0	1	1	1	0	True	12 Pbps
+floating_humanizer	1592262918144	1	0	1	1	0	True	12Tps
+floating_humanizer	1592262918144	1	1	1	1	0	True	12Pps
+floating_humanizer	1125899906842624	0	0	1	1	0	True	9.00 Pbps
+floating_humanizer	1125899906842624	0	1	1	1	0	True	9.00 Ebps
+floating_humanizer	1125899906842624	1	0	1	1	0	True	9.0Pps
+floating_humanizer	1125899906842624	1	1	1	1	0	True	9.0Eps
+floating_humanizer	1152921504606846976	0	0	1	1	0	True	0 bitps
+floating_humanizer	1152921504606846976	0	1	1	1	0	True	0 kbps
+floating_humanizer	1152921504606846976	1	0	1	1	0	True	0bps
+floating_humanizer	1152921504606846976	1	1	1	1	0	True	0kps
+floating_humanizer	0	0	0	1	1	0	False	0 bitps
+floating_humanizer	0	0	1	1	1	0	False	0 Kibps
+floating_humanizer	0	1	0	1	1	0	False	0bps
+floating_humanizer	0	1	1	1	1	0	False	0Kps
+floating_humanizer	1	0	0	1	1	0	False	8 bitps
+floating_humanizer	1	0	1	1	1	0	False	8.00 Kibps
+floating_humanizer	1	1	0	1	1	0	False	8bps
+floating_humanizer	1	1	1	1	1	0	False	8.0Kps
+floating_humanizer	9	0	0	1	1	0	False	72 bitps
+floating_humanizer	9	0	1	1	1	0	False	72.0 Kibps
+floating_humanizer	9	1	0	1	1	0	False	72bps
+floating_humanizer	9	1	1	1	1	0	False	72Kps
+floating_humanizer	10	0	0	1	1	0	False	80 bitps
+floating_humanizer	10	0	1	1	1	0	False	80.0 Kibps
+floating_humanizer	10	1	0	1	1	0	False	80bps
+floating_humanizer	10	1	1	1	1	0	False	80Kps
+floating_humanizer	99	0	0	1	1	0	False	792 bitps
+floating_humanizer	99	0	1	1	1	0	False	792 Kibps
+floating_humanizer	99	1	0	1	1	0	False	792bps
+floating_humanizer	99	1	1	1	1	0	False	792Kps
+floating_humanizer	100	0	0	1	1	0	False	800 bitps
+floating_humanizer	100	0	1	1	1	0	False	800 Kibps
+floating_humanizer	100	1	0	1	1	0	False	800bps
+floating_humanizer	100	1	1	1	1	0	False	800Kps
+floating_humanizer	512	0	0	1	1	0	False	4.00 Kibps
+floating_humanizer	512	0	1	1	1	0	False	4.00 Mibps
+floating_humanizer	512	1	0	1	1	0	False	4.0Kps
+floating_humanizer	512	1	1	1	1	0	False	4.0Mps
+floating_humanizer	999	0	0	1	1	0	False	7.80 Kibps
+floating_humanizer	999	0	1	1	1	0	False	7.80 Mibps
+floating_humanizer	999	1	0	1	1	0	False	7.8Kps
+floating_humanizer	999	1	1	1	1	0	False	7.8Mps
+floating_humanizer	1000	0	0	1	1	0	False	7.81 Kibps
+floating_humanizer	1000	0	1	1	1	0	False	7.81 Mibps
+floating_humanizer	1000	1	0	1	1	0	False	7.8Kps
+floating_humanizer	1000	1	1	1	1	0	False	7.8Mps
+floating_humanizer	1001	0	0	1	1	0	False	7.82 Kibps
+floating_humanizer	1001	0	1	1	1	0	False	7.82 Mibps
+floating_humanizer	1001	1	0	1	1	0	False	7.8Kps
+floating_humanizer	1001	1	1	1	1	0	False	7.8Mps
+floating_humanizer	1023	0	0	1	1	0	False	7.99 Kibps
+floating_humanizer	1023	0	1	1	1	0	False	7.99 Mibps
+floating_humanizer	1023	1	0	1	1	0	False	8.0Kps
+floating_humanizer	1023	1	1	1	1	0	False	8.0Mps
+floating_humanizer	1024	0	0	1	1	0	False	8.00 Kibps
+floating_humanizer	1024	0	1	1	1	0	False	8.00 Mibps
+floating_humanizer	1024	1	0	1	1	0	False	8.0Kps
+floating_humanizer	1024	1	1	1	1	0	False	8.0Mps
+floating_humanizer	1025	0	0	1	1	0	False	8.00 Kibps
+floating_humanizer	1025	0	1	1	1	0	False	8.00 Mibps
+floating_humanizer	1025	1	0	1	1	0	False	8.0Kps
+floating_humanizer	1025	1	1	1	1	0	False	8.0Mps
+floating_humanizer	1075	0	0	1	1	0	False	8.39 Kibps
+floating_humanizer	1075	0	1	1	1	0	False	8.39 Mibps
+floating_humanizer	1075	1	0	1	1	0	False	8.4Kps
+floating_humanizer	1075	1	1	1	1	0	False	8.4Mps
+floating_humanizer	1100	0	0	1	1	0	False	8.59 Kibps
+floating_humanizer	1100	0	1	1	1	0	False	8.59 Mibps
+floating_humanizer	1100	1	0	1	1	0	False	8.6Kps
+floating_humanizer	1100	1	1	1	1	0	False	8.6Mps
+floating_humanizer	1536	0	0	1	1	0	False	12.0 Kibps
+floating_humanizer	1536	0	1	1	1	0	False	12.0 Mibps
+floating_humanizer	1536	1	0	1	1	0	False	12Kps
+floating_humanizer	1536	1	1	1	1	0	False	12Mps
+floating_humanizer	9999	0	0	1	1	0	False	78.1 Kibps
+floating_humanizer	9999	0	1	1	1	0	False	78.1 Mibps
+floating_humanizer	9999	1	0	1	1	0	False	78Kps
+floating_humanizer	9999	1	1	1	1	0	False	78Mps
+floating_humanizer	10239	0	0	1	1	0	False	79.9 Kibps
+floating_humanizer	10239	0	1	1	1	0	False	79.9 Mibps
+floating_humanizer	10239	1	0	1	1	0	False	80Kps
+floating_humanizer	10239	1	1	1	1	0	False	80Mps
+floating_humanizer	10240	0	0	1	1	0	False	80.0 Kibps
+floating_humanizer	10240	0	1	1	1	0	False	80.0 Mibps
+floating_humanizer	10240	1	0	1	1	0	False	80Kps
+floating_humanizer	10240	1	1	1	1	0	False	80Mps
+floating_humanizer	10752	0	0	1	1	0	False	84.0 Kibps
+floating_humanizer	10752	0	1	1	1	0	False	84.0 Mibps
+floating_humanizer	10752	1	0	1	1	0	False	84Kps
+floating_humanizer	10752	1	1	1	1	0	False	84Mps
+floating_humanizer	11776	0	0	1	1	0	False	92.0 Kibps
+floating_humanizer	11776	0	1	1	1	0	False	92.0 Mibps
+floating_humanizer	11776	1	0	1	1	0	False	92Kps
+floating_humanizer	11776	1	1	1	1	0	False	92Mps
+floating_humanizer	12800	0	0	1	1	0	False	100 Kibps
+floating_humanizer	12800	0	1	1	1	0	False	100 Mibps
+floating_humanizer	12800	1	0	1	1	0	False	100Kps
+floating_humanizer	12800	1	1	1	1	0	False	100Mps
+floating_humanizer	13824	0	0	1	1	0	False	108 Kibps
+floating_humanizer	13824	0	1	1	1	0	False	108 Mibps
+floating_humanizer	13824	1	0	1	1	0	False	108Kps
+floating_humanizer	13824	1	1	1	1	0	False	108Mps
+floating_humanizer	99999	0	0	1	1	0	False	781 Kibps
+floating_humanizer	99999	0	1	1	1	0	False	781 Mibps
+floating_humanizer	99999	1	0	1	1	0	False	781Kps
+floating_humanizer	99999	1	1	1	1	0	False	781Mps
+floating_humanizer	100000	0	0	1	1	0	False	781 Kibps
+floating_humanizer	100000	0	1	1	1	0	False	781 Mibps
+floating_humanizer	100000	1	0	1	1	0	False	781Kps
+floating_humanizer	100000	1	1	1	1	0	False	781Mps
+floating_humanizer	101376	0	0	1	1	0	False	792 Kibps
+floating_humanizer	101376	0	1	1	1	0	False	792 Mibps
+floating_humanizer	101376	1	0	1	1	0	False	792Kps
+floating_humanizer	101376	1	1	1	1	0	False	792Mps
+floating_humanizer	102399	0	0	1	1	0	False	799 Kibps
+floating_humanizer	102399	0	1	1	1	0	False	799 Mibps
+floating_humanizer	102399	1	0	1	1	0	False	799Kps
+floating_humanizer	102399	1	1	1	1	0	False	799Mps
+floating_humanizer	102400	0	0	1	1	0	False	800 Kibps
+floating_humanizer	102400	0	1	1	1	0	False	800 Mibps
+floating_humanizer	102400	1	0	1	1	0	False	800Kps
+floating_humanizer	102400	1	1	1	1	0	False	800Mps
+floating_humanizer	123456	0	0	1	1	0	False	964 Kibps
+floating_humanizer	123456	0	1	1	1	0	False	964 Mibps
+floating_humanizer	123456	1	0	1	1	0	False	964Kps
+floating_humanizer	123456	1	1	1	1	0	False	964Mps
+floating_humanizer	999999	0	0	1	1	0	False	7.62 Mibps
+floating_humanizer	999999	0	1	1	1	0	False	7.62 Gibps
+floating_humanizer	999999	1	0	1	1	0	False	7.6Mps
+floating_humanizer	999999	1	1	1	1	0	False	7.6Gps
+floating_humanizer	1000000	0	0	1	1	0	False	7.62 Mibps
+floating_humanizer	1000000	0	1	1	1	0	False	7.62 Gibps
+floating_humanizer	1000000	1	0	1	1	0	False	7.6Mps
+floating_humanizer	1000000	1	1	1	1	0	False	7.6Gps
+floating_humanizer	1023999	0	0	1	1	0	False	7.81 Mibps
+floating_humanizer	1023999	0	1	1	1	0	False	7.81 Gibps
+floating_humanizer	1023999	1	0	1	1	0	False	7.8Mps
+floating_humanizer	1023999	1	1	1	1	0	False	7.8Gps
+floating_humanizer	1048575	0	0	1	1	0	False	7.99 Mibps
+floating_humanizer	1048575	0	1	1	1	0	False	7.99 Gibps
+floating_humanizer	1048575	1	0	1	1	0	False	8.0Mps
+floating_humanizer	1048575	1	1	1	1	0	False	8.0Gps
+floating_humanizer	1048576	0	0	1	1	0	False	8.00 Mibps
+floating_humanizer	1048576	0	1	1	1	0	False	8.00 Gibps
+floating_humanizer	1048576	1	0	1	1	0	False	8.0Mps
+floating_humanizer	1048576	1	1	1	1	0	False	8.0Gps
+floating_humanizer	1153434	0	0	1	1	0	False	8.80 Mibps
+floating_humanizer	1153434	0	1	1	1	0	False	8.80 Gibps
+floating_humanizer	1153434	1	0	1	1	0	False	8.8Mps
+floating_humanizer	1153434	1	1	1	1	0	False	8.8Gps
+floating_humanizer	5242880	0	0	1	1	0	False	40.0 Mibps
+floating_humanizer	5242880	0	1	1	1	0	False	40.0 Gibps
+floating_humanizer	5242880	1	0	1	1	0	False	40Mps
+floating_humanizer	5242880	1	1	1	1	0	False	40Gps
+floating_humanizer	10485760	0	0	1	1	0	False	80.0 Mibps
+floating_humanizer	10485760	0	1	1	1	0	False	80.0 Gibps
+floating_humanizer	10485760	1	0	1	1	0	False	80Mps
+floating_humanizer	10485760	1	1	1	1	0	False	80Gps
+floating_humanizer	11010048	0	0	1	1	0	False	84.0 Mibps
+floating_humanizer	11010048	0	1	1	1	0	False	84.0 Gibps
+floating_humanizer	11010048	1	0	1	1	0	False	84Mps
+floating_humanizer	11010048	1	1	1	1	0	False	84Gps
+floating_humanizer	104857600	0	0	1	1	0	False	800 Mibps
+floating_humanizer	104857600	0	1	1	1	0	False	800 Gibps
+floating_humanizer	104857600	1	0	1	1	0	False	800Mps
+floating_humanizer	104857600	1	1	1	1	0	False	800Gps
+floating_humanizer	123456789	0	0	1	1	0	False	941 Mibps
+floating_humanizer	123456789	0	1	1	1	0	False	941 Gibps
+floating_humanizer	123456789	1	0	1	1	0	False	941Mps
+floating_humanizer	123456789	1	1	1	1	0	False	941Gps
+floating_humanizer	999999999	0	0	1	1	0	False	7.45 Gibps
+floating_humanizer	999999999	0	1	1	1	0	False	7.45 Tibps
+floating_humanizer	999999999	1	0	1	1	0	False	7.5Gps
+floating_humanizer	999999999	1	1	1	1	0	False	7.5Tps
+floating_humanizer	1073741823	0	0	1	1	0	False	7.99 Gibps
+floating_humanizer	1073741823	0	1	1	1	0	False	7.99 Tibps
+floating_humanizer	1073741823	1	0	1	1	0	False	8.0Gps
+floating_humanizer	1073741823	1	1	1	1	0	False	8.0Tps
+floating_humanizer	1073741824	0	0	1	1	0	False	8.00 Gibps
+floating_humanizer	1073741824	0	1	1	1	0	False	8.00 Tibps
+floating_humanizer	1073741824	1	0	1	1	0	False	8.0Gps
+floating_humanizer	1073741824	1	1	1	1	0	False	8.0Tps
+floating_humanizer	1234567890	0	0	1	1	0	False	9.19 Gibps
+floating_humanizer	1234567890	0	1	1	1	0	False	9.19 Tibps
+floating_humanizer	1234567890	1	0	1	1	0	False	9.2Gps
+floating_humanizer	1234567890	1	1	1	1	0	False	9.2Tps
+floating_humanizer	11811160064	0	0	1	1	0	False	88.0 Gibps
+floating_humanizer	11811160064	0	1	1	1	0	False	88.0 Tibps
+floating_humanizer	11811160064	1	0	1	1	0	False	88Gps
+floating_humanizer	11811160064	1	1	1	1	0	False	88Tps
+floating_humanizer	68719476736	0	0	1	1	0	False	512 Gibps
+floating_humanizer	68719476736	0	1	1	1	0	False	512 Tibps
+floating_humanizer	68719476736	1	0	1	1	0	False	512Gps
+floating_humanizer	68719476736	1	1	1	1	0	False	512Tps
+floating_humanizer	494384795648	0	0	1	1	0	False	3.59 Tibps
+floating_humanizer	494384795648	0	1	1	1	0	False	3.59 Pibps
+floating_humanizer	494384795648	1	0	1	1	0	False	3.6Tps
+floating_humanizer	494384795648	1	1	1	1	0	False	3.6Pps
+floating_humanizer	1099511627776	0	0	1	1	0	False	8.00 Tibps
+floating_humanizer	1099511627776	0	1	1	1	0	False	8.00 Pibps
+floating_humanizer	1099511627776	1	0	1	1	0	False	8.0Tps
+floating_humanizer	1099511627776	1	1	1	1	0	False	8.0Pps
+floating_humanizer	1592262918144	0	0	1	1	0	False	11.5 Tibps
+floating_humanizer	1592262918144	0	1	1	1	0	False	11.5 Pibps
+floating_humanizer	1592262918144	1	0	1	1	0	False	12Tps
+floating_humanizer	1592262918144	1	1	1	1	0	False	12Pps
+floating_humanizer	1125899906842624	0	0	1	1	0	False	8.00 Pibps
+floating_humanizer	1125899906842624	0	1	1	1	0	False	8.00 Eibps
+floating_humanizer	1125899906842624	1	0	1	1	0	False	8.0Pps
+floating_humanizer	1125899906842624	1	1	1	1	0	False	8.0Eps
+floating_humanizer	1152921504606846976	0	0	1	1	0	False	0 bitps
+floating_humanizer	1152921504606846976	0	1	1	1	0	False	0 Kibps
+floating_humanizer	1152921504606846976	1	0	1	1	0	False	0bps
+floating_humanizer	1152921504606846976	1	1	1	1	0	False	0Kps
+floating_humanizer	0	0	0	0	0	1	Auto	0 Byte
+floating_humanizer	0	0	0	0	1	1	Auto	0 Byte/s
+floating_humanizer	0	0	0	1	0	1	Auto	0 bit
+floating_humanizer	0	0	0	1	1	1	Auto	0 bitps
+floating_humanizer	0	0	1	0	0	1	Auto	0 kB
+floating_humanizer	0	0	1	0	1	1	Auto	0 kB/s
+floating_humanizer	0	0	1	1	0	1	Auto	0 kb
+floating_humanizer	0	0	1	1	1	1	Auto	0 kbps
+floating_humanizer	0	1	0	0	0	1	Auto	0B
+floating_humanizer	0	1	0	0	1	1	Auto	0B/s
+floating_humanizer	0	1	0	1	0	1	Auto	0b
+floating_humanizer	0	1	0	1	1	1	Auto	0bps
+floating_humanizer	0	1	1	0	0	1	Auto	0k
+floating_humanizer	0	1	1	0	1	1	Auto	0k/s
+floating_humanizer	0	1	1	1	0	1	Auto	0k
+floating_humanizer	0	1	1	1	1	1	Auto	0kps
+floating_humanizer	1	0	0	0	0	1	Auto	1 Byte
+floating_humanizer	1	0	0	0	1	1	Auto	1 Byte/s
+floating_humanizer	1	0	0	1	0	1	Auto	8 bit
+floating_humanizer	1	0	0	1	1	1	Auto	8 bitps
+floating_humanizer	1	0	1	0	0	1	Auto	1.00 kB
+floating_humanizer	1	0	1	0	1	1	Auto	1.00 kB/s
+floating_humanizer	1	0	1	1	0	1	Auto	8.00 kb
+floating_humanizer	1	0	1	1	1	1	Auto	8.00 kbps
+floating_humanizer	1	1	0	0	0	1	Auto	1B
+floating_humanizer	1	1	0	0	1	1	Auto	1B/s
+floating_humanizer	1	1	0	1	0	1	Auto	8b
+floating_humanizer	1	1	0	1	1	1	Auto	8bps
+floating_humanizer	1	1	1	0	0	1	Auto	1.0k
+floating_humanizer	1	1	1	0	1	1	Auto	1.0k/s
+floating_humanizer	1	1	1	1	0	1	Auto	8.0k
+floating_humanizer	1	1	1	1	1	1	Auto	8.0kps
+floating_humanizer	9	0	0	0	0	1	Auto	9 Byte
+floating_humanizer	9	0	0	0	1	1	Auto	9 Byte/s
+floating_humanizer	9	0	0	1	0	1	Auto	72 bit
+floating_humanizer	9	0	0	1	1	1	Auto	72 bitps
+floating_humanizer	9	0	1	0	0	1	Auto	9.00 kB
+floating_humanizer	9	0	1	0	1	1	Auto	9.00 kB/s
+floating_humanizer	9	0	1	1	0	1	Auto	72 kb
+floating_humanizer	9	0	1	1	1	1	Auto	72 kbps
+floating_humanizer	9	1	0	0	0	1	Auto	9B
+floating_humanizer	9	1	0	0	1	1	Auto	9B/s
+floating_humanizer	9	1	0	1	0	1	Auto	72b
+floating_humanizer	9	1	0	1	1	1	Auto	72bps
+floating_humanizer	9	1	1	0	0	1	Auto	9.0k
+floating_humanizer	9	1	1	0	1	1	Auto	9.0k/s
+floating_humanizer	9	1	1	1	0	1	Auto	72k
+floating_humanizer	9	1	1	1	1	1	Auto	72kps
+floating_humanizer	10	0	0	0	0	1	Auto	10 Byte
+floating_humanizer	10	0	0	0	1	1	Auto	10 Byte/s
+floating_humanizer	10	0	0	1	0	1	Auto	80 bit
+floating_humanizer	10	0	0	1	1	1	Auto	80 bitps
+floating_humanizer	10	0	1	0	0	1	Auto	10 kB
+floating_humanizer	10	0	1	0	1	1	Auto	10 kB/s
+floating_humanizer	10	0	1	1	0	1	Auto	80 kb
+floating_humanizer	10	0	1	1	1	1	Auto	80 kbps
+floating_humanizer	10	1	0	0	0	1	Auto	10B
+floating_humanizer	10	1	0	0	1	1	Auto	10B/s
+floating_humanizer	10	1	0	1	0	1	Auto	80b
+floating_humanizer	10	1	0	1	1	1	Auto	80bps
+floating_humanizer	10	1	1	0	0	1	Auto	10k
+floating_humanizer	10	1	1	0	1	1	Auto	10k/s
+floating_humanizer	10	1	1	1	0	1	Auto	80k
+floating_humanizer	10	1	1	1	1	1	Auto	80kps
+floating_humanizer	99	0	0	0	0	1	Auto	99 Byte
+floating_humanizer	99	0	0	0	1	1	Auto	99 Byte/s
+floating_humanizer	99	0	0	1	0	1	Auto	792 bit
+floating_humanizer	99	0	0	1	1	1	Auto	792 bitps
+floating_humanizer	99	0	1	0	0	1	Auto	99 kB
+floating_humanizer	99	0	1	0	1	1	Auto	99 kB/s
+floating_humanizer	99	0	1	1	0	1	Auto	792 kb
+floating_humanizer	99	0	1	1	1	1	Auto	792 kbps
+floating_humanizer	99	1	0	0	0	1	Auto	99B
+floating_humanizer	99	1	0	0	1	1	Auto	99B/s
+floating_humanizer	99	1	0	1	0	1	Auto	792b
+floating_humanizer	99	1	0	1	1	1	Auto	792bps
+floating_humanizer	99	1	1	0	0	1	Auto	99k
+floating_humanizer	99	1	1	0	1	1	Auto	99k/s
+floating_humanizer	99	1	1	1	0	1	Auto	792k
+floating_humanizer	99	1	1	1	1	1	Auto	792kps
+floating_humanizer	100	0	0	0	0	1	Auto	100 Byte
+floating_humanizer	100	0	0	0	1	1	Auto	100 Byte/s
+floating_humanizer	100	0	0	1	0	1	Auto	800 bit
+floating_humanizer	100	0	0	1	1	1	Auto	800 bitps
+floating_humanizer	100	0	1	0	0	1	Auto	100 kB
+floating_humanizer	100	0	1	0	1	1	Auto	100 kB/s
+floating_humanizer	100	0	1	1	0	1	Auto	800 kb
+floating_humanizer	100	0	1	1	1	1	Auto	800 kbps
+floating_humanizer	100	1	0	0	0	1	Auto	100B
+floating_humanizer	100	1	0	0	1	1	Auto	100B/s
+floating_humanizer	100	1	0	1	0	1	Auto	800b
+floating_humanizer	100	1	0	1	1	1	Auto	800bps
+floating_humanizer	100	1	1	0	0	1	Auto	100k
+floating_humanizer	100	1	1	0	1	1	Auto	100k/s
+floating_humanizer	100	1	1	1	0	1	Auto	800k
+floating_humanizer	100	1	1	1	1	1	Auto	800kps
+floating_humanizer	512	0	0	0	0	1	Auto	512 Byte
+floating_humanizer	512	0	0	0	1	1	Auto	512 Byte/s
+floating_humanizer	512	0	0	1	0	1	Auto	4.09 kb
+floating_humanizer	512	0	0	1	1	1	Auto	4.09 kbps
+floating_humanizer	512	0	1	0	0	1	Auto	512 kB
+floating_humanizer	512	0	1	0	1	1	Auto	512 kB/s
+floating_humanizer	512	0	1	1	0	1	Auto	4.09 Mb
+floating_humanizer	512	0	1	1	1	1	Auto	4.09 Mbps
+floating_humanizer	512	1	0	0	0	1	Auto	512B
+floating_humanizer	512	1	0	0	1	1	Auto	512B/s
+floating_humanizer	512	1	0	1	0	1	Auto	4.1k
+floating_humanizer	512	1	0	1	1	1	Auto	4.1kps
+floating_humanizer	512	1	1	0	0	1	Auto	512k
+floating_humanizer	512	1	1	0	1	1	Auto	512k/s
+floating_humanizer	512	1	1	1	0	1	Auto	4.1M
+floating_humanizer	512	1	1	1	1	1	Auto	4.1Mps
+floating_humanizer	999	0	0	0	0	1	Auto	999 Byte
+floating_humanizer	999	0	0	0	1	1	Auto	999 Byte/s
+floating_humanizer	999	0	0	1	0	1	Auto	7.99 kb
+floating_humanizer	999	0	0	1	1	1	Auto	7.99 kbps
+floating_humanizer	999	0	1	0	0	1	Auto	999 kB
+floating_humanizer	999	0	1	0	1	1	Auto	999 kB/s
+floating_humanizer	999	0	1	1	0	1	Auto	7.99 Mb
+floating_humanizer	999	0	1	1	1	1	Auto	7.99 Mbps
+floating_humanizer	999	1	0	0	0	1	Auto	999B
+floating_humanizer	999	1	0	0	1	1	Auto	999B/s
+floating_humanizer	999	1	0	1	0	1	Auto	8.0k
+floating_humanizer	999	1	0	1	1	1	Auto	8.0kps
+floating_humanizer	999	1	1	0	0	1	Auto	999k
+floating_humanizer	999	1	1	0	1	1	Auto	999k/s
+floating_humanizer	999	1	1	1	0	1	Auto	8.0M
+floating_humanizer	999	1	1	1	1	1	Auto	8.0Mps
+floating_humanizer	1000	0	0	0	0	1	Auto	1.00 kB
+floating_humanizer	1000	0	0	0	1	1	Auto	1.00 kB/s
+floating_humanizer	1000	0	0	1	0	1	Auto	8.00 kb
+floating_humanizer	1000	0	0	1	1	1	Auto	8.00 kbps
+floating_humanizer	1000	0	1	0	0	1	Auto	1.00 MB
+floating_humanizer	1000	0	1	0	1	1	Auto	1.00 MB/s
+floating_humanizer	1000	0	1	1	0	1	Auto	8.00 Mb
+floating_humanizer	1000	0	1	1	1	1	Auto	8.00 Mbps
+floating_humanizer	1000	1	0	0	0	1	Auto	1.0k
+floating_humanizer	1000	1	0	0	1	1	Auto	1.0k/s
+floating_humanizer	1000	1	0	1	0	1	Auto	8.0k
+floating_humanizer	1000	1	0	1	1	1	Auto	8.0kps
+floating_humanizer	1000	1	1	0	0	1	Auto	1.0M
+floating_humanizer	1000	1	1	0	1	1	Auto	1.0M/s
+floating_humanizer	1000	1	1	1	0	1	Auto	8.0M
+floating_humanizer	1000	1	1	1	1	1	Auto	8.0Mps
+floating_humanizer	1001	0	0	0	0	1	Auto	1.00 kB
+floating_humanizer	1001	0	0	0	1	1	Auto	1.00 kB/s
+floating_humanizer	1001	0	0	1	0	1	Auto	8.00 kb
+floating_humanizer	1001	0	0	1	1	1	Auto	8.00 kbps
+floating_humanizer	1001	0	1	0	0	1	Auto	1.00 MB
+floating_humanizer	1001	0	1	0	1	1	Auto	1.00 MB/s
+floating_humanizer	1001	0	1	1	0	1	Auto	8.00 Mb
+floating_humanizer	1001	0	1	1	1	1	Auto	8.00 Mbps
+floating_humanizer	1001	1	0	0	0	1	Auto	1.0k
+floating_humanizer	1001	1	0	0	1	1	Auto	1.0k/s
+floating_humanizer	1001	1	0	1	0	1	Auto	8.0k
+floating_humanizer	1001	1	0	1	1	1	Auto	8.0kps
+floating_humanizer	1001	1	1	0	0	1	Auto	1.0M
+floating_humanizer	1001	1	1	0	1	1	Auto	1.0M/s
+floating_humanizer	1001	1	1	1	0	1	Auto	8.0M
+floating_humanizer	1001	1	1	1	1	1	Auto	8.0Mps
+floating_humanizer	1023	0	0	0	0	1	Auto	1.02 kB
+floating_humanizer	1023	0	0	0	1	1	Auto	1.02 kB/s
+floating_humanizer	1023	0	0	1	0	1	Auto	8.18 kb
+floating_humanizer	1023	0	0	1	1	1	Auto	8.18 kbps
+floating_humanizer	1023	0	1	0	0	1	Auto	1.02 MB
+floating_humanizer	1023	0	1	0	1	1	Auto	1.02 MB/s
+floating_humanizer	1023	0	1	1	0	1	Auto	8.18 Mb
+floating_humanizer	1023	0	1	1	1	1	Auto	8.18 Mbps
+floating_humanizer	1023	1	0	0	0	1	Auto	1.0k
+floating_humanizer	1023	1	0	0	1	1	Auto	1.0k/s
+floating_humanizer	1023	1	0	1	0	1	Auto	8.2k
+floating_humanizer	1023	1	0	1	1	1	Auto	8.2kps
+floating_humanizer	1023	1	1	0	0	1	Auto	1.0M
+floating_humanizer	1023	1	1	0	1	1	Auto	1.0M/s
+floating_humanizer	1023	1	1	1	0	1	Auto	8.2M
+floating_humanizer	1023	1	1	1	1	1	Auto	8.2Mps
+floating_humanizer	1024	0	0	0	0	1	Auto	1.02 kB
+floating_humanizer	1024	0	0	0	1	1	Auto	1.02 kB/s
+floating_humanizer	1024	0	0	1	0	1	Auto	8.19 kb
+floating_humanizer	1024	0	0	1	1	1	Auto	8.19 kbps
+floating_humanizer	1024	0	1	0	0	1	Auto	1.02 MB
+floating_humanizer	1024	0	1	0	1	1	Auto	1.02 MB/s
+floating_humanizer	1024	0	1	1	0	1	Auto	8.19 Mb
+floating_humanizer	1024	0	1	1	1	1	Auto	8.19 Mbps
+floating_humanizer	1024	1	0	0	0	1	Auto	1.0k
+floating_humanizer	1024	1	0	0	1	1	Auto	1.0k/s
+floating_humanizer	1024	1	0	1	0	1	Auto	8.2k
+floating_humanizer	1024	1	0	1	1	1	Auto	8.2kps
+floating_humanizer	1024	1	1	0	0	1	Auto	1.0M
+floating_humanizer	1024	1	1	0	1	1	Auto	1.0M/s
+floating_humanizer	1024	1	1	1	0	1	Auto	8.2M
+floating_humanizer	1024	1	1	1	1	1	Auto	8.2Mps
+floating_humanizer	1025	0	0	0	0	1	Auto	1.02 kB
+floating_humanizer	1025	0	0	0	1	1	Auto	1.02 kB/s
+floating_humanizer	1025	0	0	1	0	1	Auto	8.20 kb
+floating_humanizer	1025	0	0	1	1	1	Auto	8.20 kbps
+floating_humanizer	1025	0	1	0	0	1	Auto	1.02 MB
+floating_humanizer	1025	0	1	0	1	1	Auto	1.02 MB/s
+floating_humanizer	1025	0	1	1	0	1	Auto	8.20 Mb
+floating_humanizer	1025	0	1	1	1	1	Auto	8.20 Mbps
+floating_humanizer	1025	1	0	0	0	1	Auto	1.0k
+floating_humanizer	1025	1	0	0	1	1	Auto	1.0k/s
+floating_humanizer	1025	1	0	1	0	1	Auto	8.2k
+floating_humanizer	1025	1	0	1	1	1	Auto	8.2kps
+floating_humanizer	1025	1	1	0	0	1	Auto	1.0M
+floating_humanizer	1025	1	1	0	1	1	Auto	1.0M/s
+floating_humanizer	1025	1	1	1	0	1	Auto	8.2M
+floating_humanizer	1025	1	1	1	1	1	Auto	8.2Mps
+floating_humanizer	1075	0	0	0	0	1	Auto	1.07 kB
+floating_humanizer	1075	0	0	0	1	1	Auto	1.07 kB/s
+floating_humanizer	1075	0	0	1	0	1	Auto	8.60 kb
+floating_humanizer	1075	0	0	1	1	1	Auto	8.60 kbps
+floating_humanizer	1075	0	1	0	0	1	Auto	1.07 MB
+floating_humanizer	1075	0	1	0	1	1	Auto	1.07 MB/s
+floating_humanizer	1075	0	1	1	0	1	Auto	8.60 Mb
+floating_humanizer	1075	0	1	1	1	1	Auto	8.60 Mbps
+floating_humanizer	1075	1	0	0	0	1	Auto	1.1k
+floating_humanizer	1075	1	0	0	1	1	Auto	1.1k/s
+floating_humanizer	1075	1	0	1	0	1	Auto	8.6k
+floating_humanizer	1075	1	0	1	1	1	Auto	8.6kps
+floating_humanizer	1075	1	1	0	0	1	Auto	1.1M
+floating_humanizer	1075	1	1	0	1	1	Auto	1.1M/s
+floating_humanizer	1075	1	1	1	0	1	Auto	8.6M
+floating_humanizer	1075	1	1	1	1	1	Auto	8.6Mps
+floating_humanizer	1100	0	0	0	0	1	Auto	1.10 kB
+floating_humanizer	1100	0	0	0	1	1	Auto	1.10 kB/s
+floating_humanizer	1100	0	0	1	0	1	Auto	8.80 kb
+floating_humanizer	1100	0	0	1	1	1	Auto	8.80 kbps
+floating_humanizer	1100	0	1	0	0	1	Auto	1.10 MB
+floating_humanizer	1100	0	1	0	1	1	Auto	1.10 MB/s
+floating_humanizer	1100	0	1	1	0	1	Auto	8.80 Mb
+floating_humanizer	1100	0	1	1	1	1	Auto	8.80 Mbps
+floating_humanizer	1100	1	0	0	0	1	Auto	1.1k
+floating_humanizer	1100	1	0	0	1	1	Auto	1.1k/s
+floating_humanizer	1100	1	0	1	0	1	Auto	8.8k
+floating_humanizer	1100	1	0	1	1	1	Auto	8.8kps
+floating_humanizer	1100	1	1	0	0	1	Auto	1.1M
+floating_humanizer	1100	1	1	0	1	1	Auto	1.1M/s
+floating_humanizer	1100	1	1	1	0	1	Auto	8.8M
+floating_humanizer	1100	1	1	1	1	1	Auto	8.8Mps
+floating_humanizer	1536	0	0	0	0	1	Auto	1.53 kB
+floating_humanizer	1536	0	0	0	1	1	Auto	1.53 kB/s
+floating_humanizer	1536	0	0	1	0	1	Auto	12 kb
+floating_humanizer	1536	0	0	1	1	1	Auto	12 kbps
+floating_humanizer	1536	0	1	0	0	1	Auto	1.53 MB
+floating_humanizer	1536	0	1	0	1	1	Auto	1.53 MB/s
+floating_humanizer	1536	0	1	1	0	1	Auto	12 Mb
+floating_humanizer	1536	0	1	1	1	1	Auto	12 Mbps
+floating_humanizer	1536	1	0	0	0	1	Auto	1.5k
+floating_humanizer	1536	1	0	0	1	1	Auto	1.5k/s
+floating_humanizer	1536	1	0	1	0	1	Auto	12k
+floating_humanizer	1536	1	0	1	1	1	Auto	12kps
+floating_humanizer	1536	1	1	0	0	1	Auto	1.5M
+floating_humanizer	1536	1	1	0	1	1	Auto	1.5M/s
+floating_humanizer	1536	1	1	1	0	1	Auto	12M
+floating_humanizer	1536	1	1	1	1	1	Auto	12Mps
+floating_humanizer	9999	0	0	0	0	1	Auto	9.99 kB
+floating_humanizer	9999	0	0	0	1	1	Auto	9.99 kB/s
+floating_humanizer	9999	0	0	1	0	1	Auto	79 kb
+floating_humanizer	9999	0	0	1	1	1	Auto	79 kbps
+floating_humanizer	9999	0	1	0	0	1	Auto	9.99 MB
+floating_humanizer	9999	0	1	0	1	1	Auto	9.99 MB/s
+floating_humanizer	9999	0	1	1	0	1	Auto	79 Mb
+floating_humanizer	9999	0	1	1	1	1	Auto	79 Mbps
+floating_humanizer	9999	1	0	0	0	1	Auto	10k
+floating_humanizer	9999	1	0	0	1	1	Auto	10k/s
+floating_humanizer	9999	1	0	1	0	1	Auto	79k
+floating_humanizer	9999	1	0	1	1	1	Auto	79kps
+floating_humanizer	9999	1	1	0	0	1	Auto	10M
+floating_humanizer	9999	1	1	0	1	1	Auto	10M/s
+floating_humanizer	9999	1	1	1	0	1	Auto	79M
+floating_humanizer	9999	1	1	1	1	1	Auto	79Mps
+floating_humanizer	10239	0	0	0	0	1	Auto	10 kB
+floating_humanizer	10239	0	0	0	1	1	Auto	10 kB/s
+floating_humanizer	10239	0	0	1	0	1	Auto	81 kb
+floating_humanizer	10239	0	0	1	1	1	Auto	81 kbps
+floating_humanizer	10239	0	1	0	0	1	Auto	10 MB
+floating_humanizer	10239	0	1	0	1	1	Auto	10 MB/s
+floating_humanizer	10239	0	1	1	0	1	Auto	81 Mb
+floating_humanizer	10239	0	1	1	1	1	Auto	81 Mbps
+floating_humanizer	10239	1	0	0	0	1	Auto	10k
+floating_humanizer	10239	1	0	0	1	1	Auto	10k/s
+floating_humanizer	10239	1	0	1	0	1	Auto	81k
+floating_humanizer	10239	1	0	1	1	1	Auto	81kps
+floating_humanizer	10239	1	1	0	0	1	Auto	10M
+floating_humanizer	10239	1	1	0	1	1	Auto	10M/s
+floating_humanizer	10239	1	1	1	0	1	Auto	81M
+floating_humanizer	10239	1	1	1	1	1	Auto	81Mps
+floating_humanizer	10240	0	0	0	0	1	Auto	10 kB
+floating_humanizer	10240	0	0	0	1	1	Auto	10 kB/s
+floating_humanizer	10240	0	0	1	0	1	Auto	81 kb
+floating_humanizer	10240	0	0	1	1	1	Auto	81 kbps
+floating_humanizer	10240	0	1	0	0	1	Auto	10 MB
+floating_humanizer	10240	0	1	0	1	1	Auto	10 MB/s
+floating_humanizer	10240	0	1	1	0	1	Auto	81 Mb
+floating_humanizer	10240	0	1	1	1	1	Auto	81 Mbps
+floating_humanizer	10240	1	0	0	0	1	Auto	10k
+floating_humanizer	10240	1	0	0	1	1	Auto	10k/s
+floating_humanizer	10240	1	0	1	0	1	Auto	81k
+floating_humanizer	10240	1	0	1	1	1	Auto	81kps
+floating_humanizer	10240	1	1	0	0	1	Auto	10M
+floating_humanizer	10240	1	1	0	1	1	Auto	10M/s
+floating_humanizer	10240	1	1	1	0	1	Auto	81M
+floating_humanizer	10240	1	1	1	1	1	Auto	81Mps
+floating_humanizer	10752	0	0	0	0	1	Auto	10 kB
+floating_humanizer	10752	0	0	0	1	1	Auto	10 kB/s
+floating_humanizer	10752	0	0	1	0	1	Auto	86 kb
+floating_humanizer	10752	0	0	1	1	1	Auto	86 kbps
+floating_humanizer	10752	0	1	0	0	1	Auto	10 MB
+floating_humanizer	10752	0	1	0	1	1	Auto	10 MB/s
+floating_humanizer	10752	0	1	1	0	1	Auto	86 Mb
+floating_humanizer	10752	0	1	1	1	1	Auto	86 Mbps
+floating_humanizer	10752	1	0	0	0	1	Auto	10k
+floating_humanizer	10752	1	0	0	1	1	Auto	10k/s
+floating_humanizer	10752	1	0	1	0	1	Auto	86k
+floating_humanizer	10752	1	0	1	1	1	Auto	86kps
+floating_humanizer	10752	1	1	0	0	1	Auto	10M
+floating_humanizer	10752	1	1	0	1	1	Auto	10M/s
+floating_humanizer	10752	1	1	1	0	1	Auto	86M
+floating_humanizer	10752	1	1	1	1	1	Auto	86Mps
+floating_humanizer	11776	0	0	0	0	1	Auto	11 kB
+floating_humanizer	11776	0	0	0	1	1	Auto	11 kB/s
+floating_humanizer	11776	0	0	1	0	1	Auto	94 kb
+floating_humanizer	11776	0	0	1	1	1	Auto	94 kbps
+floating_humanizer	11776	0	1	0	0	1	Auto	11 MB
+floating_humanizer	11776	0	1	0	1	1	Auto	11 MB/s
+floating_humanizer	11776	0	1	1	0	1	Auto	94 Mb
+floating_humanizer	11776	0	1	1	1	1	Auto	94 Mbps
+floating_humanizer	11776	1	0	0	0	1	Auto	11k
+floating_humanizer	11776	1	0	0	1	1	Auto	11k/s
+floating_humanizer	11776	1	0	1	0	1	Auto	94k
+floating_humanizer	11776	1	0	1	1	1	Auto	94kps
+floating_humanizer	11776	1	1	0	0	1	Auto	11M
+floating_humanizer	11776	1	1	0	1	1	Auto	11M/s
+floating_humanizer	11776	1	1	1	0	1	Auto	94M
+floating_humanizer	11776	1	1	1	1	1	Auto	94Mps
+floating_humanizer	12800	0	0	0	0	1	Auto	12 kB
+floating_humanizer	12800	0	0	0	1	1	Auto	12 kB/s
+floating_humanizer	12800	0	0	1	0	1	Auto	102 kb
+floating_humanizer	12800	0	0	1	1	1	Auto	102 kbps
+floating_humanizer	12800	0	1	0	0	1	Auto	12 MB
+floating_humanizer	12800	0	1	0	1	1	Auto	12 MB/s
+floating_humanizer	12800	0	1	1	0	1	Auto	102 Mb
+floating_humanizer	12800	0	1	1	1	1	Auto	102 Mbps
+floating_humanizer	12800	1	0	0	0	1	Auto	12k
+floating_humanizer	12800	1	0	0	1	1	Auto	12k/s
+floating_humanizer	12800	1	0	1	0	1	Auto	102k
+floating_humanizer	12800	1	0	1	1	1	Auto	102kps
+floating_humanizer	12800	1	1	0	0	1	Auto	12M
+floating_humanizer	12800	1	1	0	1	1	Auto	12M/s
+floating_humanizer	12800	1	1	1	0	1	Auto	102M
+floating_humanizer	12800	1	1	1	1	1	Auto	102Mps
+floating_humanizer	13824	0	0	0	0	1	Auto	13 kB
+floating_humanizer	13824	0	0	0	1	1	Auto	13 kB/s
+floating_humanizer	13824	0	0	1	0	1	Auto	110 kb
+floating_humanizer	13824	0	0	1	1	1	Auto	110 kbps
+floating_humanizer	13824	0	1	0	0	1	Auto	13 MB
+floating_humanizer	13824	0	1	0	1	1	Auto	13 MB/s
+floating_humanizer	13824	0	1	1	0	1	Auto	110 Mb
+floating_humanizer	13824	0	1	1	1	1	Auto	110 Mbps
+floating_humanizer	13824	1	0	0	0	1	Auto	13k
+floating_humanizer	13824	1	0	0	1	1	Auto	13k/s
+floating_humanizer	13824	1	0	1	0	1	Auto	110k
+floating_humanizer	13824	1	0	1	1	1	Auto	110kps
+floating_humanizer	13824	1	1	0	0	1	Auto	13M
+floating_humanizer	13824	1	1	0	1	1	Auto	13M/s
+floating_humanizer	13824	1	1	1	0	1	Auto	110M
+floating_humanizer	13824	1	1	1	1	1	Auto	110Mps
+floating_humanizer	99999	0	0	0	0	1	Auto	99 kB
+floating_humanizer	99999	0	0	0	1	1	Auto	99 kB/s
+floating_humanizer	99999	0	0	1	0	1	Auto	799 kb
+floating_humanizer	99999	0	0	1	1	1	Auto	799 kbps
+floating_humanizer	99999	0	1	0	0	1	Auto	99 MB
+floating_humanizer	99999	0	1	0	1	1	Auto	99 MB/s
+floating_humanizer	99999	0	1	1	0	1	Auto	799 Mb
+floating_humanizer	99999	0	1	1	1	1	Auto	799 Mbps
+floating_humanizer	99999	1	0	0	0	1	Auto	99k
+floating_humanizer	99999	1	0	0	1	1	Auto	99k/s
+floating_humanizer	99999	1	0	1	0	1	Auto	799k
+floating_humanizer	99999	1	0	1	1	1	Auto	799kps
+floating_humanizer	99999	1	1	0	0	1	Auto	99M
+floating_humanizer	99999	1	1	0	1	1	Auto	99M/s
+floating_humanizer	99999	1	1	1	0	1	Auto	799M
+floating_humanizer	99999	1	1	1	1	1	Auto	799Mps
+floating_humanizer	100000	0	0	0	0	1	Auto	100 kB
+floating_humanizer	100000	0	0	0	1	1	Auto	100 kB/s
+floating_humanizer	100000	0	0	1	0	1	Auto	800 kb
+floating_humanizer	100000	0	0	1	1	1	Auto	800 kbps
+floating_humanizer	100000	0	1	0	0	1	Auto	100 MB
+floating_humanizer	100000	0	1	0	1	1	Auto	100 MB/s
+floating_humanizer	100000	0	1	1	0	1	Auto	800 Mb
+floating_humanizer	100000	0	1	1	1	1	Auto	800 Mbps
+floating_humanizer	100000	1	0	0	0	1	Auto	100k
+floating_humanizer	100000	1	0	0	1	1	Auto	100k/s
+floating_humanizer	100000	1	0	1	0	1	Auto	800k
+floating_humanizer	100000	1	0	1	1	1	Auto	800kps
+floating_humanizer	100000	1	1	0	0	1	Auto	100M
+floating_humanizer	100000	1	1	0	1	1	Auto	100M/s
+floating_humanizer	100000	1	1	1	0	1	Auto	800M
+floating_humanizer	100000	1	1	1	1	1	Auto	800Mps
+floating_humanizer	101376	0	0	0	0	1	Auto	101 kB
+floating_humanizer	101376	0	0	0	1	1	Auto	101 kB/s
+floating_humanizer	101376	0	0	1	0	1	Auto	811 kb
+floating_humanizer	101376	0	0	1	1	1	Auto	811 kbps
+floating_humanizer	101376	0	1	0	0	1	Auto	101 MB
+floating_humanizer	101376	0	1	0	1	1	Auto	101 MB/s
+floating_humanizer	101376	0	1	1	0	1	Auto	811 Mb
+floating_humanizer	101376	0	1	1	1	1	Auto	811 Mbps
+floating_humanizer	101376	1	0	0	0	1	Auto	101k
+floating_humanizer	101376	1	0	0	1	1	Auto	101k/s
+floating_humanizer	101376	1	0	1	0	1	Auto	811k
+floating_humanizer	101376	1	0	1	1	1	Auto	811kps
+floating_humanizer	101376	1	1	0	0	1	Auto	101M
+floating_humanizer	101376	1	1	0	1	1	Auto	101M/s
+floating_humanizer	101376	1	1	1	0	1	Auto	811M
+floating_humanizer	101376	1	1	1	1	1	Auto	811Mps
+floating_humanizer	102399	0	0	0	0	1	Auto	102 kB
+floating_humanizer	102399	0	0	0	1	1	Auto	102 kB/s
+floating_humanizer	102399	0	0	1	0	1	Auto	819 kb
+floating_humanizer	102399	0	0	1	1	1	Auto	819 kbps
+floating_humanizer	102399	0	1	0	0	1	Auto	102 MB
+floating_humanizer	102399	0	1	0	1	1	Auto	102 MB/s
+floating_humanizer	102399	0	1	1	0	1	Auto	819 Mb
+floating_humanizer	102399	0	1	1	1	1	Auto	819 Mbps
+floating_humanizer	102399	1	0	0	0	1	Auto	102k
+floating_humanizer	102399	1	0	0	1	1	Auto	102k/s
+floating_humanizer	102399	1	0	1	0	1	Auto	819k
+floating_humanizer	102399	1	0	1	1	1	Auto	819kps
+floating_humanizer	102399	1	1	0	0	1	Auto	102M
+floating_humanizer	102399	1	1	0	1	1	Auto	102M/s
+floating_humanizer	102399	1	1	1	0	1	Auto	819M
+floating_humanizer	102399	1	1	1	1	1	Auto	819Mps
+floating_humanizer	102400	0	0	0	0	1	Auto	102 kB
+floating_humanizer	102400	0	0	0	1	1	Auto	102 kB/s
+floating_humanizer	102400	0	0	1	0	1	Auto	819 kb
+floating_humanizer	102400	0	0	1	1	1	Auto	819 kbps
+floating_humanizer	102400	0	1	0	0	1	Auto	102 MB
+floating_humanizer	102400	0	1	0	1	1	Auto	102 MB/s
+floating_humanizer	102400	0	1	1	0	1	Auto	819 Mb
+floating_humanizer	102400	0	1	1	1	1	Auto	819 Mbps
+floating_humanizer	102400	1	0	0	0	1	Auto	102k
+floating_humanizer	102400	1	0	0	1	1	Auto	102k/s
+floating_humanizer	102400	1	0	1	0	1	Auto	819k
+floating_humanizer	102400	1	0	1	1	1	Auto	819kps
+floating_humanizer	102400	1	1	0	0	1	Auto	102M
+floating_humanizer	102400	1	1	0	1	1	Auto	102M/s
+floating_humanizer	102400	1	1	1	0	1	Auto	819M
+floating_humanizer	102400	1	1	1	1	1	Auto	819Mps
+floating_humanizer	123456	0	0	0	0	1	Auto	123 kB
+floating_humanizer	123456	0	0	0	1	1	Auto	123 kB/s
+floating_humanizer	123456	0	0	1	0	1	Auto	987 kb
+floating_humanizer	123456	0	0	1	1	1	Auto	987 kbps
+floating_humanizer	123456	0	1	0	0	1	Auto	123 MB
+floating_humanizer	123456	0	1	0	1	1	Auto	123 MB/s
+floating_humanizer	123456	0	1	1	0	1	Auto	987 Mb
+floating_humanizer	123456	0	1	1	1	1	Auto	987 Mbps
+floating_humanizer	123456	1	0	0	0	1	Auto	123k
+floating_humanizer	123456	1	0	0	1	1	Auto	123k/s
+floating_humanizer	123456	1	0	1	0	1	Auto	987k
+floating_humanizer	123456	1	0	1	1	1	Auto	987kps
+floating_humanizer	123456	1	1	0	0	1	Auto	123M
+floating_humanizer	123456	1	1	0	1	1	Auto	123M/s
+floating_humanizer	123456	1	1	1	0	1	Auto	987M
+floating_humanizer	123456	1	1	1	1	1	Auto	987Mps
+floating_humanizer	999999	0	0	0	0	1	Auto	999 kB
+floating_humanizer	999999	0	0	0	1	1	Auto	999 kB/s
+floating_humanizer	999999	0	0	1	0	1	Auto	7.99 Mb
+floating_humanizer	999999	0	0	1	1	1	Auto	7.99 Mbps
+floating_humanizer	999999	0	1	0	0	1	Auto	999 MB
+floating_humanizer	999999	0	1	0	1	1	Auto	999 MB/s
+floating_humanizer	999999	0	1	1	0	1	Auto	7.99 Gb
+floating_humanizer	999999	0	1	1	1	1	Auto	7.99 Gbps
+floating_humanizer	999999	1	0	0	0	1	Auto	999k
+floating_humanizer	999999	1	0	0	1	1	Auto	999k/s
+floating_humanizer	999999	1	0	1	0	1	Auto	8.0M
+floating_humanizer	999999	1	0	1	1	1	Auto	8.0Mps
+floating_humanizer	999999	1	1	0	0	1	Auto	999M
+floating_humanizer	999999	1	1	0	1	1	Auto	999M/s
+floating_humanizer	999999	1	1	1	0	1	Auto	8.0G
+floating_humanizer	999999	1	1	1	1	1	Auto	8.0Gps
+floating_humanizer	1000000	0	0	0	0	1	Auto	1.00 MB
+floating_humanizer	1000000	0	0	0	1	1	Auto	1.00 MB/s
+floating_humanizer	1000000	0	0	1	0	1	Auto	8.00 Mb
+floating_humanizer	1000000	0	0	1	1	1	Auto	8.00 Mbps
+floating_humanizer	1000000	0	1	0	0	1	Auto	1.00 GB
+floating_humanizer	1000000	0	1	0	1	1	Auto	1.00 GB/s
+floating_humanizer	1000000	0	1	1	0	1	Auto	8.00 Gb
+floating_humanizer	1000000	0	1	1	1	1	Auto	8.00 Gbps
+floating_humanizer	1000000	1	0	0	0	1	Auto	1.0M
+floating_humanizer	1000000	1	0	0	1	1	Auto	1.0M/s
+floating_humanizer	1000000	1	0	1	0	1	Auto	8.0M
+floating_humanizer	1000000	1	0	1	1	1	Auto	8.0Mps
+floating_humanizer	1000000	1	1	0	0	1	Auto	1.0G
+floating_humanizer	1000000	1	1	0	1	1	Auto	1.0G/s
+floating_humanizer	1000000	1	1	1	0	1	Auto	8.0G
+floating_humanizer	1000000	1	1	1	1	1	Auto	8.0Gps
+floating_humanizer	1023999	0	0	0	0	1	Auto	1.02 MB
+floating_humanizer	1023999	0	0	0	1	1	Auto	1.02 MB/s
+floating_humanizer	1023999	0	0	1	0	1	Auto	8.19 Mb
+floating_humanizer	1023999	0	0	1	1	1	Auto	8.19 Mbps
+floating_humanizer	1023999	0	1	0	0	1	Auto	1.02 GB
+floating_humanizer	1023999	0	1	0	1	1	Auto	1.02 GB/s
+floating_humanizer	1023999	0	1	1	0	1	Auto	8.19 Gb
+floating_humanizer	1023999	0	1	1	1	1	Auto	8.19 Gbps
+floating_humanizer	1023999	1	0	0	0	1	Auto	1.0M
+floating_humanizer	1023999	1	0	0	1	1	Auto	1.0M/s
+floating_humanizer	1023999	1	0	1	0	1	Auto	8.2M
+floating_humanizer	1023999	1	0	1	1	1	Auto	8.2Mps
+floating_humanizer	1023999	1	1	0	0	1	Auto	1.0G
+floating_humanizer	1023999	1	1	0	1	1	Auto	1.0G/s
+floating_humanizer	1023999	1	1	1	0	1	Auto	8.2G
+floating_humanizer	1023999	1	1	1	1	1	Auto	8.2Gps
+floating_humanizer	1048575	0	0	0	0	1	Auto	1.04 MB
+floating_humanizer	1048575	0	0	0	1	1	Auto	1.04 MB/s
+floating_humanizer	1048575	0	0	1	0	1	Auto	8.38 Mb
+floating_humanizer	1048575	0	0	1	1	1	Auto	8.38 Mbps
+floating_humanizer	1048575	0	1	0	0	1	Auto	1.04 GB
+floating_humanizer	1048575	0	1	0	1	1	Auto	1.04 GB/s
+floating_humanizer	1048575	0	1	1	0	1	Auto	8.38 Gb
+floating_humanizer	1048575	0	1	1	1	1	Auto	8.38 Gbps
+floating_humanizer	1048575	1	0	0	0	1	Auto	1.0M
+floating_humanizer	1048575	1	0	0	1	1	Auto	1.0M/s
+floating_humanizer	1048575	1	0	1	0	1	Auto	8.4M
+floating_humanizer	1048575	1	0	1	1	1	Auto	8.4Mps
+floating_humanizer	1048575	1	1	0	0	1	Auto	1.0G
+floating_humanizer	1048575	1	1	0	1	1	Auto	1.0G/s
+floating_humanizer	1048575	1	1	1	0	1	Auto	8.4G
+floating_humanizer	1048575	1	1	1	1	1	Auto	8.4Gps
+floating_humanizer	1048576	0	0	0	0	1	Auto	1.04 MB
+floating_humanizer	1048576	0	0	0	1	1	Auto	1.04 MB/s
+floating_humanizer	1048576	0	0	1	0	1	Auto	8.38 Mb
+floating_humanizer	1048576	0	0	1	1	1	Auto	8.38 Mbps
+floating_humanizer	1048576	0	1	0	0	1	Auto	1.04 GB
+floating_humanizer	1048576	0	1	0	1	1	Auto	1.04 GB/s
+floating_humanizer	1048576	0	1	1	0	1	Auto	8.38 Gb
+floating_humanizer	1048576	0	1	1	1	1	Auto	8.38 Gbps
+floating_humanizer	1048576	1	0	0	0	1	Auto	1.0M
+floating_humanizer	1048576	1	0	0	1	1	Auto	1.0M/s
+floating_humanizer	1048576	1	0	1	0	1	Auto	8.4M
+floating_humanizer	1048576	1	0	1	1	1	Auto	8.4Mps
+floating_humanizer	1048576	1	1	0	0	1	Auto	1.0G
+floating_humanizer	1048576	1	1	0	1	1	Auto	1.0G/s
+floating_humanizer	1048576	1	1	1	0	1	Auto	8.4G
+floating_humanizer	1048576	1	1	1	1	1	Auto	8.4Gps
+floating_humanizer	1153434	0	0	0	0	1	Auto	1.15 MB
+floating_humanizer	1153434	0	0	0	1	1	Auto	1.15 MB/s
+floating_humanizer	1153434	0	0	1	0	1	Auto	9.22 Mb
+floating_humanizer	1153434	0	0	1	1	1	Auto	9.22 Mbps
+floating_humanizer	1153434	0	1	0	0	1	Auto	1.15 GB
+floating_humanizer	1153434	0	1	0	1	1	Auto	1.15 GB/s
+floating_humanizer	1153434	0	1	1	0	1	Auto	9.22 Gb
+floating_humanizer	1153434	0	1	1	1	1	Auto	9.22 Gbps
+floating_humanizer	1153434	1	0	0	0	1	Auto	1.1M
+floating_humanizer	1153434	1	0	0	1	1	Auto	1.1M/s
+floating_humanizer	1153434	1	0	1	0	1	Auto	9.2M
+floating_humanizer	1153434	1	0	1	1	1	Auto	9.2Mps
+floating_humanizer	1153434	1	1	0	0	1	Auto	1.1G
+floating_humanizer	1153434	1	1	0	1	1	Auto	1.1G/s
+floating_humanizer	1153434	1	1	1	0	1	Auto	9.2G
+floating_humanizer	1153434	1	1	1	1	1	Auto	9.2Gps
+floating_humanizer	5242880	0	0	0	0	1	Auto	5.24 MB
+floating_humanizer	5242880	0	0	0	1	1	Auto	5.24 MB/s
+floating_humanizer	5242880	0	0	1	0	1	Auto	41 Mb
+floating_humanizer	5242880	0	0	1	1	1	Auto	41 Mbps
+floating_humanizer	5242880	0	1	0	0	1	Auto	5.24 GB
+floating_humanizer	5242880	0	1	0	1	1	Auto	5.24 GB/s
+floating_humanizer	5242880	0	1	1	0	1	Auto	41 Gb
+floating_humanizer	5242880	0	1	1	1	1	Auto	41 Gbps
+floating_humanizer	5242880	1	0	0	0	1	Auto	5.2M
+floating_humanizer	5242880	1	0	0	1	1	Auto	5.2M/s
+floating_humanizer	5242880	1	0	1	0	1	Auto	41M
+floating_humanizer	5242880	1	0	1	1	1	Auto	41Mps
+floating_humanizer	5242880	1	1	0	0	1	Auto	5.2G
+floating_humanizer	5242880	1	1	0	1	1	Auto	5.2G/s
+floating_humanizer	5242880	1	1	1	0	1	Auto	41G
+floating_humanizer	5242880	1	1	1	1	1	Auto	41Gps
+floating_humanizer	10485760	0	0	0	0	1	Auto	10 MB
+floating_humanizer	10485760	0	0	0	1	1	Auto	10 MB/s
+floating_humanizer	10485760	0	0	1	0	1	Auto	83 Mb
+floating_humanizer	10485760	0	0	1	1	1	Auto	83 Mbps
+floating_humanizer	10485760	0	1	0	0	1	Auto	10 GB
+floating_humanizer	10485760	0	1	0	1	1	Auto	10 GB/s
+floating_humanizer	10485760	0	1	1	0	1	Auto	83 Gb
+floating_humanizer	10485760	0	1	1	1	1	Auto	83 Gbps
+floating_humanizer	10485760	1	0	0	0	1	Auto	10M
+floating_humanizer	10485760	1	0	0	1	1	Auto	10M/s
+floating_humanizer	10485760	1	0	1	0	1	Auto	83M
+floating_humanizer	10485760	1	0	1	1	1	Auto	83Mps
+floating_humanizer	10485760	1	1	0	0	1	Auto	10G
+floating_humanizer	10485760	1	1	0	1	1	Auto	10G/s
+floating_humanizer	10485760	1	1	1	0	1	Auto	83G
+floating_humanizer	10485760	1	1	1	1	1	Auto	83Gps
+floating_humanizer	11010048	0	0	0	0	1	Auto	11 MB
+floating_humanizer	11010048	0	0	0	1	1	Auto	11 MB/s
+floating_humanizer	11010048	0	0	1	0	1	Auto	88 Mb
+floating_humanizer	11010048	0	0	1	1	1	Auto	88 Mbps
+floating_humanizer	11010048	0	1	0	0	1	Auto	11 GB
+floating_humanizer	11010048	0	1	0	1	1	Auto	11 GB/s
+floating_humanizer	11010048	0	1	1	0	1	Auto	88 Gb
+floating_humanizer	11010048	0	1	1	1	1	Auto	88 Gbps
+floating_humanizer	11010048	1	0	0	0	1	Auto	11M
+floating_humanizer	11010048	1	0	0	1	1	Auto	11M/s
+floating_humanizer	11010048	1	0	1	0	1	Auto	88M
+floating_humanizer	11010048	1	0	1	1	1	Auto	88Mps
+floating_humanizer	11010048	1	1	0	0	1	Auto	11G
+floating_humanizer	11010048	1	1	0	1	1	Auto	11G/s
+floating_humanizer	11010048	1	1	1	0	1	Auto	88G
+floating_humanizer	11010048	1	1	1	1	1	Auto	88Gps
+floating_humanizer	104857600	0	0	0	0	1	Auto	104 MB
+floating_humanizer	104857600	0	0	0	1	1	Auto	104 MB/s
+floating_humanizer	104857600	0	0	1	0	1	Auto	838 Mb
+floating_humanizer	104857600	0	0	1	1	1	Auto	838 Mbps
+floating_humanizer	104857600	0	1	0	0	1	Auto	104 GB
+floating_humanizer	104857600	0	1	0	1	1	Auto	104 GB/s
+floating_humanizer	104857600	0	1	1	0	1	Auto	838 Gb
+floating_humanizer	104857600	0	1	1	1	1	Auto	838 Gbps
+floating_humanizer	104857600	1	0	0	0	1	Auto	104M
+floating_humanizer	104857600	1	0	0	1	1	Auto	104M/s
+floating_humanizer	104857600	1	0	1	0	1	Auto	838M
+floating_humanizer	104857600	1	0	1	1	1	Auto	838Mps
+floating_humanizer	104857600	1	1	0	0	1	Auto	104G
+floating_humanizer	104857600	1	1	0	1	1	Auto	104G/s
+floating_humanizer	104857600	1	1	1	0	1	Auto	838G
+floating_humanizer	104857600	1	1	1	1	1	Auto	838Gps
+floating_humanizer	123456789	0	0	0	0	1	Auto	123 MB
+floating_humanizer	123456789	0	0	0	1	1	Auto	123 MB/s
+floating_humanizer	123456789	0	0	1	0	1	Auto	987 Mb
+floating_humanizer	123456789	0	0	1	1	1	Auto	987 Mbps
+floating_humanizer	123456789	0	1	0	0	1	Auto	123 GB
+floating_humanizer	123456789	0	1	0	1	1	Auto	123 GB/s
+floating_humanizer	123456789	0	1	1	0	1	Auto	987 Gb
+floating_humanizer	123456789	0	1	1	1	1	Auto	987 Gbps
+floating_humanizer	123456789	1	0	0	0	1	Auto	123M
+floating_humanizer	123456789	1	0	0	1	1	Auto	123M/s
+floating_humanizer	123456789	1	0	1	0	1	Auto	987M
+floating_humanizer	123456789	1	0	1	1	1	Auto	987Mps
+floating_humanizer	123456789	1	1	0	0	1	Auto	123G
+floating_humanizer	123456789	1	1	0	1	1	Auto	123G/s
+floating_humanizer	123456789	1	1	1	0	1	Auto	987G
+floating_humanizer	123456789	1	1	1	1	1	Auto	987Gps
+floating_humanizer	999999999	0	0	0	0	1	Auto	999 MB
+floating_humanizer	999999999	0	0	0	1	1	Auto	999 MB/s
+floating_humanizer	999999999	0	0	1	0	1	Auto	7.99 Gb
+floating_humanizer	999999999	0	0	1	1	1	Auto	7.99 Gbps
+floating_humanizer	999999999	0	1	0	0	1	Auto	999 GB
+floating_humanizer	999999999	0	1	0	1	1	Auto	999 GB/s
+floating_humanizer	999999999	0	1	1	0	1	Auto	7.99 Tb
+floating_humanizer	999999999	0	1	1	1	1	Auto	7.99 Tbps
+floating_humanizer	999999999	1	0	0	0	1	Auto	999M
+floating_humanizer	999999999	1	0	0	1	1	Auto	999M/s
+floating_humanizer	999999999	1	0	1	0	1	Auto	8.0G
+floating_humanizer	999999999	1	0	1	1	1	Auto	8.0Gps
+floating_humanizer	999999999	1	1	0	0	1	Auto	999G
+floating_humanizer	999999999	1	1	0	1	1	Auto	999G/s
+floating_humanizer	999999999	1	1	1	0	1	Auto	8.0T
+floating_humanizer	999999999	1	1	1	1	1	Auto	8.0Tps
+floating_humanizer	1073741823	0	0	0	0	1	Auto	1.07 GB
+floating_humanizer	1073741823	0	0	0	1	1	Auto	1.07 GB/s
+floating_humanizer	1073741823	0	0	1	0	1	Auto	8.58 Gb
+floating_humanizer	1073741823	0	0	1	1	1	Auto	8.58 Gbps
+floating_humanizer	1073741823	0	1	0	0	1	Auto	1.07 TB
+floating_humanizer	1073741823	0	1	0	1	1	Auto	1.07 TB/s
+floating_humanizer	1073741823	0	1	1	0	1	Auto	8.58 Tb
+floating_humanizer	1073741823	0	1	1	1	1	Auto	8.58 Tbps
+floating_humanizer	1073741823	1	0	0	0	1	Auto	1.1G
+floating_humanizer	1073741823	1	0	0	1	1	Auto	1.1G/s
+floating_humanizer	1073741823	1	0	1	0	1	Auto	8.6G
+floating_humanizer	1073741823	1	0	1	1	1	Auto	8.6Gps
+floating_humanizer	1073741823	1	1	0	0	1	Auto	1.1T
+floating_humanizer	1073741823	1	1	0	1	1	Auto	1.1T/s
+floating_humanizer	1073741823	1	1	1	0	1	Auto	8.6T
+floating_humanizer	1073741823	1	1	1	1	1	Auto	8.6Tps
+floating_humanizer	1073741824	0	0	0	0	1	Auto	1.07 GB
+floating_humanizer	1073741824	0	0	0	1	1	Auto	1.07 GB/s
+floating_humanizer	1073741824	0	0	1	0	1	Auto	8.58 Gb
+floating_humanizer	1073741824	0	0	1	1	1	Auto	8.58 Gbps
+floating_humanizer	1073741824	0	1	0	0	1	Auto	1.07 TB
+floating_humanizer	1073741824	0	1	0	1	1	Auto	1.07 TB/s
+floating_humanizer	1073741824	0	1	1	0	1	Auto	8.58 Tb
+floating_humanizer	1073741824	0	1	1	1	1	Auto	8.58 Tbps
+floating_humanizer	1073741824	1	0	0	0	1	Auto	1.1G
+floating_humanizer	1073741824	1	0	0	1	1	Auto	1.1G/s
+floating_humanizer	1073741824	1	0	1	0	1	Auto	8.6G
+floating_humanizer	1073741824	1	0	1	1	1	Auto	8.6Gps
+floating_humanizer	1073741824	1	1	0	0	1	Auto	1.1T
+floating_humanizer	1073741824	1	1	0	1	1	Auto	1.1T/s
+floating_humanizer	1073741824	1	1	1	0	1	Auto	8.6T
+floating_humanizer	1073741824	1	1	1	1	1	Auto	8.6Tps
+floating_humanizer	1234567890	0	0	0	0	1	Auto	1.23 GB
+floating_humanizer	1234567890	0	0	0	1	1	Auto	1.23 GB/s
+floating_humanizer	1234567890	0	0	1	0	1	Auto	9.87 Gb
+floating_humanizer	1234567890	0	0	1	1	1	Auto	9.87 Gbps
+floating_humanizer	1234567890	0	1	0	0	1	Auto	1.23 TB
+floating_humanizer	1234567890	0	1	0	1	1	Auto	1.23 TB/s
+floating_humanizer	1234567890	0	1	1	0	1	Auto	9.87 Tb
+floating_humanizer	1234567890	0	1	1	1	1	Auto	9.87 Tbps
+floating_humanizer	1234567890	1	0	0	0	1	Auto	1.2G
+floating_humanizer	1234567890	1	0	0	1	1	Auto	1.2G/s
+floating_humanizer	1234567890	1	0	1	0	1	Auto	9.9G
+floating_humanizer	1234567890	1	0	1	1	1	Auto	9.9Gps
+floating_humanizer	1234567890	1	1	0	0	1	Auto	1.2T
+floating_humanizer	1234567890	1	1	0	1	1	Auto	1.2T/s
+floating_humanizer	1234567890	1	1	1	0	1	Auto	9.9T
+floating_humanizer	1234567890	1	1	1	1	1	Auto	9.9Tps
+floating_humanizer	11811160064	0	0	0	0	1	Auto	11 GB
+floating_humanizer	11811160064	0	0	0	1	1	Auto	11 GB/s
+floating_humanizer	11811160064	0	0	1	0	1	Auto	94 Gb
+floating_humanizer	11811160064	0	0	1	1	1	Auto	94 Gbps
+floating_humanizer	11811160064	0	1	0	0	1	Auto	11 TB
+floating_humanizer	11811160064	0	1	0	1	1	Auto	11 TB/s
+floating_humanizer	11811160064	0	1	1	0	1	Auto	94 Tb
+floating_humanizer	11811160064	0	1	1	1	1	Auto	94 Tbps
+floating_humanizer	11811160064	1	0	0	0	1	Auto	11G
+floating_humanizer	11811160064	1	0	0	1	1	Auto	11G/s
+floating_humanizer	11811160064	1	0	1	0	1	Auto	94G
+floating_humanizer	11811160064	1	0	1	1	1	Auto	94Gps
+floating_humanizer	11811160064	1	1	0	0	1	Auto	11T
+floating_humanizer	11811160064	1	1	0	1	1	Auto	11T/s
+floating_humanizer	11811160064	1	1	1	0	1	Auto	94T
+floating_humanizer	11811160064	1	1	1	1	1	Auto	94Tps
+floating_humanizer	68719476736	0	0	0	0	1	Auto	68 GB
+floating_humanizer	68719476736	0	0	0	1	1	Auto	68 GB/s
+floating_humanizer	68719476736	0	0	1	0	1	Auto	549 Gb
+floating_humanizer	68719476736	0	0	1	1	1	Auto	549 Gbps
+floating_humanizer	68719476736	0	1	0	0	1	Auto	68 TB
+floating_humanizer	68719476736	0	1	0	1	1	Auto	68 TB/s
+floating_humanizer	68719476736	0	1	1	0	1	Auto	549 Tb
+floating_humanizer	68719476736	0	1	1	1	1	Auto	549 Tbps
+floating_humanizer	68719476736	1	0	0	0	1	Auto	68G
+floating_humanizer	68719476736	1	0	0	1	1	Auto	68G/s
+floating_humanizer	68719476736	1	0	1	0	1	Auto	549G
+floating_humanizer	68719476736	1	0	1	1	1	Auto	549Gps
+floating_humanizer	68719476736	1	1	0	0	1	Auto	68T
+floating_humanizer	68719476736	1	1	0	1	1	Auto	68T/s
+floating_humanizer	68719476736	1	1	1	0	1	Auto	549T
+floating_humanizer	68719476736	1	1	1	1	1	Auto	549Tps
+floating_humanizer	494384795648	0	0	0	0	1	Auto	494 GB
+floating_humanizer	494384795648	0	0	0	1	1	Auto	494 GB/s
+floating_humanizer	494384795648	0	0	1	0	1	Auto	3.95 Tb
+floating_humanizer	494384795648	0	0	1	1	1	Auto	3.95 Tbps
+floating_humanizer	494384795648	0	1	0	0	1	Auto	494 TB
+floating_humanizer	494384795648	0	1	0	1	1	Auto	494 TB/s
+floating_humanizer	494384795648	0	1	1	0	1	Auto	3.95 Pb
+floating_humanizer	494384795648	0	1	1	1	1	Auto	3.95 Pbps
+floating_humanizer	494384795648	1	0	0	0	1	Auto	494G
+floating_humanizer	494384795648	1	0	0	1	1	Auto	494G/s
+floating_humanizer	494384795648	1	0	1	0	1	Auto	4.0T
+floating_humanizer	494384795648	1	0	1	1	1	Auto	4.0Tps
+floating_humanizer	494384795648	1	1	0	0	1	Auto	494T
+floating_humanizer	494384795648	1	1	0	1	1	Auto	494T/s
+floating_humanizer	494384795648	1	1	1	0	1	Auto	4.0P
+floating_humanizer	494384795648	1	1	1	1	1	Auto	4.0Pps
+floating_humanizer	1099511627776	0	0	0	0	1	Auto	1.09 TB
+floating_humanizer	1099511627776	0	0	0	1	1	Auto	1.09 TB/s
+floating_humanizer	1099511627776	0	0	1	0	1	Auto	8.79 Tb
+floating_humanizer	1099511627776	0	0	1	1	1	Auto	8.79 Tbps
+floating_humanizer	1099511627776	0	1	0	0	1	Auto	1.09 PB
+floating_humanizer	1099511627776	0	1	0	1	1	Auto	1.09 PB/s
+floating_humanizer	1099511627776	0	1	1	0	1	Auto	8.79 Pb
+floating_humanizer	1099511627776	0	1	1	1	1	Auto	8.79 Pbps
+floating_humanizer	1099511627776	1	0	0	0	1	Auto	1.1T
+floating_humanizer	1099511627776	1	0	0	1	1	Auto	1.1T/s
+floating_humanizer	1099511627776	1	0	1	0	1	Auto	8.8T
+floating_humanizer	1099511627776	1	0	1	1	1	Auto	8.8Tps
+floating_humanizer	1099511627776	1	1	0	0	1	Auto	1.1P
+floating_humanizer	1099511627776	1	1	0	1	1	Auto	1.1P/s
+floating_humanizer	1099511627776	1	1	1	0	1	Auto	8.8P
+floating_humanizer	1099511627776	1	1	1	1	1	Auto	8.8Pps
+floating_humanizer	1592262918144	0	0	0	0	1	Auto	1.59 TB
+floating_humanizer	1592262918144	0	0	0	1	1	Auto	1.59 TB/s
+floating_humanizer	1592262918144	0	0	1	0	1	Auto	12 Tb
+floating_humanizer	1592262918144	0	0	1	1	1	Auto	12 Tbps
+floating_humanizer	1592262918144	0	1	0	0	1	Auto	1.59 PB
+floating_humanizer	1592262918144	0	1	0	1	1	Auto	1.59 PB/s
+floating_humanizer	1592262918144	0	1	1	0	1	Auto	12 Pb
+floating_humanizer	1592262918144	0	1	1	1	1	Auto	12 Pbps
+floating_humanizer	1592262918144	1	0	0	0	1	Auto	1.6T
+floating_humanizer	1592262918144	1	0	0	1	1	Auto	1.6T/s
+floating_humanizer	1592262918144	1	0	1	0	1	Auto	12T
+floating_humanizer	1592262918144	1	0	1	1	1	Auto	12Tps
+floating_humanizer	1592262918144	1	1	0	0	1	Auto	1.6P
+floating_humanizer	1592262918144	1	1	0	1	1	Auto	1.6P/s
+floating_humanizer	1592262918144	1	1	1	0	1	Auto	12P
+floating_humanizer	1592262918144	1	1	1	1	1	Auto	12Pps
+floating_humanizer	1125899906842624	0	0	0	0	1	Auto	1.12 PB
+floating_humanizer	1125899906842624	0	0	0	1	1	Auto	1.12 PB/s
+floating_humanizer	1125899906842624	0	0	1	0	1	Auto	9.00 Pb
+floating_humanizer	1125899906842624	0	0	1	1	1	Auto	9.00 Pbps
+floating_humanizer	1125899906842624	0	1	0	0	1	Auto	1.12 EB
+floating_humanizer	1125899906842624	0	1	0	1	1	Auto	1.12 EB/s
+floating_humanizer	1125899906842624	0	1	1	0	1	Auto	9.00 Eb
+floating_humanizer	1125899906842624	0	1	1	1	1	Auto	9.00 Ebps
+floating_humanizer	1125899906842624	1	0	0	0	1	Auto	1.1P
+floating_humanizer	1125899906842624	1	0	0	1	1	Auto	1.1P/s
+floating_humanizer	1125899906842624	1	0	1	0	1	Auto	9.0P
+floating_humanizer	1125899906842624	1	0	1	1	1	Auto	9.0Pps
+floating_humanizer	1125899906842624	1	1	0	0	1	Auto	1.1E
+floating_humanizer	1125899906842624	1	1	0	1	1	Auto	1.1E/s
+floating_humanizer	1125899906842624	1	1	1	0	1	Auto	9.0E
+floating_humanizer	1125899906842624	1	1	1	1	1	Auto	9.0Eps
+floating_humanizer	1152921504606846976	0	0	0	0	1	Auto	46 PB
+floating_humanizer	1152921504606846976	0	0	0	1	1	Auto	46 PB/s
+floating_humanizer	1152921504606846976	0	0	1	0	1	Auto	0 bit
+floating_humanizer	1152921504606846976	0	0	1	1	1	Auto	0 bitps
+floating_humanizer	1152921504606846976	0	1	0	0	1	Auto	46 EB
+floating_humanizer	1152921504606846976	0	1	0	1	1	Auto	46 EB/s
+floating_humanizer	1152921504606846976	0	1	1	0	1	Auto	0 kb
+floating_humanizer	1152921504606846976	0	1	1	1	1	Auto	0 kbps
+floating_humanizer	1152921504606846976	1	0	0	0	1	Auto	46P
+floating_humanizer	1152921504606846976	1	0	0	1	1	Auto	46P/s
+floating_humanizer	1152921504606846976	1	0	1	0	1	Auto	0b
+floating_humanizer	1152921504606846976	1	0	1	1	1	Auto	0bps
+floating_humanizer	1152921504606846976	1	1	0	0	1	Auto	46E
+floating_humanizer	1152921504606846976	1	1	0	1	1	Auto	46E/s
+floating_humanizer	1152921504606846976	1	1	1	0	1	Auto	0k
+floating_humanizer	1152921504606846976	1	1	1	1	1	Auto	0kps
+floating_humanizer	0	0	0	1	1	1	True	0 bitps
+floating_humanizer	0	0	1	1	1	1	True	0 kbps
+floating_humanizer	0	1	0	1	1	1	True	0bps
+floating_humanizer	0	1	1	1	1	1	True	0kps
+floating_humanizer	1	0	0	1	1	1	True	8 bitps
+floating_humanizer	1	0	1	1	1	1	True	8.00 kbps
+floating_humanizer	1	1	0	1	1	1	True	8bps
+floating_humanizer	1	1	1	1	1	1	True	8.0kps
+floating_humanizer	9	0	0	1	1	1	True	72 bitps
+floating_humanizer	9	0	1	1	1	1	True	72 kbps
+floating_humanizer	9	1	0	1	1	1	True	72bps
+floating_humanizer	9	1	1	1	1	1	True	72kps
+floating_humanizer	10	0	0	1	1	1	True	80 bitps
+floating_humanizer	10	0	1	1	1	1	True	80 kbps
+floating_humanizer	10	1	0	1	1	1	True	80bps
+floating_humanizer	10	1	1	1	1	1	True	80kps
+floating_humanizer	99	0	0	1	1	1	True	792 bitps
+floating_humanizer	99	0	1	1	1	1	True	792 kbps
+floating_humanizer	99	1	0	1	1	1	True	792bps
+floating_humanizer	99	1	1	1	1	1	True	792kps
+floating_humanizer	100	0	0	1	1	1	True	800 bitps
+floating_humanizer	100	0	1	1	1	1	True	800 kbps
+floating_humanizer	100	1	0	1	1	1	True	800bps
+floating_humanizer	100	1	1	1	1	1	True	800kps
+floating_humanizer	512	0	0	1	1	1	True	4.09 kbps
+floating_humanizer	512	0	1	1	1	1	True	4.09 Mbps
+floating_humanizer	512	1	0	1	1	1	True	4.1kps
+floating_humanizer	512	1	1	1	1	1	True	4.1Mps
+floating_humanizer	999	0	0	1	1	1	True	7.99 kbps
+floating_humanizer	999	0	1	1	1	1	True	7.99 Mbps
+floating_humanizer	999	1	0	1	1	1	True	8.0kps
+floating_humanizer	999	1	1	1	1	1	True	8.0Mps
+floating_humanizer	1000	0	0	1	1	1	True	8.00 kbps
+floating_humanizer	1000	0	1	1	1	1	True	8.00 Mbps
+floating_humanizer	1000	1	0	1	1	1	True	8.0kps
+floating_humanizer	1000	1	1	1	1	1	True	8.0Mps
+floating_humanizer	1001	0	0	1	1	1	True	8.00 kbps
+floating_humanizer	1001	0	1	1	1	1	True	8.00 Mbps
+floating_humanizer	1001	1	0	1	1	1	True	8.0kps
+floating_humanizer	1001	1	1	1	1	1	True	8.0Mps
+floating_humanizer	1023	0	0	1	1	1	True	8.18 kbps
+floating_humanizer	1023	0	1	1	1	1	True	8.18 Mbps
+floating_humanizer	1023	1	0	1	1	1	True	8.2kps
+floating_humanizer	1023	1	1	1	1	1	True	8.2Mps
+floating_humanizer	1024	0	0	1	1	1	True	8.19 kbps
+floating_humanizer	1024	0	1	1	1	1	True	8.19 Mbps
+floating_humanizer	1024	1	0	1	1	1	True	8.2kps
+floating_humanizer	1024	1	1	1	1	1	True	8.2Mps
+floating_humanizer	1025	0	0	1	1	1	True	8.20 kbps
+floating_humanizer	1025	0	1	1	1	1	True	8.20 Mbps
+floating_humanizer	1025	1	0	1	1	1	True	8.2kps
+floating_humanizer	1025	1	1	1	1	1	True	8.2Mps
+floating_humanizer	1075	0	0	1	1	1	True	8.60 kbps
+floating_humanizer	1075	0	1	1	1	1	True	8.60 Mbps
+floating_humanizer	1075	1	0	1	1	1	True	8.6kps
+floating_humanizer	1075	1	1	1	1	1	True	8.6Mps
+floating_humanizer	1100	0	0	1	1	1	True	8.80 kbps
+floating_humanizer	1100	0	1	1	1	1	True	8.80 Mbps
+floating_humanizer	1100	1	0	1	1	1	True	8.8kps
+floating_humanizer	1100	1	1	1	1	1	True	8.8Mps
+floating_humanizer	1536	0	0	1	1	1	True	12 kbps
+floating_humanizer	1536	0	1	1	1	1	True	12 Mbps
+floating_humanizer	1536	1	0	1	1	1	True	12kps
+floating_humanizer	1536	1	1	1	1	1	True	12Mps
+floating_humanizer	9999	0	0	1	1	1	True	79 kbps
+floating_humanizer	9999	0	1	1	1	1	True	79 Mbps
+floating_humanizer	9999	1	0	1	1	1	True	79kps
+floating_humanizer	9999	1	1	1	1	1	True	79Mps
+floating_humanizer	10239	0	0	1	1	1	True	81 kbps
+floating_humanizer	10239	0	1	1	1	1	True	81 Mbps
+floating_humanizer	10239	1	0	1	1	1	True	81kps
+floating_humanizer	10239	1	1	1	1	1	True	81Mps
+floating_humanizer	10240	0	0	1	1	1	True	81 kbps
+floating_humanizer	10240	0	1	1	1	1	True	81 Mbps
+floating_humanizer	10240	1	0	1	1	1	True	81kps
+floating_humanizer	10240	1	1	1	1	1	True	81Mps
+floating_humanizer	10752	0	0	1	1	1	True	86 kbps
+floating_humanizer	10752	0	1	1	1	1	True	86 Mbps
+floating_humanizer	10752	1	0	1	1	1	True	86kps
+floating_humanizer	10752	1	1	1	1	1	True	86Mps
+floating_humanizer	11776	0	0	1	1	1	True	94 kbps
+floating_humanizer	11776	0	1	1	1	1	True	94 Mbps
+floating_humanizer	11776	1	0	1	1	1	True	94kps
+floating_humanizer	11776	1	1	1	1	1	True	94Mps
+floating_humanizer	12800	0	0	1	1	1	True	102 kbps
+floating_humanizer	12800	0	1	1	1	1	True	102 Mbps
+floating_humanizer	12800	1	0	1	1	1	True	102kps
+floating_humanizer	12800	1	1	1	1	1	True	102Mps
+floating_humanizer	13824	0	0	1	1	1	True	110 kbps
+floating_humanizer	13824	0	1	1	1	1	True	110 Mbps
+floating_humanizer	13824	1	0	1	1	1	True	110kps
+floating_humanizer	13824	1	1	1	1	1	True	110Mps
+floating_humanizer	99999	0	0	1	1	1	True	799 kbps
+floating_humanizer	99999	0	1	1	1	1	True	799 Mbps
+floating_humanizer	99999	1	0	1	1	1	True	799kps
+floating_humanizer	99999	1	1	1	1	1	True	799Mps
+floating_humanizer	100000	0	0	1	1	1	True	800 kbps
+floating_humanizer	100000	0	1	1	1	1	True	800 Mbps
+floating_humanizer	100000	1	0	1	1	1	True	800kps
+floating_humanizer	100000	1	1	1	1	1	True	800Mps
+floating_humanizer	101376	0	0	1	1	1	True	811 kbps
+floating_humanizer	101376	0	1	1	1	1	True	811 Mbps
+floating_humanizer	101376	1	0	1	1	1	True	811kps
+floating_humanizer	101376	1	1	1	1	1	True	811Mps
+floating_humanizer	102399	0	0	1	1	1	True	819 kbps
+floating_humanizer	102399	0	1	1	1	1	True	819 Mbps
+floating_humanizer	102399	1	0	1	1	1	True	819kps
+floating_humanizer	102399	1	1	1	1	1	True	819Mps
+floating_humanizer	102400	0	0	1	1	1	True	819 kbps
+floating_humanizer	102400	0	1	1	1	1	True	819 Mbps
+floating_humanizer	102400	1	0	1	1	1	True	819kps
+floating_humanizer	102400	1	1	1	1	1	True	819Mps
+floating_humanizer	123456	0	0	1	1	1	True	987 kbps
+floating_humanizer	123456	0	1	1	1	1	True	987 Mbps
+floating_humanizer	123456	1	0	1	1	1	True	987kps
+floating_humanizer	123456	1	1	1	1	1	True	987Mps
+floating_humanizer	999999	0	0	1	1	1	True	7.99 Mbps
+floating_humanizer	999999	0	1	1	1	1	True	7.99 Gbps
+floating_humanizer	999999	1	0	1	1	1	True	8.0Mps
+floating_humanizer	999999	1	1	1	1	1	True	8.0Gps
+floating_humanizer	1000000	0	0	1	1	1	True	8.00 Mbps
+floating_humanizer	1000000	0	1	1	1	1	True	8.00 Gbps
+floating_humanizer	1000000	1	0	1	1	1	True	8.0Mps
+floating_humanizer	1000000	1	1	1	1	1	True	8.0Gps
+floating_humanizer	1023999	0	0	1	1	1	True	8.19 Mbps
+floating_humanizer	1023999	0	1	1	1	1	True	8.19 Gbps
+floating_humanizer	1023999	1	0	1	1	1	True	8.2Mps
+floating_humanizer	1023999	1	1	1	1	1	True	8.2Gps
+floating_humanizer	1048575	0	0	1	1	1	True	8.38 Mbps
+floating_humanizer	1048575	0	1	1	1	1	True	8.38 Gbps
+floating_humanizer	1048575	1	0	1	1	1	True	8.4Mps
+floating_humanizer	1048575	1	1	1	1	1	True	8.4Gps
+floating_humanizer	1048576	0	0	1	1	1	True	8.38 Mbps
+floating_humanizer	1048576	0	1	1	1	1	True	8.38 Gbps
+floating_humanizer	1048576	1	0	1	1	1	True	8.4Mps
+floating_humanizer	1048576	1	1	1	1	1	True	8.4Gps
+floating_humanizer	1153434	0	0	1	1	1	True	9.22 Mbps
+floating_humanizer	1153434	0	1	1	1	1	True	9.22 Gbps
+floating_humanizer	1153434	1	0	1	1	1	True	9.2Mps
+floating_humanizer	1153434	1	1	1	1	1	True	9.2Gps
+floating_humanizer	5242880	0	0	1	1	1	True	41 Mbps
+floating_humanizer	5242880	0	1	1	1	1	True	41 Gbps
+floating_humanizer	5242880	1	0	1	1	1	True	41Mps
+floating_humanizer	5242880	1	1	1	1	1	True	41Gps
+floating_humanizer	10485760	0	0	1	1	1	True	83 Mbps
+floating_humanizer	10485760	0	1	1	1	1	True	83 Gbps
+floating_humanizer	10485760	1	0	1	1	1	True	83Mps
+floating_humanizer	10485760	1	1	1	1	1	True	83Gps
+floating_humanizer	11010048	0	0	1	1	1	True	88 Mbps
+floating_humanizer	11010048	0	1	1	1	1	True	88 Gbps
+floating_humanizer	11010048	1	0	1	1	1	True	88Mps
+floating_humanizer	11010048	1	1	1	1	1	True	88Gps
+floating_humanizer	104857600	0	0	1	1	1	True	838 Mbps
+floating_humanizer	104857600	0	1	1	1	1	True	838 Gbps
+floating_humanizer	104857600	1	0	1	1	1	True	838Mps
+floating_humanizer	104857600	1	1	1	1	1	True	838Gps
+floating_humanizer	123456789	0	0	1	1	1	True	987 Mbps
+floating_humanizer	123456789	0	1	1	1	1	True	987 Gbps
+floating_humanizer	123456789	1	0	1	1	1	True	987Mps
+floating_humanizer	123456789	1	1	1	1	1	True	987Gps
+floating_humanizer	999999999	0	0	1	1	1	True	7.99 Gbps
+floating_humanizer	999999999	0	1	1	1	1	True	7.99 Tbps
+floating_humanizer	999999999	1	0	1	1	1	True	8.0Gps
+floating_humanizer	999999999	1	1	1	1	1	True	8.0Tps
+floating_humanizer	1073741823	0	0	1	1	1	True	8.58 Gbps
+floating_humanizer	1073741823	0	1	1	1	1	True	8.58 Tbps
+floating_humanizer	1073741823	1	0	1	1	1	True	8.6Gps
+floating_humanizer	1073741823	1	1	1	1	1	True	8.6Tps
+floating_humanizer	1073741824	0	0	1	1	1	True	8.58 Gbps
+floating_humanizer	1073741824	0	1	1	1	1	True	8.58 Tbps
+floating_humanizer	1073741824	1	0	1	1	1	True	8.6Gps
+floating_humanizer	1073741824	1	1	1	1	1	True	8.6Tps
+floating_humanizer	1234567890	0	0	1	1	1	True	9.87 Gbps
+floating_humanizer	1234567890	0	1	1	1	1	True	9.87 Tbps
+floating_humanizer	1234567890	1	0	1	1	1	True	9.9Gps
+floating_humanizer	1234567890	1	1	1	1	1	True	9.9Tps
+floating_humanizer	11811160064	0	0	1	1	1	True	94 Gbps
+floating_humanizer	11811160064	0	1	1	1	1	True	94 Tbps
+floating_humanizer	11811160064	1	0	1	1	1	True	94Gps
+floating_humanizer	11811160064	1	1	1	1	1	True	94Tps
+floating_humanizer	68719476736	0	0	1	1	1	True	549 Gbps
+floating_humanizer	68719476736	0	1	1	1	1	True	549 Tbps
+floating_humanizer	68719476736	1	0	1	1	1	True	549Gps
+floating_humanizer	68719476736	1	1	1	1	1	True	549Tps
+floating_humanizer	494384795648	0	0	1	1	1	True	3.95 Tbps
+floating_humanizer	494384795648	0	1	1	1	1	True	3.95 Pbps
+floating_humanizer	494384795648	1	0	1	1	1	True	4.0Tps
+floating_humanizer	494384795648	1	1	1	1	1	True	4.0Pps
+floating_humanizer	1099511627776	0	0	1	1	1	True	8.79 Tbps
+floating_humanizer	1099511627776	0	1	1	1	1	True	8.79 Pbps
+floating_humanizer	1099511627776	1	0	1	1	1	True	8.8Tps
+floating_humanizer	1099511627776	1	1	1	1	1	True	8.8Pps
+floating_humanizer	1592262918144	0	0	1	1	1	True	12 Tbps
+floating_humanizer	1592262918144	0	1	1	1	1	True	12 Pbps
+floating_humanizer	1592262918144	1	0	1	1	1	True	12Tps
+floating_humanizer	1592262918144	1	1	1	1	1	True	12Pps
+floating_humanizer	1125899906842624	0	0	1	1	1	True	9.00 Pbps
+floating_humanizer	1125899906842624	0	1	1	1	1	True	9.00 Ebps
+floating_humanizer	1125899906842624	1	0	1	1	1	True	9.0Pps
+floating_humanizer	1125899906842624	1	1	1	1	1	True	9.0Eps
+floating_humanizer	1152921504606846976	0	0	1	1	1	True	0 bitps
+floating_humanizer	1152921504606846976	0	1	1	1	1	True	0 kbps
+floating_humanizer	1152921504606846976	1	0	1	1	1	True	0bps
+floating_humanizer	1152921504606846976	1	1	1	1	1	True	0kps
+floating_humanizer	0	0	0	1	1	1	False	0 bitps
+floating_humanizer	0	0	1	1	1	1	False	0 Kibps
+floating_humanizer	0	1	0	1	1	1	False	0bps
+floating_humanizer	0	1	1	1	1	1	False	0Kps
+floating_humanizer	1	0	0	1	1	1	False	8 bitps
+floating_humanizer	1	0	1	1	1	1	False	8.00 Kibps
+floating_humanizer	1	1	0	1	1	1	False	8bps
+floating_humanizer	1	1	1	1	1	1	False	8.0Kps
+floating_humanizer	9	0	0	1	1	1	False	72 bitps
+floating_humanizer	9	0	1	1	1	1	False	72.0 Kibps
+floating_humanizer	9	1	0	1	1	1	False	72bps
+floating_humanizer	9	1	1	1	1	1	False	72Kps
+floating_humanizer	10	0	0	1	1	1	False	80 bitps
+floating_humanizer	10	0	1	1	1	1	False	80.0 Kibps
+floating_humanizer	10	1	0	1	1	1	False	80bps
+floating_humanizer	10	1	1	1	1	1	False	80Kps
+floating_humanizer	99	0	0	1	1	1	False	792 bitps
+floating_humanizer	99	0	1	1	1	1	False	792 Kibps
+floating_humanizer	99	1	0	1	1	1	False	792bps
+floating_humanizer	99	1	1	1	1	1	False	792Kps
+floating_humanizer	100	0	0	1	1	1	False	800 bitps
+floating_humanizer	100	0	1	1	1	1	False	800 Kibps
+floating_humanizer	100	1	0	1	1	1	False	800bps
+floating_humanizer	100	1	1	1	1	1	False	800Kps
+floating_humanizer	512	0	0	1	1	1	False	4.00 Kibps
+floating_humanizer	512	0	1	1	1	1	False	4.00 Mibps
+floating_humanizer	512	1	0	1	1	1	False	4.0Kps
+floating_humanizer	512	1	1	1	1	1	False	4.0Mps
+floating_humanizer	999	0	0	1	1	1	False	7.80 Kibps
+floating_humanizer	999	0	1	1	1	1	False	7.80 Mibps
+floating_humanizer	999	1	0	1	1	1	False	7.8Kps
+floating_humanizer	999	1	1	1	1	1	False	7.8Mps
+floating_humanizer	1000	0	0	1	1	1	False	7.81 Kibps
+floating_humanizer	1000	0	1	1	1	1	False	7.81 Mibps
+floating_humanizer	1000	1	0	1	1	1	False	7.8Kps
+floating_humanizer	1000	1	1	1	1	1	False	7.8Mps
+floating_humanizer	1001	0	0	1	1	1	False	7.82 Kibps
+floating_humanizer	1001	0	1	1	1	1	False	7.82 Mibps
+floating_humanizer	1001	1	0	1	1	1	False	7.8Kps
+floating_humanizer	1001	1	1	1	1	1	False	7.8Mps
+floating_humanizer	1023	0	0	1	1	1	False	7.99 Kibps
+floating_humanizer	1023	0	1	1	1	1	False	7.99 Mibps
+floating_humanizer	1023	1	0	1	1	1	False	8.0Kps
+floating_humanizer	1023	1	1	1	1	1	False	8.0Mps
+floating_humanizer	1024	0	0	1	1	1	False	8.00 Kibps
+floating_humanizer	1024	0	1	1	1	1	False	8.00 Mibps
+floating_humanizer	1024	1	0	1	1	1	False	8.0Kps
+floating_humanizer	1024	1	1	1	1	1	False	8.0Mps
+floating_humanizer	1025	0	0	1	1	1	False	8.00 Kibps
+floating_humanizer	1025	0	1	1	1	1	False	8.00 Mibps
+floating_humanizer	1025	1	0	1	1	1	False	8.0Kps
+floating_humanizer	1025	1	1	1	1	1	False	8.0Mps
+floating_humanizer	1075	0	0	1	1	1	False	8.39 Kibps
+floating_humanizer	1075	0	1	1	1	1	False	8.39 Mibps
+floating_humanizer	1075	1	0	1	1	1	False	8.4Kps
+floating_humanizer	1075	1	1	1	1	1	False	8.4Mps
+floating_humanizer	1100	0	0	1	1	1	False	8.59 Kibps
+floating_humanizer	1100	0	1	1	1	1	False	8.59 Mibps
+floating_humanizer	1100	1	0	1	1	1	False	8.6Kps
+floating_humanizer	1100	1	1	1	1	1	False	8.6Mps
+floating_humanizer	1536	0	0	1	1	1	False	12.0 Kibps
+floating_humanizer	1536	0	1	1	1	1	False	12.0 Mibps
+floating_humanizer	1536	1	0	1	1	1	False	12Kps
+floating_humanizer	1536	1	1	1	1	1	False	12Mps
+floating_humanizer	9999	0	0	1	1	1	False	78.1 Kibps
+floating_humanizer	9999	0	1	1	1	1	False	78.1 Mibps
+floating_humanizer	9999	1	0	1	1	1	False	78Kps
+floating_humanizer	9999	1	1	1	1	1	False	78Mps
+floating_humanizer	10239	0	0	1	1	1	False	79.9 Kibps
+floating_humanizer	10239	0	1	1	1	1	False	79.9 Mibps
+floating_humanizer	10239	1	0	1	1	1	False	80Kps
+floating_humanizer	10239	1	1	1	1	1	False	80Mps
+floating_humanizer	10240	0	0	1	1	1	False	80.0 Kibps
+floating_humanizer	10240	0	1	1	1	1	False	80.0 Mibps
+floating_humanizer	10240	1	0	1	1	1	False	80Kps
+floating_humanizer	10240	1	1	1	1	1	False	80Mps
+floating_humanizer	10752	0	0	1	1	1	False	84.0 Kibps
+floating_humanizer	10752	0	1	1	1	1	False	84.0 Mibps
+floating_humanizer	10752	1	0	1	1	1	False	84Kps
+floating_humanizer	10752	1	1	1	1	1	False	84Mps
+floating_humanizer	11776	0	0	1	1	1	False	92.0 Kibps
+floating_humanizer	11776	0	1	1	1	1	False	92.0 Mibps
+floating_humanizer	11776	1	0	1	1	1	False	92Kps
+floating_humanizer	11776	1	1	1	1	1	False	92Mps
+floating_humanizer	12800	0	0	1	1	1	False	100 Kibps
+floating_humanizer	12800	0	1	1	1	1	False	100 Mibps
+floating_humanizer	12800	1	0	1	1	1	False	100Kps
+floating_humanizer	12800	1	1	1	1	1	False	100Mps
+floating_humanizer	13824	0	0	1	1	1	False	108 Kibps
+floating_humanizer	13824	0	1	1	1	1	False	108 Mibps
+floating_humanizer	13824	1	0	1	1	1	False	108Kps
+floating_humanizer	13824	1	1	1	1	1	False	108Mps
+floating_humanizer	99999	0	0	1	1	1	False	781 Kibps
+floating_humanizer	99999	0	1	1	1	1	False	781 Mibps
+floating_humanizer	99999	1	0	1	1	1	False	781Kps
+floating_humanizer	99999	1	1	1	1	1	False	781Mps
+floating_humanizer	100000	0	0	1	1	1	False	781 Kibps
+floating_humanizer	100000	0	1	1	1	1	False	781 Mibps
+floating_humanizer	100000	1	0	1	1	1	False	781Kps
+floating_humanizer	100000	1	1	1	1	1	False	781Mps
+floating_humanizer	101376	0	0	1	1	1	False	792 Kibps
+floating_humanizer	101376	0	1	1	1	1	False	792 Mibps
+floating_humanizer	101376	1	0	1	1	1	False	792Kps
+floating_humanizer	101376	1	1	1	1	1	False	792Mps
+floating_humanizer	102399	0	0	1	1	1	False	799 Kibps
+floating_humanizer	102399	0	1	1	1	1	False	799 Mibps
+floating_humanizer	102399	1	0	1	1	1	False	799Kps
+floating_humanizer	102399	1	1	1	1	1	False	799Mps
+floating_humanizer	102400	0	0	1	1	1	False	800 Kibps
+floating_humanizer	102400	0	1	1	1	1	False	800 Mibps
+floating_humanizer	102400	1	0	1	1	1	False	800Kps
+floating_humanizer	102400	1	1	1	1	1	False	800Mps
+floating_humanizer	123456	0	0	1	1	1	False	964 Kibps
+floating_humanizer	123456	0	1	1	1	1	False	964 Mibps
+floating_humanizer	123456	1	0	1	1	1	False	964Kps
+floating_humanizer	123456	1	1	1	1	1	False	964Mps
+floating_humanizer	999999	0	0	1	1	1	False	7.62 Mibps
+floating_humanizer	999999	0	1	1	1	1	False	7.62 Gibps
+floating_humanizer	999999	1	0	1	1	1	False	7.6Mps
+floating_humanizer	999999	1	1	1	1	1	False	7.6Gps
+floating_humanizer	1000000	0	0	1	1	1	False	7.62 Mibps
+floating_humanizer	1000000	0	1	1	1	1	False	7.62 Gibps
+floating_humanizer	1000000	1	0	1	1	1	False	7.6Mps
+floating_humanizer	1000000	1	1	1	1	1	False	7.6Gps
+floating_humanizer	1023999	0	0	1	1	1	False	7.81 Mibps
+floating_humanizer	1023999	0	1	1	1	1	False	7.81 Gibps
+floating_humanizer	1023999	1	0	1	1	1	False	7.8Mps
+floating_humanizer	1023999	1	1	1	1	1	False	7.8Gps
+floating_humanizer	1048575	0	0	1	1	1	False	7.99 Mibps
+floating_humanizer	1048575	0	1	1	1	1	False	7.99 Gibps
+floating_humanizer	1048575	1	0	1	1	1	False	8.0Mps
+floating_humanizer	1048575	1	1	1	1	1	False	8.0Gps
+floating_humanizer	1048576	0	0	1	1	1	False	8.00 Mibps
+floating_humanizer	1048576	0	1	1	1	1	False	8.00 Gibps
+floating_humanizer	1048576	1	0	1	1	1	False	8.0Mps
+floating_humanizer	1048576	1	1	1	1	1	False	8.0Gps
+floating_humanizer	1153434	0	0	1	1	1	False	8.80 Mibps
+floating_humanizer	1153434	0	1	1	1	1	False	8.80 Gibps
+floating_humanizer	1153434	1	0	1	1	1	False	8.8Mps
+floating_humanizer	1153434	1	1	1	1	1	False	8.8Gps
+floating_humanizer	5242880	0	0	1	1	1	False	40.0 Mibps
+floating_humanizer	5242880	0	1	1	1	1	False	40.0 Gibps
+floating_humanizer	5242880	1	0	1	1	1	False	40Mps
+floating_humanizer	5242880	1	1	1	1	1	False	40Gps
+floating_humanizer	10485760	0	0	1	1	1	False	80.0 Mibps
+floating_humanizer	10485760	0	1	1	1	1	False	80.0 Gibps
+floating_humanizer	10485760	1	0	1	1	1	False	80Mps
+floating_humanizer	10485760	1	1	1	1	1	False	80Gps
+floating_humanizer	11010048	0	0	1	1	1	False	84.0 Mibps
+floating_humanizer	11010048	0	1	1	1	1	False	84.0 Gibps
+floating_humanizer	11010048	1	0	1	1	1	False	84Mps
+floating_humanizer	11010048	1	1	1	1	1	False	84Gps
+floating_humanizer	104857600	0	0	1	1	1	False	800 Mibps
+floating_humanizer	104857600	0	1	1	1	1	False	800 Gibps
+floating_humanizer	104857600	1	0	1	1	1	False	800Mps
+floating_humanizer	104857600	1	1	1	1	1	False	800Gps
+floating_humanizer	123456789	0	0	1	1	1	False	941 Mibps
+floating_humanizer	123456789	0	1	1	1	1	False	941 Gibps
+floating_humanizer	123456789	1	0	1	1	1	False	941Mps
+floating_humanizer	123456789	1	1	1	1	1	False	941Gps
+floating_humanizer	999999999	0	0	1	1	1	False	7.45 Gibps
+floating_humanizer	999999999	0	1	1	1	1	False	7.45 Tibps
+floating_humanizer	999999999	1	0	1	1	1	False	7.5Gps
+floating_humanizer	999999999	1	1	1	1	1	False	7.5Tps
+floating_humanizer	1073741823	0	0	1	1	1	False	7.99 Gibps
+floating_humanizer	1073741823	0	1	1	1	1	False	7.99 Tibps
+floating_humanizer	1073741823	1	0	1	1	1	False	8.0Gps
+floating_humanizer	1073741823	1	1	1	1	1	False	8.0Tps
+floating_humanizer	1073741824	0	0	1	1	1	False	8.00 Gibps
+floating_humanizer	1073741824	0	1	1	1	1	False	8.00 Tibps
+floating_humanizer	1073741824	1	0	1	1	1	False	8.0Gps
+floating_humanizer	1073741824	1	1	1	1	1	False	8.0Tps
+floating_humanizer	1234567890	0	0	1	1	1	False	9.19 Gibps
+floating_humanizer	1234567890	0	1	1	1	1	False	9.19 Tibps
+floating_humanizer	1234567890	1	0	1	1	1	False	9.2Gps
+floating_humanizer	1234567890	1	1	1	1	1	False	9.2Tps
+floating_humanizer	11811160064	0	0	1	1	1	False	88.0 Gibps
+floating_humanizer	11811160064	0	1	1	1	1	False	88.0 Tibps
+floating_humanizer	11811160064	1	0	1	1	1	False	88Gps
+floating_humanizer	11811160064	1	1	1	1	1	False	88Tps
+floating_humanizer	68719476736	0	0	1	1	1	False	512 Gibps
+floating_humanizer	68719476736	0	1	1	1	1	False	512 Tibps
+floating_humanizer	68719476736	1	0	1	1	1	False	512Gps
+floating_humanizer	68719476736	1	1	1	1	1	False	512Tps
+floating_humanizer	494384795648	0	0	1	1	1	False	3.59 Tibps
+floating_humanizer	494384795648	0	1	1	1	1	False	3.59 Pibps
+floating_humanizer	494384795648	1	0	1	1	1	False	3.6Tps
+floating_humanizer	494384795648	1	1	1	1	1	False	3.6Pps
+floating_humanizer	1099511627776	0	0	1	1	1	False	8.00 Tibps
+floating_humanizer	1099511627776	0	1	1	1	1	False	8.00 Pibps
+floating_humanizer	1099511627776	1	0	1	1	1	False	8.0Tps
+floating_humanizer	1099511627776	1	1	1	1	1	False	8.0Pps
+floating_humanizer	1592262918144	0	0	1	1	1	False	11.5 Tibps
+floating_humanizer	1592262918144	0	1	1	1	1	False	11.5 Pibps
+floating_humanizer	1592262918144	1	0	1	1	1	False	12Tps
+floating_humanizer	1592262918144	1	1	1	1	1	False	12Pps
+floating_humanizer	1125899906842624	0	0	1	1	1	False	8.00 Pibps
+floating_humanizer	1125899906842624	0	1	1	1	1	False	8.00 Eibps
+floating_humanizer	1125899906842624	1	0	1	1	1	False	8.0Pps
+floating_humanizer	1125899906842624	1	1	1	1	1	False	8.0Eps
+floating_humanizer	1152921504606846976	0	0	1	1	1	False	0 bitps
+floating_humanizer	1152921504606846976	0	1	1	1	1	False	0 Kibps
+floating_humanizer	1152921504606846976	1	0	1	1	1	False	0bps
+floating_humanizer	1152921504606846976	1	1	1	1	1	False	0Kps
+sec_to_dhms	0	0	0	00:00:00
+sec_to_dhms	0	0	1	00:00
+sec_to_dhms	0	1	0	00:00:00
+sec_to_dhms	0	1	1	00:00
+sec_to_dhms	1	0	0	00:00:01
+sec_to_dhms	1	0	1	00:00
+sec_to_dhms	1	1	0	00:00:01
+sec_to_dhms	1	1	1	00:00
+sec_to_dhms	59	0	0	00:00:59
+sec_to_dhms	59	0	1	00:00
+sec_to_dhms	59	1	0	00:00:59
+sec_to_dhms	59	1	1	00:00
+sec_to_dhms	60	0	0	00:01:00
+sec_to_dhms	60	0	1	00:01
+sec_to_dhms	60	1	0	00:01:00
+sec_to_dhms	60	1	1	00:01
+sec_to_dhms	61	0	0	00:01:01
+sec_to_dhms	61	0	1	00:01
+sec_to_dhms	61	1	0	00:01:01
+sec_to_dhms	61	1	1	00:01
+sec_to_dhms	3599	0	0	00:59:59
+sec_to_dhms	3599	0	1	00:59
+sec_to_dhms	3599	1	0	00:59:59
+sec_to_dhms	3599	1	1	00:59
+sec_to_dhms	3600	0	0	01:00:00
+sec_to_dhms	3600	0	1	01:00
+sec_to_dhms	3600	1	0	01:00:00
+sec_to_dhms	3600	1	1	01:00
+sec_to_dhms	35999	0	0	09:59:59
+sec_to_dhms	35999	0	1	09:59
+sec_to_dhms	35999	1	0	09:59:59
+sec_to_dhms	35999	1	1	09:59
+sec_to_dhms	36000	0	0	10:00:00
+sec_to_dhms	36000	0	1	10:00
+sec_to_dhms	36000	1	0	10:00:00
+sec_to_dhms	36000	1	1	10:00
+sec_to_dhms	86399	0	0	23:59:59
+sec_to_dhms	86399	0	1	23:59
+sec_to_dhms	86399	1	0	23:59:59
+sec_to_dhms	86399	1	1	23:59
+sec_to_dhms	86400	0	0	1d 00:00:00
+sec_to_dhms	86400	0	1	1d 00:00
+sec_to_dhms	86400	1	0	00:00:00
+sec_to_dhms	86400	1	1	00:00
+sec_to_dhms	90061	0	0	1d 01:01:01
+sec_to_dhms	90061	0	1	1d 01:01
+sec_to_dhms	90061	1	0	01:01:01
+sec_to_dhms	90061	1	1	01:01
+sec_to_dhms	864000	0	0	10d 00:00:00
+sec_to_dhms	864000	0	1	10d 00:00
+sec_to_dhms	864000	1	0	00:00:00
+sec_to_dhms	864000	1	1	00:00
+sec_to_dhms	8640000	0	0	100d 00:00:00
+sec_to_dhms	8640000	0	1	100d 00:00
+sec_to_dhms	8640000	1	0	00:00:00
+sec_to_dhms	8640000	1	1	00:00
+sec_to_dhms	31536000	0	0	365d 00:00:00
+sec_to_dhms	31536000	0	1	365d 00:00
+sec_to_dhms	31536000	1	0	00:00:00
+sec_to_dhms	31536000	1	1	00:00
+celsius_to	-40	celsius	-40|°C
+celsius_to	-40	fahrenheit	-40|°F
+celsius_to	-40	kelvin	233|K 
+celsius_to	-40	rankine	420|°R
+celsius_to	-40	bogus	0|
+celsius_to	-1	celsius	-1|°C
+celsius_to	-1	fahrenheit	30|°F
+celsius_to	-1	kelvin	272|K 
+celsius_to	-1	rankine	490|°R
+celsius_to	-1	bogus	0|
+celsius_to	0	celsius	0|°C
+celsius_to	0	fahrenheit	32|°F
+celsius_to	0	kelvin	273|K 
+celsius_to	0	rankine	492|°R
+celsius_to	0	bogus	0|
+celsius_to	1	celsius	1|°C
+celsius_to	1	fahrenheit	34|°F
+celsius_to	1	kelvin	274|K 
+celsius_to	1	rankine	493|°R
+celsius_to	1	bogus	0|
+celsius_to	25	celsius	25|°C
+celsius_to	25	fahrenheit	77|°F
+celsius_to	25	kelvin	298|K 
+celsius_to	25	rankine	537|°R
+celsius_to	25	bogus	0|
+celsius_to	36	celsius	36|°C
+celsius_to	36	fahrenheit	97|°F
+celsius_to	36	kelvin	309|K 
+celsius_to	36	rankine	556|°R
+celsius_to	36	bogus	0|
+celsius_to	37	celsius	37|°C
+celsius_to	37	fahrenheit	99|°F
+celsius_to	37	kelvin	310|K 
+celsius_to	37	rankine	558|°R
+celsius_to	37	bogus	0|
+celsius_to	50	celsius	50|°C
+celsius_to	50	fahrenheit	122|°F
+celsius_to	50	kelvin	323|K 
+celsius_to	50	rankine	582|°R
+celsius_to	50	bogus	0|
+celsius_to	71	celsius	71|°C
+celsius_to	71	fahrenheit	160|°F
+celsius_to	71	kelvin	344|K 
+celsius_to	71	rankine	619|°R
+celsius_to	71	bogus	0|
+celsius_to	83	celsius	83|°C
+celsius_to	83	fahrenheit	181|°F
+celsius_to	83	kelvin	356|K 
+celsius_to	83	rankine	641|°R
+celsius_to	83	bogus	0|
+celsius_to	99	celsius	99|°C
+celsius_to	99	fahrenheit	210|°F
+celsius_to	99	kelvin	372|K 
+celsius_to	99	rankine	670|°R
+celsius_to	99	bogus	0|
+celsius_to	100	celsius	100|°C
+celsius_to	100	fahrenheit	212|°F
+celsius_to	100	kelvin	373|K 
+celsius_to	100	rankine	672|°R
+celsius_to	100	bogus	0|
+celsius_to	127	celsius	127|°C
+celsius_to	127	fahrenheit	261|°F
+celsius_to	127	kelvin	400|K 
+celsius_to	127	rankine	720|°R
+celsius_to	127	bogus	0|
+ulen		0	0
+ulen		1	0
+trans		
+str_to_upper		
+str_to_lower		
+trim		
+uresize		0	0	
+uresize		0	1	
+luresize		0	0	
+luresize		0	1	
+ljust		0	0	0	
+rjust		0	0	0	
+cjust		0	0	0	
+ljust		0	1	0	
+rjust		0	1	0	
+cjust		0	1	0	
+ljust		0	1	1	
+rjust		0	1	1	
+cjust		0	1	1	
+uresize		1	0	
+uresize		1	1	
+luresize		1	0	
+luresize		1	1	
+ljust		1	0	0	 
+rjust		1	0	0	 
+cjust		1	0	0	 
+ljust		1	1	0	 
+rjust		1	1	0	 
+cjust		1	1	0	 
+ljust		1	1	1	 
+rjust		1	1	1	 
+cjust		1	1	1	 
+uresize		2	0	
+uresize		2	1	
+luresize		2	0	
+luresize		2	1	
+ljust		2	0	0	  
+rjust		2	0	0	  
+cjust		2	0	0	  
+ljust		2	1	0	  
+rjust		2	1	0	  
+cjust		2	1	0	  
+ljust		2	1	1	  
+rjust		2	1	1	  
+cjust		2	1	1	  
+uresize		3	0	
+uresize		3	1	
+luresize		3	0	
+luresize		3	1	
+ljust		3	0	0	   
+rjust		3	0	0	   
+cjust		3	0	0	   
+ljust		3	1	0	   
+rjust		3	1	0	   
+cjust		3	1	0	   
+ljust		3	1	1	   
+rjust		3	1	1	   
+cjust		3	1	1	   
+uresize		4	0	
+uresize		4	1	
+luresize		4	0	
+luresize		4	1	
+ljust		4	0	0	    
+rjust		4	0	0	    
+cjust		4	0	0	    
+ljust		4	1	0	    
+rjust		4	1	0	    
+cjust		4	1	0	    
+ljust		4	1	1	    
+rjust		4	1	1	    
+cjust		4	1	1	    
+uresize		5	0	
+uresize		5	1	
+luresize		5	0	
+luresize		5	1	
+ljust		5	0	0	     
+rjust		5	0	0	     
+cjust		5	0	0	     
+ljust		5	1	0	     
+rjust		5	1	0	     
+cjust		5	1	0	     
+ljust		5	1	1	     
+rjust		5	1	1	     
+cjust		5	1	1	     
+uresize		6	0	
+uresize		6	1	
+luresize		6	0	
+luresize		6	1	
+ljust		6	0	0	      
+rjust		6	0	0	      
+cjust		6	0	0	      
+ljust		6	1	0	      
+rjust		6	1	0	      
+cjust		6	1	0	      
+ljust		6	1	1	      
+rjust		6	1	1	      
+cjust		6	1	1	      
+uresize		8	0	
+uresize		8	1	
+luresize		8	0	
+luresize		8	1	
+ljust		8	0	0	        
+rjust		8	0	0	        
+cjust		8	0	0	        
+ljust		8	1	0	        
+rjust		8	1	0	        
+cjust		8	1	0	        
+ljust		8	1	1	        
+rjust		8	1	1	        
+cjust		8	1	1	        
+uresize		10	0	
+uresize		10	1	
+luresize		10	0	
+luresize		10	1	
+ljust		10	0	0	          
+rjust		10	0	0	          
+cjust		10	0	0	          
+ljust		10	1	0	          
+rjust		10	1	0	          
+cjust		10	1	0	          
+ljust		10	1	1	          
+rjust		10	1	1	          
+cjust		10	1	1	          
+uresize		11	0	
+uresize		11	1	
+luresize		11	0	
+luresize		11	1	
+ljust		11	0	0	           
+rjust		11	0	0	           
+cjust		11	0	0	           
+ljust		11	1	0	           
+rjust		11	1	0	           
+cjust		11	1	0	           
+ljust		11	1	1	           
+rjust		11	1	1	           
+cjust		11	1	1	           
+uresize		12	0	
+uresize		12	1	
+luresize		12	0	
+luresize		12	1	
+ljust		12	0	0	            
+rjust		12	0	0	            
+cjust		12	0	0	            
+ljust		12	1	0	            
+rjust		12	1	0	            
+cjust		12	1	0	            
+ljust		12	1	1	            
+rjust		12	1	1	            
+cjust		12	1	1	            
+uresize		20	0	
+uresize		20	1	
+luresize		20	0	
+luresize		20	1	
+ljust		20	0	0	                    
+rjust		20	0	0	                    
+cjust		20	0	0	                    
+ljust		20	1	0	                    
+rjust		20	1	0	                    
+cjust		20	1	0	                    
+ljust		20	1	1	                    
+rjust		20	1	1	                    
+cjust		20	1	1	                    
+ulen	a	0	1
+ulen	a	1	1
+trans	a	a
+str_to_upper	a	A
+str_to_lower	a	a
+capitalize	a	A
+trim	a	a
+uresize	a	0	0	
+uresize	a	0	1	
+luresize	a	0	0	
+luresize	a	0	1	
+ljust	a	0	0	0	
+rjust	a	0	0	0	
+cjust	a	0	0	0	
+ljust	a	0	1	0	
+rjust	a	0	1	0	
+cjust	a	0	1	0	
+ljust	a	0	1	1	
+rjust	a	0	1	1	
+cjust	a	0	1	1	
+uresize	a	1	0	a
+uresize	a	1	1	a\x00
+luresize	a	1	0	a
+luresize	a	1	1	a
+ljust	a	1	0	0	a
+rjust	a	1	0	0	a
+cjust	a	1	0	0	a
+ljust	a	1	1	0	a
+rjust	a	1	1	0	a
+cjust	a	1	1	0	a
+ljust	a	1	1	1	a
+rjust	a	1	1	1	a
+cjust	a	1	1	1	a
+uresize	a	2	0	a
+uresize	a	2	1	a\x00
+luresize	a	2	0	a
+luresize	a	2	1	a
+ljust	a	2	0	0	a 
+rjust	a	2	0	0	 a
+cjust	a	2	0	0	 a
+ljust	a	2	1	0	a 
+rjust	a	2	1	0	 a
+cjust	a	2	1	0	 a
+ljust	a	2	1	1	a 
+rjust	a	2	1	1	 a
+cjust	a	2	1	1	 a
+uresize	a	3	0	a
+uresize	a	3	1	a\x00
+luresize	a	3	0	a
+luresize	a	3	1	a
+ljust	a	3	0	0	a  
+rjust	a	3	0	0	  a
+cjust	a	3	0	0	 a 
+ljust	a	3	1	0	a  
+rjust	a	3	1	0	  a
+cjust	a	3	1	0	 a 
+ljust	a	3	1	1	a  
+rjust	a	3	1	1	  a
+cjust	a	3	1	1	 a 
+uresize	a	4	0	a
+uresize	a	4	1	a\x00
+luresize	a	4	0	a
+luresize	a	4	1	a
+ljust	a	4	0	0	a   
+rjust	a	4	0	0	   a
+cjust	a	4	0	0	  a 
+ljust	a	4	1	0	a   
+rjust	a	4	1	0	   a
+cjust	a	4	1	0	  a 
+ljust	a	4	1	1	a   
+rjust	a	4	1	1	   a
+cjust	a	4	1	1	  a 
+uresize	a	5	0	a
+uresize	a	5	1	a\x00
+luresize	a	5	0	a
+luresize	a	5	1	a
+ljust	a	5	0	0	a    
+rjust	a	5	0	0	    a
+cjust	a	5	0	0	  a  
+ljust	a	5	1	0	a    
+rjust	a	5	1	0	    a
+cjust	a	5	1	0	  a  
+ljust	a	5	1	1	a    
+rjust	a	5	1	1	    a
+cjust	a	5	1	1	  a  
+uresize	a	6	0	a
+uresize	a	6	1	a\x00
+luresize	a	6	0	a
+luresize	a	6	1	a
+ljust	a	6	0	0	a     
+rjust	a	6	0	0	     a
+cjust	a	6	0	0	   a  
+ljust	a	6	1	0	a     
+rjust	a	6	1	0	     a
+cjust	a	6	1	0	   a  
+ljust	a	6	1	1	a     
+rjust	a	6	1	1	     a
+cjust	a	6	1	1	   a  
+uresize	a	8	0	a
+uresize	a	8	1	a\x00
+luresize	a	8	0	a
+luresize	a	8	1	a
+ljust	a	8	0	0	a       
+rjust	a	8	0	0	       a
+cjust	a	8	0	0	    a   
+ljust	a	8	1	0	a       
+rjust	a	8	1	0	       a
+cjust	a	8	1	0	    a   
+ljust	a	8	1	1	a       
+rjust	a	8	1	1	       a
+cjust	a	8	1	1	    a   
+uresize	a	10	0	a
+uresize	a	10	1	a\x00
+luresize	a	10	0	a
+luresize	a	10	1	a
+ljust	a	10	0	0	a         
+rjust	a	10	0	0	         a
+cjust	a	10	0	0	     a    
+ljust	a	10	1	0	a         
+rjust	a	10	1	0	         a
+cjust	a	10	1	0	     a    
+ljust	a	10	1	1	a         
+rjust	a	10	1	1	         a
+cjust	a	10	1	1	     a    
+uresize	a	11	0	a
+uresize	a	11	1	a\x00
+luresize	a	11	0	a
+luresize	a	11	1	a
+ljust	a	11	0	0	a          
+rjust	a	11	0	0	          a
+cjust	a	11	0	0	     a     
+ljust	a	11	1	0	a          
+rjust	a	11	1	0	          a
+cjust	a	11	1	0	     a     
+ljust	a	11	1	1	a          
+rjust	a	11	1	1	          a
+cjust	a	11	1	1	     a     
+uresize	a	12	0	a
+uresize	a	12	1	a\x00
+luresize	a	12	0	a
+luresize	a	12	1	a
+ljust	a	12	0	0	a           
+rjust	a	12	0	0	           a
+cjust	a	12	0	0	      a     
+ljust	a	12	1	0	a           
+rjust	a	12	1	0	           a
+cjust	a	12	1	0	      a     
+ljust	a	12	1	1	a           
+rjust	a	12	1	1	           a
+cjust	a	12	1	1	      a     
+uresize	a	20	0	a
+uresize	a	20	1	a\x00
+luresize	a	20	0	a
+luresize	a	20	1	a
+ljust	a	20	0	0	a                   
+rjust	a	20	0	0	                   a
+cjust	a	20	0	0	          a         
+ljust	a	20	1	0	a                   
+rjust	a	20	1	0	                   a
+cjust	a	20	1	0	          a         
+ljust	a	20	1	1	a                   
+rjust	a	20	1	1	                   a
+cjust	a	20	1	1	          a         
+ulen	abc	0	3
+ulen	abc	1	3
+trans	abc	abc
+str_to_upper	abc	ABC
+str_to_lower	abc	abc
+capitalize	abc	Abc
+trim	abc	abc
+uresize	abc	0	0	
+uresize	abc	0	1	
+luresize	abc	0	0	
+luresize	abc	0	1	
+ljust	abc	0	0	0	
+rjust	abc	0	0	0	
+cjust	abc	0	0	0	
+ljust	abc	0	1	0	
+rjust	abc	0	1	0	
+cjust	abc	0	1	0	
+ljust	abc	0	1	1	
+rjust	abc	0	1	1	
+cjust	abc	0	1	1	
+uresize	abc	1	0	a
+uresize	abc	1	1	a
+luresize	abc	1	0	c
+luresize	abc	1	1	c
+ljust	abc	1	0	0	a
+rjust	abc	1	0	0	a
+cjust	abc	1	0	0	a
+ljust	abc	1	1	0	a
+rjust	abc	1	1	0	a
+cjust	abc	1	1	0	a
+ljust	abc	1	1	1	a
+rjust	abc	1	1	1	a
+cjust	abc	1	1	1	a
+uresize	abc	2	0	ab
+uresize	abc	2	1	ab
+luresize	abc	2	0	bc
+luresize	abc	2	1	bc
+ljust	abc	2	0	0	ab
+rjust	abc	2	0	0	ab
+cjust	abc	2	0	0	ab
+ljust	abc	2	1	0	ab
+rjust	abc	2	1	0	ab
+cjust	abc	2	1	0	ab
+ljust	abc	2	1	1	ab
+rjust	abc	2	1	1	ab
+cjust	abc	2	1	1	ab
+uresize	abc	3	0	abc
+uresize	abc	3	1	abc\x00
+luresize	abc	3	0	abc
+luresize	abc	3	1	abc
+ljust	abc	3	0	0	abc
+rjust	abc	3	0	0	abc
+cjust	abc	3	0	0	abc
+ljust	abc	3	1	0	abc
+rjust	abc	3	1	0	abc
+cjust	abc	3	1	0	abc
+ljust	abc	3	1	1	abc
+rjust	abc	3	1	1	abc
+cjust	abc	3	1	1	abc
+uresize	abc	4	0	abc
+uresize	abc	4	1	abc\x00
+luresize	abc	4	0	abc
+luresize	abc	4	1	abc
+ljust	abc	4	0	0	abc 
+rjust	abc	4	0	0	 abc
+cjust	abc	4	0	0	 abc
+ljust	abc	4	1	0	abc 
+rjust	abc	4	1	0	 abc
+cjust	abc	4	1	0	 abc
+ljust	abc	4	1	1	abc 
+rjust	abc	4	1	1	 abc
+cjust	abc	4	1	1	 abc
+uresize	abc	5	0	abc
+uresize	abc	5	1	abc\x00
+luresize	abc	5	0	abc
+luresize	abc	5	1	abc
+ljust	abc	5	0	0	abc  
+rjust	abc	5	0	0	  abc
+cjust	abc	5	0	0	 abc 
+ljust	abc	5	1	0	abc  
+rjust	abc	5	1	0	  abc
+cjust	abc	5	1	0	 abc 
+ljust	abc	5	1	1	abc  
+rjust	abc	5	1	1	  abc
+cjust	abc	5	1	1	 abc 
+uresize	abc	6	0	abc
+uresize	abc	6	1	abc\x00
+luresize	abc	6	0	abc
+luresize	abc	6	1	abc
+ljust	abc	6	0	0	abc   
+rjust	abc	6	0	0	   abc
+cjust	abc	6	0	0	  abc 
+ljust	abc	6	1	0	abc   
+rjust	abc	6	1	0	   abc
+cjust	abc	6	1	0	  abc 
+ljust	abc	6	1	1	abc   
+rjust	abc	6	1	1	   abc
+cjust	abc	6	1	1	  abc 
+uresize	abc	8	0	abc
+uresize	abc	8	1	abc\x00
+luresize	abc	8	0	abc
+luresize	abc	8	1	abc
+ljust	abc	8	0	0	abc     
+rjust	abc	8	0	0	     abc
+cjust	abc	8	0	0	   abc  
+ljust	abc	8	1	0	abc     
+rjust	abc	8	1	0	     abc
+cjust	abc	8	1	0	   abc  
+ljust	abc	8	1	1	abc     
+rjust	abc	8	1	1	     abc
+cjust	abc	8	1	1	   abc  
+uresize	abc	10	0	abc
+uresize	abc	10	1	abc\x00
+luresize	abc	10	0	abc
+luresize	abc	10	1	abc
+ljust	abc	10	0	0	abc       
+rjust	abc	10	0	0	       abc
+cjust	abc	10	0	0	    abc   
+ljust	abc	10	1	0	abc       
+rjust	abc	10	1	0	       abc
+cjust	abc	10	1	0	    abc   
+ljust	abc	10	1	1	abc       
+rjust	abc	10	1	1	       abc
+cjust	abc	10	1	1	    abc   
+uresize	abc	11	0	abc
+uresize	abc	11	1	abc\x00
+luresize	abc	11	0	abc
+luresize	abc	11	1	abc
+ljust	abc	11	0	0	abc        
+rjust	abc	11	0	0	        abc
+cjust	abc	11	0	0	    abc    
+ljust	abc	11	1	0	abc        
+rjust	abc	11	1	0	        abc
+cjust	abc	11	1	0	    abc    
+ljust	abc	11	1	1	abc        
+rjust	abc	11	1	1	        abc
+cjust	abc	11	1	1	    abc    
+uresize	abc	12	0	abc
+uresize	abc	12	1	abc\x00
+luresize	abc	12	0	abc
+luresize	abc	12	1	abc
+ljust	abc	12	0	0	abc         
+rjust	abc	12	0	0	         abc
+cjust	abc	12	0	0	     abc    
+ljust	abc	12	1	0	abc         
+rjust	abc	12	1	0	         abc
+cjust	abc	12	1	0	     abc    
+ljust	abc	12	1	1	abc         
+rjust	abc	12	1	1	         abc
+cjust	abc	12	1	1	     abc    
+uresize	abc	20	0	abc
+uresize	abc	20	1	abc\x00
+luresize	abc	20	0	abc
+luresize	abc	20	1	abc
+ljust	abc	20	0	0	abc                 
+rjust	abc	20	0	0	                 abc
+cjust	abc	20	0	0	         abc        
+ljust	abc	20	1	0	abc                 
+rjust	abc	20	1	0	                 abc
+cjust	abc	20	1	0	         abc        
+ljust	abc	20	1	1	abc                 
+rjust	abc	20	1	1	                 abc
+cjust	abc	20	1	1	         abc        
+ulen	hello world	0	11
+ulen	hello world	1	11
+trans	hello world	hello\x1b[1Cworld
+str_to_upper	hello world	HELLO WORLD
+str_to_lower	hello world	hello world
+capitalize	hello world	Hello world
+trim	hello world	hello world
+uresize	hello world	0	0	
+uresize	hello world	0	1	
+luresize	hello world	0	0	
+luresize	hello world	0	1	
+ljust	hello world	0	0	0	
+rjust	hello world	0	0	0	
+cjust	hello world	0	0	0	
+ljust	hello world	0	1	0	
+rjust	hello world	0	1	0	
+cjust	hello world	0	1	0	
+ljust	hello world	0	1	1	
+rjust	hello world	0	1	1	
+cjust	hello world	0	1	1	
+uresize	hello world	1	0	h
+uresize	hello world	1	1	h
+luresize	hello world	1	0	d
+luresize	hello world	1	1	d
+ljust	hello world	1	0	0	h
+rjust	hello world	1	0	0	h
+cjust	hello world	1	0	0	h
+ljust	hello world	1	1	0	h
+rjust	hello world	1	1	0	h
+cjust	hello world	1	1	0	h
+ljust	hello world	1	1	1	h
+rjust	hello world	1	1	1	h
+cjust	hello world	1	1	1	h
+uresize	hello world	2	0	he
+uresize	hello world	2	1	he
+luresize	hello world	2	0	ld
+luresize	hello world	2	1	ld
+ljust	hello world	2	0	0	he
+rjust	hello world	2	0	0	he
+cjust	hello world	2	0	0	he
+ljust	hello world	2	1	0	he
+rjust	hello world	2	1	0	he
+cjust	hello world	2	1	0	he
+ljust	hello world	2	1	1	he
+rjust	hello world	2	1	1	he
+cjust	hello world	2	1	1	he
+uresize	hello world	3	0	hel
+uresize	hello world	3	1	hel
+luresize	hello world	3	0	rld
+luresize	hello world	3	1	rld
+ljust	hello world	3	0	0	hel
+rjust	hello world	3	0	0	hel
+cjust	hello world	3	0	0	hel
+ljust	hello world	3	1	0	hel
+rjust	hello world	3	1	0	hel
+cjust	hello world	3	1	0	hel
+ljust	hello world	3	1	1	hel
+rjust	hello world	3	1	1	hel
+cjust	hello world	3	1	1	hel
+uresize	hello world	4	0	hell
+uresize	hello world	4	1	hell
+luresize	hello world	4	0	orld
+luresize	hello world	4	1	orld
+ljust	hello world	4	0	0	hell
+rjust	hello world	4	0	0	hell
+cjust	hello world	4	0	0	hell
+ljust	hello world	4	1	0	hell
+rjust	hello world	4	1	0	hell
+cjust	hello world	4	1	0	hell
+ljust	hello world	4	1	1	hell
+rjust	hello world	4	1	1	hell
+cjust	hello world	4	1	1	hell
+uresize	hello world	5	0	hello
+uresize	hello world	5	1	hello
+luresize	hello world	5	0	world
+luresize	hello world	5	1	world
+ljust	hello world	5	0	0	hello
+rjust	hello world	5	0	0	hello
+cjust	hello world	5	0	0	hello
+ljust	hello world	5	1	0	hello
+rjust	hello world	5	1	0	hello
+cjust	hello world	5	1	0	hello
+ljust	hello world	5	1	1	hello
+rjust	hello world	5	1	1	hello
+cjust	hello world	5	1	1	hello
+uresize	hello world	6	0	hello 
+uresize	hello world	6	1	hello 
+luresize	hello world	6	0	 world
+luresize	hello world	6	1	 world
+ljust	hello world	6	0	0	hello 
+rjust	hello world	6	0	0	hello 
+cjust	hello world	6	0	0	hello 
+ljust	hello world	6	1	0	hello 
+rjust	hello world	6	1	0	hello 
+cjust	hello world	6	1	0	hello 
+ljust	hello world	6	1	1	hello 
+rjust	hello world	6	1	1	hello 
+cjust	hello world	6	1	1	hello 
+uresize	hello world	8	0	hello wo
+uresize	hello world	8	1	hello wo
+luresize	hello world	8	0	lo world
+luresize	hello world	8	1	lo world
+ljust	hello world	8	0	0	hello wo
+rjust	hello world	8	0	0	hello wo
+cjust	hello world	8	0	0	hello wo
+ljust	hello world	8	1	0	hello wo
+rjust	hello world	8	1	0	hello wo
+cjust	hello world	8	1	0	hello wo
+ljust	hello world	8	1	1	hello wo
+rjust	hello world	8	1	1	hello wo
+cjust	hello world	8	1	1	hello wo
+uresize	hello world	10	0	hello worl
+uresize	hello world	10	1	hello worl
+luresize	hello world	10	0	ello world
+luresize	hello world	10	1	ello world
+ljust	hello world	10	0	0	hello worl
+rjust	hello world	10	0	0	hello worl
+cjust	hello world	10	0	0	hello worl
+ljust	hello world	10	1	0	hello worl
+rjust	hello world	10	1	0	hello worl
+cjust	hello world	10	1	0	hello worl
+ljust	hello world	10	1	1	hello worl
+rjust	hello world	10	1	1	hello worl
+cjust	hello world	10	1	1	hello worl
+uresize	hello world	11	0	hello world
+uresize	hello world	11	1	hello world\x00
+luresize	hello world	11	0	hello world
+luresize	hello world	11	1	hello world
+ljust	hello world	11	0	0	hello world
+rjust	hello world	11	0	0	hello world
+cjust	hello world	11	0	0	hello world
+ljust	hello world	11	1	0	hello world
+rjust	hello world	11	1	0	hello world
+cjust	hello world	11	1	0	hello world
+ljust	hello world	11	1	1	hello world
+rjust	hello world	11	1	1	hello world
+cjust	hello world	11	1	1	hello world
+uresize	hello world	12	0	hello world
+uresize	hello world	12	1	hello world\x00
+luresize	hello world	12	0	hello world
+luresize	hello world	12	1	hello world
+ljust	hello world	12	0	0	hello world 
+rjust	hello world	12	0	0	 hello world
+cjust	hello world	12	0	0	 hello world
+ljust	hello world	12	1	0	hello world 
+rjust	hello world	12	1	0	 hello world
+cjust	hello world	12	1	0	 hello world
+ljust	hello world	12	1	1	hello world 
+rjust	hello world	12	1	1	 hello world
+cjust	hello world	12	1	1	 hello world
+uresize	hello world	20	0	hello world
+uresize	hello world	20	1	hello world\x00
+luresize	hello world	20	0	hello world
+luresize	hello world	20	1	hello world
+ljust	hello world	20	0	0	hello world         
+rjust	hello world	20	0	0	         hello world
+cjust	hello world	20	0	0	     hello world    
+ljust	hello world	20	1	0	hello world         
+rjust	hello world	20	1	0	         hello world
+cjust	hello world	20	1	0	     hello world    
+ljust	hello world	20	1	1	hello world         
+rjust	hello world	20	1	1	         hello world
+cjust	hello world	20	1	1	     hello world    
+ulen	  two  sp 	0	10
+ulen	  two  sp 	1	10
+trans	  two  sp 	\x1b[2Ctwo\x1b[2Csp\x1b[1C
+str_to_upper	  two  sp 	  TWO  SP 
+str_to_lower	  two  sp 	  two  sp 
+capitalize	  two  sp 	  two  sp 
+trim	  two  sp 	two  sp
+uresize	  two  sp 	0	0	
+uresize	  two  sp 	0	1	
+luresize	  two  sp 	0	0	
+luresize	  two  sp 	0	1	
+ljust	  two  sp 	0	0	0	
+rjust	  two  sp 	0	0	0	
+cjust	  two  sp 	0	0	0	
+ljust	  two  sp 	0	1	0	
+rjust	  two  sp 	0	1	0	
+cjust	  two  sp 	0	1	0	
+ljust	  two  sp 	0	1	1	
+rjust	  two  sp 	0	1	1	
+cjust	  two  sp 	0	1	1	
+uresize	  two  sp 	1	0	 
+uresize	  two  sp 	1	1	 
+luresize	  two  sp 	1	0	 
+luresize	  two  sp 	1	1	 
+ljust	  two  sp 	1	0	0	 
+rjust	  two  sp 	1	0	0	 
+cjust	  two  sp 	1	0	0	 
+ljust	  two  sp 	1	1	0	 
+rjust	  two  sp 	1	1	0	 
+cjust	  two  sp 	1	1	0	 
+ljust	  two  sp 	1	1	1	 
+rjust	  two  sp 	1	1	1	 
+cjust	  two  sp 	1	1	1	 
+uresize	  two  sp 	2	0	  
+uresize	  two  sp 	2	1	  
+luresize	  two  sp 	2	0	p 
+luresize	  two  sp 	2	1	p 
+ljust	  two  sp 	2	0	0	  
+rjust	  two  sp 	2	0	0	  
+cjust	  two  sp 	2	0	0	  
+ljust	  two  sp 	2	1	0	  
+rjust	  two  sp 	2	1	0	  
+cjust	  two  sp 	2	1	0	  
+ljust	  two  sp 	2	1	1	  
+rjust	  two  sp 	2	1	1	  
+cjust	  two  sp 	2	1	1	  
+uresize	  two  sp 	3	0	  t
+uresize	  two  sp 	3	1	  t
+luresize	  two  sp 	3	0	sp 
+luresize	  two  sp 	3	1	sp 
+ljust	  two  sp 	3	0	0	  t
+rjust	  two  sp 	3	0	0	  t
+cjust	  two  sp 	3	0	0	  t
+ljust	  two  sp 	3	1	0	  t
+rjust	  two  sp 	3	1	0	  t
+cjust	  two  sp 	3	1	0	  t
+ljust	  two  sp 	3	1	1	  t
+rjust	  two  sp 	3	1	1	  t
+cjust	  two  sp 	3	1	1	  t
+uresize	  two  sp 	4	0	  tw
+uresize	  two  sp 	4	1	  tw
+luresize	  two  sp 	4	0	 sp 
+luresize	  two  sp 	4	1	 sp 
+ljust	  two  sp 	4	0	0	  tw
+rjust	  two  sp 	4	0	0	  tw
+cjust	  two  sp 	4	0	0	  tw
+ljust	  two  sp 	4	1	0	  tw
+rjust	  two  sp 	4	1	0	  tw
+cjust	  two  sp 	4	1	0	  tw
+ljust	  two  sp 	4	1	1	  tw
+rjust	  two  sp 	4	1	1	  tw
+cjust	  two  sp 	4	1	1	  tw
+uresize	  two  sp 	5	0	  two
+uresize	  two  sp 	5	1	  two
+luresize	  two  sp 	5	0	  sp 
+luresize	  two  sp 	5	1	  sp 
+ljust	  two  sp 	5	0	0	  two
+rjust	  two  sp 	5	0	0	  two
+cjust	  two  sp 	5	0	0	  two
+ljust	  two  sp 	5	1	0	  two
+rjust	  two  sp 	5	1	0	  two
+cjust	  two  sp 	5	1	0	  two
+ljust	  two  sp 	5	1	1	  two
+rjust	  two  sp 	5	1	1	  two
+cjust	  two  sp 	5	1	1	  two
+uresize	  two  sp 	6	0	  two 
+uresize	  two  sp 	6	1	  two 
+luresize	  two  sp 	6	0	o  sp 
+luresize	  two  sp 	6	1	o  sp 
+ljust	  two  sp 	6	0	0	  two 
+rjust	  two  sp 	6	0	0	  two 
+cjust	  two  sp 	6	0	0	  two 
+ljust	  two  sp 	6	1	0	  two 
+rjust	  two  sp 	6	1	0	  two 
+cjust	  two  sp 	6	1	0	  two 
+ljust	  two  sp 	6	1	1	  two 
+rjust	  two  sp 	6	1	1	  two 
+cjust	  two  sp 	6	1	1	  two 
+uresize	  two  sp 	8	0	  two  s
+uresize	  two  sp 	8	1	  two  s
+luresize	  two  sp 	8	0	two  sp 
+luresize	  two  sp 	8	1	two  sp 
+ljust	  two  sp 	8	0	0	  two  s
+rjust	  two  sp 	8	0	0	  two  s
+cjust	  two  sp 	8	0	0	  two  s
+ljust	  two  sp 	8	1	0	  two  s
+rjust	  two  sp 	8	1	0	  two  s
+cjust	  two  sp 	8	1	0	  two  s
+ljust	  two  sp 	8	1	1	  two  s
+rjust	  two  sp 	8	1	1	  two  s
+cjust	  two  sp 	8	1	1	  two  s
+uresize	  two  sp 	10	0	  two  sp 
+uresize	  two  sp 	10	1	  two  sp \x00
+luresize	  two  sp 	10	0	  two  sp 
+luresize	  two  sp 	10	1	  two  sp 
+ljust	  two  sp 	10	0	0	  two  sp 
+rjust	  two  sp 	10	0	0	  two  sp 
+cjust	  two  sp 	10	0	0	  two  sp 
+ljust	  two  sp 	10	1	0	  two  sp 
+rjust	  two  sp 	10	1	0	  two  sp 
+cjust	  two  sp 	10	1	0	  two  sp 
+ljust	  two  sp 	10	1	1	  two  sp 
+rjust	  two  sp 	10	1	1	  two  sp 
+cjust	  two  sp 	10	1	1	  two  sp 
+uresize	  two  sp 	11	0	  two  sp 
+uresize	  two  sp 	11	1	  two  sp \x00
+luresize	  two  sp 	11	0	  two  sp 
+luresize	  two  sp 	11	1	  two  sp 
+ljust	  two  sp 	11	0	0	  two  sp  
+rjust	  two  sp 	11	0	0	   two  sp 
+cjust	  two  sp 	11	0	0	   two  sp 
+ljust	  two  sp 	11	1	0	  two  sp  
+rjust	  two  sp 	11	1	0	   two  sp 
+cjust	  two  sp 	11	1	0	   two  sp 
+ljust	  two  sp 	11	1	1	  two  sp  
+rjust	  two  sp 	11	1	1	   two  sp 
+cjust	  two  sp 	11	1	1	   two  sp 
+uresize	  two  sp 	12	0	  two  sp 
+uresize	  two  sp 	12	1	  two  sp \x00
+luresize	  two  sp 	12	0	  two  sp 
+luresize	  two  sp 	12	1	  two  sp 
+ljust	  two  sp 	12	0	0	  two  sp   
+rjust	  two  sp 	12	0	0	    two  sp 
+cjust	  two  sp 	12	0	0	   two  sp  
+ljust	  two  sp 	12	1	0	  two  sp   
+rjust	  two  sp 	12	1	0	    two  sp 
+cjust	  two  sp 	12	1	0	   two  sp  
+ljust	  two  sp 	12	1	1	  two  sp   
+rjust	  two  sp 	12	1	1	    two  sp 
+cjust	  two  sp 	12	1	1	   two  sp  
+uresize	  two  sp 	20	0	  two  sp 
+uresize	  two  sp 	20	1	  two  sp \x00
+luresize	  two  sp 	20	0	  two  sp 
+luresize	  two  sp 	20	1	  two  sp 
+ljust	  two  sp 	20	0	0	  two  sp           
+rjust	  two  sp 	20	0	0	            two  sp 
+cjust	  two  sp 	20	0	0	       two  sp      
+ljust	  two  sp 	20	1	0	  two  sp           
+rjust	  two  sp 	20	1	0	            two  sp 
+cjust	  two  sp 	20	1	0	       two  sp      
+ljust	  two  sp 	20	1	1	  two  sp           
+rjust	  two  sp 	20	1	1	            two  sp 
+cjust	  two  sp 	20	1	1	       two  sp      
+ulen	¹cpu	0	4
+ulen	¹cpu	1	4
+trans	¹cpu	¹cpu
+str_to_upper	¹cpu	¹CPU
+str_to_lower	¹cpu	¹cpu
+capitalize	¹cpu	¹cpu
+trim	¹cpu	¹cpu
+uresize	¹cpu	0	0	
+uresize	¹cpu	0	1	
+luresize	¹cpu	0	0	
+luresize	¹cpu	0	1	
+ljust	¹cpu	0	0	0	
+rjust	¹cpu	0	0	0	
+cjust	¹cpu	0	0	0	
+ljust	¹cpu	0	1	0	
+rjust	¹cpu	0	1	0	
+cjust	¹cpu	0	1	0	
+ljust	¹cpu	0	1	1	
+rjust	¹cpu	0	1	1	
+cjust	¹cpu	0	1	1	
+uresize	¹cpu	1	0	¹
+uresize	¹cpu	1	1	\x00
+luresize	¹cpu	1	0	u
+luresize	¹cpu	1	1	u
+ljust	¹cpu	1	0	0	\xc2
+rjust	¹cpu	1	0	0	\xc2
+cjust	¹cpu	1	0	0	\xc2
+ljust	¹cpu	1	1	0	¹
+rjust	¹cpu	1	1	0	¹
+cjust	¹cpu	1	1	0	¹
+ljust	¹cpu	1	1	1	\x00
+rjust	¹cpu	1	1	1	\x00
+cjust	¹cpu	1	1	1	\x00
+uresize	¹cpu	2	0	¹c
+uresize	¹cpu	2	1	¹
+luresize	¹cpu	2	0	pu
+luresize	¹cpu	2	1	pu
+ljust	¹cpu	2	0	0	¹
+rjust	¹cpu	2	0	0	¹
+cjust	¹cpu	2	0	0	¹
+ljust	¹cpu	2	1	0	¹c
+rjust	¹cpu	2	1	0	¹c
+cjust	¹cpu	2	1	0	¹c
+ljust	¹cpu	2	1	1	¹
+rjust	¹cpu	2	1	1	¹
+cjust	¹cpu	2	1	1	¹
+uresize	¹cpu	3	0	¹cp
+uresize	¹cpu	3	1	¹c
+luresize	¹cpu	3	0	cpu
+luresize	¹cpu	3	1	cpu
+ljust	¹cpu	3	0	0	¹c
+rjust	¹cpu	3	0	0	¹c
+cjust	¹cpu	3	0	0	¹c
+ljust	¹cpu	3	1	0	¹cp
+rjust	¹cpu	3	1	0	¹cp
+cjust	¹cpu	3	1	0	¹cp
+ljust	¹cpu	3	1	1	¹c
+rjust	¹cpu	3	1	1	¹c
+cjust	¹cpu	3	1	1	¹c
+uresize	¹cpu	4	0	¹cpu
+uresize	¹cpu	4	1	¹cpu
+luresize	¹cpu	4	0	¹cpu
+luresize	¹cpu	4	1	¹cpu
+ljust	¹cpu	4	0	0	¹cp
+rjust	¹cpu	4	0	0	¹cp
+cjust	¹cpu	4	0	0	¹cp
+ljust	¹cpu	4	1	0	¹cpu
+rjust	¹cpu	4	1	0	¹cpu
+cjust	¹cpu	4	1	0	¹cpu
+ljust	¹cpu	4	1	1	¹cpu
+rjust	¹cpu	4	1	1	¹cpu
+cjust	¹cpu	4	1	1	¹cpu
+uresize	¹cpu	5	0	¹cpu
+uresize	¹cpu	5	1	¹cpu
+luresize	¹cpu	5	0	¹cpu
+luresize	¹cpu	5	1	¹cpu
+ljust	¹cpu	5	0	0	¹cpu
+rjust	¹cpu	5	0	0	¹cpu
+cjust	¹cpu	5	0	0	¹cpu
+ljust	¹cpu	5	1	0	¹cpu 
+rjust	¹cpu	5	1	0	 ¹cpu
+cjust	¹cpu	5	1	0	 ¹cpu
+ljust	¹cpu	5	1	1	¹cpu 
+rjust	¹cpu	5	1	1	 ¹cpu
+cjust	¹cpu	5	1	1	 ¹cpu
+uresize	¹cpu	6	0	¹cpu
+uresize	¹cpu	6	1	¹cpu
+luresize	¹cpu	6	0	¹cpu
+luresize	¹cpu	6	1	¹cpu
+ljust	¹cpu	6	0	0	¹cpu 
+rjust	¹cpu	6	0	0	 ¹cpu
+cjust	¹cpu	6	0	0	 ¹cpu
+ljust	¹cpu	6	1	0	¹cpu  
+rjust	¹cpu	6	1	0	  ¹cpu
+cjust	¹cpu	6	1	0	 ¹cpu 
+ljust	¹cpu	6	1	1	¹cpu  
+rjust	¹cpu	6	1	1	  ¹cpu
+cjust	¹cpu	6	1	1	 ¹cpu 
+uresize	¹cpu	8	0	¹cpu
+uresize	¹cpu	8	1	¹cpu
+luresize	¹cpu	8	0	¹cpu
+luresize	¹cpu	8	1	¹cpu
+ljust	¹cpu	8	0	0	¹cpu   
+rjust	¹cpu	8	0	0	   ¹cpu
+cjust	¹cpu	8	0	0	  ¹cpu 
+ljust	¹cpu	8	1	0	¹cpu    
+rjust	¹cpu	8	1	0	    ¹cpu
+cjust	¹cpu	8	1	0	  ¹cpu  
+ljust	¹cpu	8	1	1	¹cpu    
+rjust	¹cpu	8	1	1	    ¹cpu
+cjust	¹cpu	8	1	1	  ¹cpu  
+uresize	¹cpu	10	0	¹cpu
+uresize	¹cpu	10	1	¹cpu
+luresize	¹cpu	10	0	¹cpu
+luresize	¹cpu	10	1	¹cpu
+ljust	¹cpu	10	0	0	¹cpu     
+rjust	¹cpu	10	0	0	     ¹cpu
+cjust	¹cpu	10	0	0	   ¹cpu  
+ljust	¹cpu	10	1	0	¹cpu      
+rjust	¹cpu	10	1	0	      ¹cpu
+cjust	¹cpu	10	1	0	   ¹cpu   
+ljust	¹cpu	10	1	1	¹cpu      
+rjust	¹cpu	10	1	1	      ¹cpu
+cjust	¹cpu	10	1	1	   ¹cpu   
+uresize	¹cpu	11	0	¹cpu
+uresize	¹cpu	11	1	¹cpu
+luresize	¹cpu	11	0	¹cpu
+luresize	¹cpu	11	1	¹cpu
+ljust	¹cpu	11	0	0	¹cpu      
+rjust	¹cpu	11	0	0	      ¹cpu
+cjust	¹cpu	11	0	0	   ¹cpu   
+ljust	¹cpu	11	1	0	¹cpu       
+rjust	¹cpu	11	1	0	       ¹cpu
+cjust	¹cpu	11	1	0	    ¹cpu   
+ljust	¹cpu	11	1	1	¹cpu       
+rjust	¹cpu	11	1	1	       ¹cpu
+cjust	¹cpu	11	1	1	    ¹cpu   
+uresize	¹cpu	12	0	¹cpu
+uresize	¹cpu	12	1	¹cpu
+luresize	¹cpu	12	0	¹cpu
+luresize	¹cpu	12	1	¹cpu
+ljust	¹cpu	12	0	0	¹cpu       
+rjust	¹cpu	12	0	0	       ¹cpu
+cjust	¹cpu	12	0	0	    ¹cpu   
+ljust	¹cpu	12	1	0	¹cpu        
+rjust	¹cpu	12	1	0	        ¹cpu
+cjust	¹cpu	12	1	0	    ¹cpu    
+ljust	¹cpu	12	1	1	¹cpu        
+rjust	¹cpu	12	1	1	        ¹cpu
+cjust	¹cpu	12	1	1	    ¹cpu    
+uresize	¹cpu	20	0	¹cpu
+uresize	¹cpu	20	1	¹cpu
+luresize	¹cpu	20	0	¹cpu
+luresize	¹cpu	20	1	¹cpu
+ljust	¹cpu	20	0	0	¹cpu               
+rjust	¹cpu	20	0	0	               ¹cpu
+cjust	¹cpu	20	0	0	        ¹cpu       
+ljust	¹cpu	20	1	0	¹cpu                
+rjust	¹cpu	20	1	0	                ¹cpu
+cjust	¹cpu	20	1	0	        ¹cpu        
+ljust	¹cpu	20	1	1	¹cpu                
+rjust	¹cpu	20	1	1	                ¹cpu
+cjust	¹cpu	20	1	1	        ¹cpu        
+ulen	é	0	1
+ulen	é	1	1
+trans	é	é
+str_to_upper	é	é
+str_to_lower	é	é
+capitalize	é	é
+trim	é	é
+uresize	é	0	0	
+uresize	é	0	1	
+luresize	é	0	0	
+luresize	é	0	1	
+ljust	é	0	0	0	
+rjust	é	0	0	0	
+cjust	é	0	0	0	
+ljust	é	0	1	0	
+rjust	é	0	1	0	
+cjust	é	0	1	0	
+ljust	é	0	1	1	
+rjust	é	0	1	1	
+cjust	é	0	1	1	
+uresize	é	1	0	é
+uresize	é	1	1	é
+luresize	é	1	0	é
+luresize	é	1	1	é
+ljust	é	1	0	0	\xc3
+rjust	é	1	0	0	\xc3
+cjust	é	1	0	0	\xc3
+ljust	é	1	1	0	é
+rjust	é	1	1	0	é
+cjust	é	1	1	0	é
+ljust	é	1	1	1	é
+rjust	é	1	1	1	é
+cjust	é	1	1	1	é
+uresize	é	2	0	é
+uresize	é	2	1	é
+luresize	é	2	0	é
+luresize	é	2	1	é
+ljust	é	2	0	0	é
+rjust	é	2	0	0	é
+cjust	é	2	0	0	é
+ljust	é	2	1	0	é 
+rjust	é	2	1	0	 é
+cjust	é	2	1	0	 é
+ljust	é	2	1	1	é 
+rjust	é	2	1	1	 é
+cjust	é	2	1	1	 é
+uresize	é	3	0	é
+uresize	é	3	1	é
+luresize	é	3	0	é
+luresize	é	3	1	é
+ljust	é	3	0	0	é 
+rjust	é	3	0	0	 é
+cjust	é	3	0	0	 é
+ljust	é	3	1	0	é  
+rjust	é	3	1	0	  é
+cjust	é	3	1	0	 é 
+ljust	é	3	1	1	é  
+rjust	é	3	1	1	  é
+cjust	é	3	1	1	 é 
+uresize	é	4	0	é
+uresize	é	4	1	é
+luresize	é	4	0	é
+luresize	é	4	1	é
+ljust	é	4	0	0	é  
+rjust	é	4	0	0	  é
+cjust	é	4	0	0	 é 
+ljust	é	4	1	0	é   
+rjust	é	4	1	0	   é
+cjust	é	4	1	0	  é 
+ljust	é	4	1	1	é   
+rjust	é	4	1	1	   é
+cjust	é	4	1	1	  é 
+uresize	é	5	0	é
+uresize	é	5	1	é
+luresize	é	5	0	é
+luresize	é	5	1	é
+ljust	é	5	0	0	é   
+rjust	é	5	0	0	   é
+cjust	é	5	0	0	  é 
+ljust	é	5	1	0	é    
+rjust	é	5	1	0	    é
+cjust	é	5	1	0	  é  
+ljust	é	5	1	1	é    
+rjust	é	5	1	1	    é
+cjust	é	5	1	1	  é  
+uresize	é	6	0	é
+uresize	é	6	1	é
+luresize	é	6	0	é
+luresize	é	6	1	é
+ljust	é	6	0	0	é    
+rjust	é	6	0	0	    é
+cjust	é	6	0	0	  é  
+ljust	é	6	1	0	é     
+rjust	é	6	1	0	     é
+cjust	é	6	1	0	   é  
+ljust	é	6	1	1	é     
+rjust	é	6	1	1	     é
+cjust	é	6	1	1	   é  
+uresize	é	8	0	é
+uresize	é	8	1	é
+luresize	é	8	0	é
+luresize	é	8	1	é
+ljust	é	8	0	0	é      
+rjust	é	8	0	0	      é
+cjust	é	8	0	0	   é   
+ljust	é	8	1	0	é       
+rjust	é	8	1	0	       é
+cjust	é	8	1	0	    é   
+ljust	é	8	1	1	é       
+rjust	é	8	1	1	       é
+cjust	é	8	1	1	    é   
+uresize	é	10	0	é
+uresize	é	10	1	é
+luresize	é	10	0	é
+luresize	é	10	1	é
+ljust	é	10	0	0	é        
+rjust	é	10	0	0	        é
+cjust	é	10	0	0	    é    
+ljust	é	10	1	0	é         
+rjust	é	10	1	0	         é
+cjust	é	10	1	0	     é    
+ljust	é	10	1	1	é         
+rjust	é	10	1	1	         é
+cjust	é	10	1	1	     é    
+uresize	é	11	0	é
+uresize	é	11	1	é
+luresize	é	11	0	é
+luresize	é	11	1	é
+ljust	é	11	0	0	é         
+rjust	é	11	0	0	         é
+cjust	é	11	0	0	     é    
+ljust	é	11	1	0	é          
+rjust	é	11	1	0	          é
+cjust	é	11	1	0	     é     
+ljust	é	11	1	1	é          
+rjust	é	11	1	1	          é
+cjust	é	11	1	1	     é     
+uresize	é	12	0	é
+uresize	é	12	1	é
+luresize	é	12	0	é
+luresize	é	12	1	é
+ljust	é	12	0	0	é          
+rjust	é	12	0	0	          é
+cjust	é	12	0	0	     é     
+ljust	é	12	1	0	é           
+rjust	é	12	1	0	           é
+cjust	é	12	1	0	      é     
+ljust	é	12	1	1	é           
+rjust	é	12	1	1	           é
+cjust	é	12	1	1	      é     
+uresize	é	20	0	é
+uresize	é	20	1	é
+luresize	é	20	0	é
+luresize	é	20	1	é
+ljust	é	20	0	0	é                  
+rjust	é	20	0	0	                  é
+cjust	é	20	0	0	         é         
+ljust	é	20	1	0	é                   
+rjust	é	20	1	0	                   é
+cjust	é	20	1	0	          é         
+ljust	é	20	1	1	é                   
+rjust	é	20	1	1	                   é
+cjust	é	20	1	1	          é         
+ulen	naïve café	0	10
+ulen	naïve café	1	10
+trans	naïve café	naïve\x1b[1Ccafé
+str_to_upper	naïve café	NAïVE CAFé
+str_to_lower	naïve café	naïve café
+capitalize	naïve café	Naïve café
+trim	naïve café	naïve café
+uresize	naïve café	0	0	
+uresize	naïve café	0	1	
+luresize	naïve café	0	0	
+luresize	naïve café	0	1	
+ljust	naïve café	0	0	0	
+rjust	naïve café	0	0	0	
+cjust	naïve café	0	0	0	
+ljust	naïve café	0	1	0	
+rjust	naïve café	0	1	0	
+cjust	naïve café	0	1	0	
+ljust	naïve café	0	1	1	
+rjust	naïve café	0	1	1	
+cjust	naïve café	0	1	1	
+uresize	naïve café	1	0	n
+uresize	naïve café	1	1	n
+luresize	naïve café	1	0	é
+luresize	naïve café	1	1	é
+ljust	naïve café	1	0	0	n
+rjust	naïve café	1	0	0	n
+cjust	naïve café	1	0	0	n
+ljust	naïve café	1	1	0	n
+rjust	naïve café	1	1	0	n
+cjust	naïve café	1	1	0	n
+ljust	naïve café	1	1	1	n
+rjust	naïve café	1	1	1	n
+cjust	naïve café	1	1	1	n
+uresize	naïve café	2	0	na
+uresize	naïve café	2	1	na
+luresize	naïve café	2	0	fé
+luresize	naïve café	2	1	fé
+ljust	naïve café	2	0	0	na
+rjust	naïve café	2	0	0	na
+cjust	naïve café	2	0	0	na
+ljust	naïve café	2	1	0	na
+rjust	naïve café	2	1	0	na
+cjust	naïve café	2	1	0	na
+ljust	naïve café	2	1	1	na
+rjust	naïve café	2	1	1	na
+cjust	naïve café	2	1	1	na
+uresize	naïve café	3	0	naï
+uresize	naïve café	3	1	na\x00
+luresize	naïve café	3	0	afé
+luresize	naïve café	3	1	afé
+ljust	naïve café	3	0	0	na\xc3
+rjust	naïve café	3	0	0	na\xc3
+cjust	naïve café	3	0	0	na\xc3
+ljust	naïve café	3	1	0	naï
+rjust	naïve café	3	1	0	naï
+cjust	naïve café	3	1	0	naï
+ljust	naïve café	3	1	1	na\x00
+rjust	naïve café	3	1	1	na\x00
+cjust	naïve café	3	1	1	na\x00
+uresize	naïve café	4	0	naïv
+uresize	naïve café	4	1	naï
+luresize	naïve café	4	0	café
+luresize	naïve café	4	1	café
+ljust	naïve café	4	0	0	naï
+rjust	naïve café	4	0	0	naï
+cjust	naïve café	4	0	0	naï
+ljust	naïve café	4	1	0	naïv
+rjust	naïve café	4	1	0	naïv
+cjust	naïve café	4	1	0	naïv
+ljust	naïve café	4	1	1	naï
+rjust	naïve café	4	1	1	naï
+cjust	naïve café	4	1	1	naï
+uresize	naïve café	5	0	naïve
+uresize	naïve café	5	1	naïv
+luresize	naïve café	5	0	 café
+luresize	naïve café	5	1	 café
+ljust	naïve café	5	0	0	naïv
+rjust	naïve café	5	0	0	naïv
+cjust	naïve café	5	0	0	naïv
+ljust	naïve café	5	1	0	naïve
+rjust	naïve café	5	1	0	naïve
+cjust	naïve café	5	1	0	naïve
+ljust	naïve café	5	1	1	naïv
+rjust	naïve café	5	1	1	naïv
+cjust	naïve café	5	1	1	naïv
+uresize	naïve café	6	0	naïve 
+uresize	naïve café	6	1	naïve
+luresize	naïve café	6	0	e café
+luresize	naïve café	6	1	e café
+ljust	naïve café	6	0	0	naïve
+rjust	naïve café	6	0	0	naïve
+cjust	naïve café	6	0	0	naïve
+ljust	naïve café	6	1	0	naïve 
+rjust	naïve café	6	1	0	naïve 
+cjust	naïve café	6	1	0	naïve 
+ljust	naïve café	6	1	1	naïve
+rjust	naïve café	6	1	1	naïve
+cjust	naïve café	6	1	1	naïve
+uresize	naïve café	8	0	naïve ca
+uresize	naïve café	8	1	naïve c
+luresize	naïve café	8	0	ïve café
+luresize	naïve café	8	1	ïve café
+ljust	naïve café	8	0	0	naïve c
+rjust	naïve café	8	0	0	naïve c
+cjust	naïve café	8	0	0	naïve c
+ljust	naïve café	8	1	0	naïve ca
+rjust	naïve café	8	1	0	naïve ca
+cjust	naïve café	8	1	0	naïve ca
+ljust	naïve café	8	1	1	naïve c
+rjust	naïve café	8	1	1	naïve c
+cjust	naïve café	8	1	1	naïve c
+uresize	naïve café	10	0	naïve café
+uresize	naïve café	10	1	naïve caf\x00
+luresize	naïve café	10	0	naïve café
+luresize	naïve café	10	1	naïve café
+ljust	naïve café	10	0	0	naïve caf
+rjust	naïve café	10	0	0	naïve caf
+cjust	naïve café	10	0	0	naïve caf
+ljust	naïve café	10	1	0	naïve café
+rjust	naïve café	10	1	0	naïve café
+cjust	naïve café	10	1	0	naïve café
+ljust	naïve café	10	1	1	naïve café
+rjust	naïve café	10	1	1	naïve café
+cjust	naïve café	10	1	1	naïve café
+uresize	naïve café	11	0	naïve café
+uresize	naïve café	11	1	naïve caf\x00
+luresize	naïve café	11	0	naïve café
+luresize	naïve café	11	1	naïve café
+ljust	naïve café	11	0	0	na\xc3\xafve caf\xc3
+rjust	naïve café	11	0	0	na\xc3\xafve caf\xc3
+cjust	naïve café	11	0	0	na\xc3\xafve caf\xc3
+ljust	naïve café	11	1	0	naïve café 
+rjust	naïve café	11	1	0	 naïve café
+cjust	naïve café	11	1	0	 naïve café
+ljust	naïve café	11	1	1	naïve café 
+rjust	naïve café	11	1	1	 naïve café
+cjust	naïve café	11	1	1	 naïve café
+uresize	naïve café	12	0	naïve café
+uresize	naïve café	12	1	naïve caf\x00
+luresize	naïve café	12	0	naïve café
+luresize	naïve café	12	1	naïve café
+ljust	naïve café	12	0	0	naïve café
+rjust	naïve café	12	0	0	naïve café
+cjust	naïve café	12	0	0	naïve café
+ljust	naïve café	12	1	0	naïve café  
+rjust	naïve café	12	1	0	  naïve café
+cjust	naïve café	12	1	0	 naïve café 
+ljust	naïve café	12	1	1	naïve café  
+rjust	naïve café	12	1	1	  naïve café
+cjust	naïve café	12	1	1	 naïve café 
+uresize	naïve café	20	0	naïve café
+uresize	naïve café	20	1	naïve caf\x00
+luresize	naïve café	20	0	naïve café
+luresize	naïve café	20	1	naïve café
+ljust	naïve café	20	0	0	naïve café        
+rjust	naïve café	20	0	0	        naïve café
+cjust	naïve café	20	0	0	    naïve café    
+ljust	naïve café	20	1	0	naïve café          
+rjust	naïve café	20	1	0	          naïve café
+cjust	naïve café	20	1	0	     naïve café     
+ljust	naïve café	20	1	1	naïve café          
+rjust	naïve café	20	1	1	          naïve café
+cjust	naïve café	20	1	1	     naïve café     
+ulen	日本語	0	3
+ulen	日本語	1	6
+trans	日本語	日本語
+str_to_upper	日本語	日本語
+str_to_lower	日本語	日本語
+capitalize	日本語	日本語
+trim	日本語	日本語
+uresize	日本語	0	0	
+uresize	日本語	0	1	
+luresize	日本語	0	0	
+luresize	日本語	0	1	
+ljust	日本語	0	0	0	
+rjust	日本語	0	0	0	
+cjust	日本語	0	0	0	
+ljust	日本語	0	1	0	
+rjust	日本語	0	1	0	
+cjust	日本語	0	1	0	
+ljust	日本語	0	1	1	
+rjust	日本語	0	1	1	
+cjust	日本語	0	1	1	
+uresize	日本語	1	0	日
+uresize	日本語	1	1	
+luresize	日本語	1	0	語
+luresize	日本語	1	1	語
+ljust	日本語	1	0	0	\xe6
+rjust	日本語	1	0	0	\xe6
+cjust	日本語	1	0	0	\xe6
+ljust	日本語	1	1	0	日
+rjust	日本語	1	1	0	日
+cjust	日本語	1	1	0	日
+ljust	日本語	1	1	1	
+rjust	日本語	1	1	1	
+cjust	日本語	1	1	1	
+uresize	日本語	2	0	日本
+uresize	日本語	2	1	\x00
+luresize	日本語	2	0	本語
+luresize	日本語	2	1	本語
+ljust	日本語	2	0	0	\xe6\x97
+rjust	日本語	2	0	0	\xe6\x97
+cjust	日本語	2	0	0	\xe6\x97
+ljust	日本語	2	1	0	日本
+rjust	日本語	2	1	0	日本
+cjust	日本語	2	1	0	日本
+ljust	日本語	2	1	1	\x00
+rjust	日本語	2	1	1	\x00
+cjust	日本語	2	1	1	\x00
+uresize	日本語	3	0	日本語
+uresize	日本語	3	1	\x00
+luresize	日本語	3	0	日本語
+luresize	日本語	3	1	日本語
+ljust	日本語	3	0	0	日
+rjust	日本語	3	0	0	日
+cjust	日本語	3	0	0	日
+ljust	日本語	3	1	0	日本語
+rjust	日本語	3	1	0	日本語
+cjust	日本語	3	1	0	日本語
+ljust	日本語	3	1	1	\x00
+rjust	日本語	3	1	1	\x00
+cjust	日本語	3	1	1	\x00
+uresize	日本語	4	0	日本語
+uresize	日本語	4	1	\x00\x00
+luresize	日本語	4	0	日本語
+luresize	日本語	4	1	日本語
+ljust	日本語	4	0	0	\xe6\x97\xa5\xe6
+rjust	日本語	4	0	0	\xe6\x97\xa5\xe6
+cjust	日本語	4	0	0	\xe6\x97\xa5\xe6
+ljust	日本語	4	1	0	日本語 
+rjust	日本語	4	1	0	 日本語
+cjust	日本語	4	1	0	 日本語
+ljust	日本語	4	1	1	\x00\x00
+rjust	日本語	4	1	1	\x00\x00
+cjust	日本語	4	1	1	\x00\x00
+uresize	日本語	5	0	日本語
+uresize	日本語	5	1	\x00\x00
+luresize	日本語	5	0	日本語
+luresize	日本語	5	1	日本語
+ljust	日本語	5	0	0	\xe6\x97\xa5\xe6\x9c
+rjust	日本語	5	0	0	\xe6\x97\xa5\xe6\x9c
+cjust	日本語	5	0	0	\xe6\x97\xa5\xe6\x9c
+ljust	日本語	5	1	0	日本語  
+rjust	日本語	5	1	0	  日本語
+cjust	日本語	5	1	0	 日本語 
+ljust	日本語	5	1	1	\x00\x00
+rjust	日本語	5	1	1	\x00\x00
+cjust	日本語	5	1	1	\x00\x00
+uresize	日本語	6	0	日本語
+uresize	日本語	6	1	日\x00
+luresize	日本語	6	0	日本語
+luresize	日本語	6	1	日本語
+ljust	日本語	6	0	0	日本
+rjust	日本語	6	0	0	日本
+cjust	日本語	6	0	0	日本
+ljust	日本語	6	1	0	日本語   
+rjust	日本語	6	1	0	   日本語
+cjust	日本語	6	1	0	  日本語 
+ljust	日本語	6	1	1	日本語   
+rjust	日本語	6	1	1	   日本語
+cjust	日本語	6	1	1	  日本語 
+uresize	日本語	8	0	日本語
+uresize	日本語	8	1	日\x00
+luresize	日本語	8	0	日本語
+luresize	日本語	8	1	日本語
+ljust	日本語	8	0	0	\xe6\x97\xa5\xe6\x9c\xac\xe8\xaa
+rjust	日本語	8	0	0	\xe6\x97\xa5\xe6\x9c\xac\xe8\xaa
+cjust	日本語	8	0	0	\xe6\x97\xa5\xe6\x9c\xac\xe8\xaa
+ljust	日本語	8	1	0	日本語     
+rjust	日本語	8	1	0	     日本語
+cjust	日本語	8	1	0	   日本語  
+ljust	日本語	8	1	1	日本語     
+rjust	日本語	8	1	1	     日本語
+cjust	日本語	8	1	1	   日本語  
+uresize	日本語	10	0	日本語
+uresize	日本語	10	1	日\x00
+luresize	日本語	10	0	日本語
+luresize	日本語	10	1	日本語
+ljust	日本語	10	0	0	日本語 
+rjust	日本語	10	0	0	 日本語
+cjust	日本語	10	0	0	 日本語
+ljust	日本語	10	1	0	日本語       
+rjust	日本語	10	1	0	       日本語
+cjust	日本語	10	1	0	    日本語   
+ljust	日本語	10	1	1	日本語       
+rjust	日本語	10	1	1	       日本語
+cjust	日本語	10	1	1	    日本語   
+uresize	日本語	11	0	日本語
+uresize	日本語	11	1	日\x00
+luresize	日本語	11	0	日本語
+luresize	日本語	11	1	日本語
+ljust	日本語	11	0	0	日本語  
+rjust	日本語	11	0	0	  日本語
+cjust	日本語	11	0	0	 日本語 
+ljust	日本語	11	1	0	日本語        
+rjust	日本語	11	1	0	        日本語
+cjust	日本語	11	1	0	    日本語    
+ljust	日本語	11	1	1	日本語        
+rjust	日本語	11	1	1	        日本語
+cjust	日本語	11	1	1	    日本語    
+uresize	日本語	12	0	日本語
+uresize	日本語	12	1	日\x00
+luresize	日本語	12	0	日本語
+luresize	日本語	12	1	日本語
+ljust	日本語	12	0	0	日本語   
+rjust	日本語	12	0	0	   日本語
+cjust	日本語	12	0	0	  日本語 
+ljust	日本語	12	1	0	日本語         
+rjust	日本語	12	1	0	         日本語
+cjust	日本語	12	1	0	     日本語    
+ljust	日本語	12	1	1	日本語         
+rjust	日本語	12	1	1	         日本語
+cjust	日本語	12	1	1	     日本語    
+uresize	日本語	20	0	日本語
+uresize	日本語	20	1	日\x00
+luresize	日本語	20	0	日本語
+luresize	日本語	20	1	日本語
+ljust	日本語	20	0	0	日本語           
+rjust	日本語	20	0	0	           日本語
+cjust	日本語	20	0	0	      日本語     
+ljust	日本語	20	1	0	日本語                 
+rjust	日本語	20	1	0	                 日本語
+cjust	日本語	20	1	0	         日本語        
+ljust	日本語	20	1	1	日本語                 
+rjust	日本語	20	1	1	                 日本語
+cjust	日本語	20	1	1	         日本語        
+ulen	a日b本c	0	5
+ulen	a日b本c	1	7
+trans	a日b本c	a日b本c
+str_to_upper	a日b本c	A日B本C
+str_to_lower	a日b本c	a日b本c
+capitalize	a日b本c	A日b本c
+trim	a日b本c	a日b本c
+uresize	a日b本c	0	0	
+uresize	a日b本c	0	1	
+luresize	a日b本c	0	0	
+luresize	a日b本c	0	1	
+ljust	a日b本c	0	0	0	
+rjust	a日b本c	0	0	0	
+cjust	a日b本c	0	0	0	
+ljust	a日b本c	0	1	0	
+rjust	a日b本c	0	1	0	
+cjust	a日b本c	0	1	0	
+ljust	a日b本c	0	1	1	
+rjust	a日b本c	0	1	1	
+cjust	a日b本c	0	1	1	
+uresize	a日b本c	1	0	a
+uresize	a日b本c	1	1	a
+luresize	a日b本c	1	0	c
+luresize	a日b本c	1	1	c
+ljust	a日b本c	1	0	0	a
+rjust	a日b本c	1	0	0	a
+cjust	a日b本c	1	0	0	a
+ljust	a日b本c	1	1	0	a
+rjust	a日b本c	1	1	0	a
+cjust	a日b本c	1	1	0	a
+ljust	a日b本c	1	1	1	a
+rjust	a日b本c	1	1	1	a
+cjust	a日b本c	1	1	1	a
+uresize	a日b本c	2	0	a日
+uresize	a日b本c	2	1	a
+luresize	a日b本c	2	0	本c
+luresize	a日b本c	2	1	本c
+ljust	a日b本c	2	0	0	a\xe6
+rjust	a日b本c	2	0	0	a\xe6
+cjust	a日b本c	2	0	0	a\xe6
+ljust	a日b本c	2	1	0	a日
+rjust	a日b本c	2	1	0	a日
+cjust	a日b本c	2	1	0	a日
+ljust	a日b本c	2	1	1	a
+rjust	a日b本c	2	1	1	a
+cjust	a日b本c	2	1	1	a
+uresize	a日b本c	3	0	a日b
+uresize	a日b本c	3	1	a\x00
+luresize	a日b本c	3	0	b本c
+luresize	a日b本c	3	1	b本c
+ljust	a日b本c	3	0	0	a\xe6\x97
+rjust	a日b本c	3	0	0	a\xe6\x97
+cjust	a日b本c	3	0	0	a\xe6\x97
+ljust	a日b本c	3	1	0	a日b
+rjust	a日b本c	3	1	0	a日b
+cjust	a日b本c	3	1	0	a日b
+ljust	a日b本c	3	1	1	a\x00
+rjust	a日b本c	3	1	1	a\x00
+cjust	a日b本c	3	1	1	a\x00
+uresize	a日b本c	4	0	a日b本
+uresize	a日b本c	4	1	a\x00\x00
+luresize	a日b本c	4	0	日b本c
+luresize	a日b本c	4	1	日b本c
+ljust	a日b本c	4	0	0	a日
+rjust	a日b本c	4	0	0	a日
+cjust	a日b本c	4	0	0	a日
+ljust	a日b本c	4	1	0	a日b本
+rjust	a日b本c	4	1	0	a日b本
+cjust	a日b本c	4	1	0	a日b本
+ljust	a日b本c	4	1	1	a\x00\x00
+rjust	a日b本c	4	1	1	a\x00\x00
+cjust	a日b本c	4	1	1	a\x00\x00
+uresize	a日b本c	5	0	a日b本c
+uresize	a日b本c	5	1	a\x00\x00
+luresize	a日b本c	5	0	a日b本c
+luresize	a日b本c	5	1	a日b本c
+ljust	a日b本c	5	0	0	a日b
+rjust	a日b本c	5	0	0	a日b
+cjust	a日b本c	5	0	0	a日b
+ljust	a日b本c	5	1	0	a日b本c
+rjust	a日b本c	5	1	0	a日b本c
+cjust	a日b本c	5	1	0	a日b本c
+ljust	a日b本c	5	1	1	a\x00\x00
+rjust	a日b本c	5	1	1	a\x00\x00
+cjust	a日b本c	5	1	1	a\x00\x00
+uresize	a日b本c	6	0	a日b本c
+uresize	a日b本c	6	1	a日
+luresize	a日b本c	6	0	a日b本c
+luresize	a日b本c	6	1	a日b本c
+ljust	a日b本c	6	0	0	a\xe6\x97\xa5b\xe6
+rjust	a日b本c	6	0	0	a\xe6\x97\xa5b\xe6
+cjust	a日b本c	6	0	0	a\xe6\x97\xa5b\xe6
+ljust	a日b本c	6	1	0	a日b本c 
+rjust	a日b本c	6	1	0	 a日b本c
+cjust	a日b本c	6	1	0	 a日b本c
+ljust	a日b本c	6	1	1	a日
+rjust	a日b本c	6	1	1	a日
+cjust	a日b本c	6	1	1	a日
+uresize	a日b本c	8	0	a日b本c
+uresize	a日b本c	8	1	a日b\x00
+luresize	a日b本c	8	0	a日b本c
+luresize	a日b本c	8	1	a日b本c
+ljust	a日b本c	8	0	0	a日b本
+rjust	a日b本c	8	0	0	a日b本
+cjust	a日b本c	8	0	0	a日b本
+ljust	a日b本c	8	1	0	a日b本c   
+rjust	a日b本c	8	1	0	   a日b本c
+cjust	a日b本c	8	1	0	  a日b本c 
+ljust	a日b本c	8	1	1	a日b本c   
+rjust	a日b本c	8	1	1	   a日b本c
+cjust	a日b本c	8	1	1	  a日b本c 
+uresize	a日b本c	10	0	a日b本c
+uresize	a日b本c	10	1	a日b\x00
+luresize	a日b本c	10	0	a日b本c
+luresize	a日b本c	10	1	a日b本c
+ljust	a日b本c	10	0	0	a日b本c 
+rjust	a日b本c	10	0	0	 a日b本c
+cjust	a日b本c	10	0	0	 a日b本c
+ljust	a日b本c	10	1	0	a日b本c     
+rjust	a日b本c	10	1	0	     a日b本c
+cjust	a日b本c	10	1	0	   a日b本c  
+ljust	a日b本c	10	1	1	a日b本c     
+rjust	a日b本c	10	1	1	     a日b本c
+cjust	a日b本c	10	1	1	   a日b本c  
+uresize	a日b本c	11	0	a日b本c
+uresize	a日b本c	11	1	a日b\x00
+luresize	a日b本c	11	0	a日b本c
+luresize	a日b本c	11	1	a日b本c
+ljust	a日b本c	11	0	0	a日b本c  
+rjust	a日b本c	11	0	0	  a日b本c
+cjust	a日b本c	11	0	0	 a日b本c 
+ljust	a日b本c	11	1	0	a日b本c      
+rjust	a日b本c	11	1	0	      a日b本c
+cjust	a日b本c	11	1	0	   a日b本c   
+ljust	a日b本c	11	1	1	a日b本c      
+rjust	a日b本c	11	1	1	      a日b本c
+cjust	a日b本c	11	1	1	   a日b本c   
+uresize	a日b本c	12	0	a日b本c
+uresize	a日b本c	12	1	a日b\x00
+luresize	a日b本c	12	0	a日b本c
+luresize	a日b本c	12	1	a日b本c
+ljust	a日b本c	12	0	0	a日b本c   
+rjust	a日b本c	12	0	0	   a日b本c
+cjust	a日b本c	12	0	0	  a日b本c 
+ljust	a日b本c	12	1	0	a日b本c       
+rjust	a日b本c	12	1	0	       a日b本c
+cjust	a日b本c	12	1	0	    a日b本c   
+ljust	a日b本c	12	1	1	a日b本c       
+rjust	a日b本c	12	1	1	       a日b本c
+cjust	a日b本c	12	1	1	    a日b本c   
+uresize	a日b本c	20	0	a日b本c
+uresize	a日b本c	20	1	a日b\x00
+luresize	a日b本c	20	0	a日b本c
+luresize	a日b本c	20	1	a日b本c
+ljust	a日b本c	20	0	0	a日b本c           
+rjust	a日b本c	20	0	0	           a日b本c
+cjust	a日b本c	20	0	0	      a日b本c     
+ljust	a日b本c	20	1	0	a日b本c               
+rjust	a日b本c	20	1	0	               a日b本c
+cjust	a日b本c	20	1	0	        a日b本c       
+ljust	a日b本c	20	1	1	a日b本c               
+rjust	a日b本c	20	1	1	               a日b本c
+cjust	a日b本c	20	1	1	        a日b本c       
+ulen	éclair	0	7
+ulen	éclair	1	6
+trans	éclair	éclair
+str_to_upper	éclair	ÉCLAIR
+str_to_lower	éclair	éclair
+capitalize	éclair	Éclair
+trim	éclair	éclair
+uresize	éclair	0	0	
+uresize	éclair	0	1	
+luresize	éclair	0	0	
+luresize	éclair	0	1	
+ljust	éclair	0	0	0	
+rjust	éclair	0	0	0	
+cjust	éclair	0	0	0	
+ljust	éclair	0	1	0	
+rjust	éclair	0	1	0	
+cjust	éclair	0	1	0	
+ljust	éclair	0	1	1	
+rjust	éclair	0	1	1	
+cjust	éclair	0	1	1	
+uresize	éclair	1	0	e
+uresize	éclair	1	1	e\x00
+luresize	éclair	1	0	r
+luresize	éclair	1	1	r
+ljust	éclair	1	0	0	e
+rjust	éclair	1	0	0	e
+cjust	éclair	1	0	0	e
+ljust	éclair	1	1	0	e
+rjust	éclair	1	1	0	e
+cjust	éclair	1	1	0	e
+ljust	éclair	1	1	1	e\x00
+rjust	éclair	1	1	1	e\x00
+cjust	éclair	1	1	1	e\x00
+uresize	éclair	2	0	é
+uresize	éclair	2	1	é
+luresize	éclair	2	0	ir
+luresize	éclair	2	1	ir
+ljust	éclair	2	0	0	e\xcc
+rjust	éclair	2	0	0	e\xcc
+cjust	éclair	2	0	0	e\xcc
+ljust	éclair	2	1	0	é
+rjust	éclair	2	1	0	é
+cjust	éclair	2	1	0	é
+ljust	éclair	2	1	1	é
+rjust	éclair	2	1	1	é
+cjust	éclair	2	1	1	é
+uresize	éclair	3	0	éc
+uresize	éclair	3	1	éc
+luresize	éclair	3	0	air
+luresize	éclair	3	1	air
+ljust	éclair	3	0	0	é
+rjust	éclair	3	0	0	é
+cjust	éclair	3	0	0	é
+ljust	éclair	3	1	0	éc
+rjust	éclair	3	1	0	éc
+cjust	éclair	3	1	0	éc
+ljust	éclair	3	1	1	éc
+rjust	éclair	3	1	1	éc
+cjust	éclair	3	1	1	éc
+uresize	éclair	4	0	écl
+uresize	éclair	4	1	écl
+luresize	éclair	4	0	lair
+luresize	éclair	4	1	lair
+ljust	éclair	4	0	0	éc
+rjust	éclair	4	0	0	éc
+cjust	éclair	4	0	0	éc
+ljust	éclair	4	1	0	écl
+rjust	éclair	4	1	0	écl
+cjust	éclair	4	1	0	écl
+ljust	éclair	4	1	1	écl
+rjust	éclair	4	1	1	écl
+cjust	éclair	4	1	1	écl
+uresize	éclair	5	0	écla
+uresize	éclair	5	1	écla
+luresize	éclair	5	0	clair
+luresize	éclair	5	1	clair
+ljust	éclair	5	0	0	écl
+rjust	éclair	5	0	0	écl
+cjust	éclair	5	0	0	écl
+ljust	éclair	5	1	0	écla
+rjust	éclair	5	1	0	écla
+cjust	éclair	5	1	0	écla
+ljust	éclair	5	1	1	écla
+rjust	éclair	5	1	1	écla
+cjust	éclair	5	1	1	écla
+uresize	éclair	6	0	éclai
+uresize	éclair	6	1	éclair
+luresize	éclair	6	0	́clair
+luresize	éclair	6	1	́clair
+ljust	éclair	6	0	0	écla
+rjust	éclair	6	0	0	écla
+cjust	éclair	6	0	0	écla
+ljust	éclair	6	1	0	éclai
+rjust	éclair	6	1	0	éclai
+cjust	éclair	6	1	0	éclai
+uresize	éclair	8	0	éclair
+uresize	éclair	8	1	éclair
+luresize	éclair	8	0	éclair
+luresize	éclair	8	1	éclair
+ljust	éclair	8	0	0	éclair
+rjust	éclair	8	0	0	éclair
+cjust	éclair	8	0	0	éclair
+ljust	éclair	8	1	0	éclair 
+rjust	éclair	8	1	0	 éclair
+cjust	éclair	8	1	0	 éclair
+ljust	éclair	8	1	1	éclair 
+rjust	éclair	8	1	1	 éclair
+cjust	éclair	8	1	1	 éclair
+uresize	éclair	10	0	éclair
+uresize	éclair	10	1	éclair
+luresize	éclair	10	0	éclair
+luresize	éclair	10	1	éclair
+ljust	éclair	10	0	0	éclair  
+rjust	éclair	10	0	0	  éclair
+cjust	éclair	10	0	0	 éclair 
+ljust	éclair	10	1	0	éclair   
+rjust	éclair	10	1	0	   éclair
+cjust	éclair	10	1	0	  éclair 
+ljust	éclair	10	1	1	éclair   
+rjust	éclair	10	1	1	   éclair
+cjust	éclair	10	1	1	  éclair 
+uresize	éclair	11	0	éclair
+uresize	éclair	11	1	éclair
+luresize	éclair	11	0	éclair
+luresize	éclair	11	1	éclair
+ljust	éclair	11	0	0	éclair   
+rjust	éclair	11	0	0	   éclair
+cjust	éclair	11	0	0	  éclair 
+ljust	éclair	11	1	0	éclair    
+rjust	éclair	11	1	0	    éclair
+cjust	éclair	11	1	0	  éclair  
+ljust	éclair	11	1	1	éclair    
+rjust	éclair	11	1	1	    éclair
+cjust	éclair	11	1	1	  éclair  
+uresize	éclair	12	0	éclair
+uresize	éclair	12	1	éclair
+luresize	éclair	12	0	éclair
+luresize	éclair	12	1	éclair
+ljust	éclair	12	0	0	éclair    
+rjust	éclair	12	0	0	    éclair
+cjust	éclair	12	0	0	  éclair  
+ljust	éclair	12	1	0	éclair     
+rjust	éclair	12	1	0	     éclair
+cjust	éclair	12	1	0	   éclair  
+ljust	éclair	12	1	1	éclair     
+rjust	éclair	12	1	1	     éclair
+cjust	éclair	12	1	1	   éclair  
+uresize	éclair	20	0	éclair
+uresize	éclair	20	1	éclair
+luresize	éclair	20	0	éclair
+luresize	éclair	20	1	éclair
+ljust	éclair	20	0	0	éclair            
+rjust	éclair	20	0	0	            éclair
+cjust	éclair	20	0	0	      éclair      
+ljust	éclair	20	1	0	éclair             
+rjust	éclair	20	1	0	             éclair
+cjust	éclair	20	1	0	       éclair      
+ljust	éclair	20	1	1	éclair             
+rjust	éclair	20	1	1	             éclair
+cjust	éclair	20	1	1	       éclair      
+ulen	🚀	0	1
+ulen	🚀	1	2
+trans	🚀	🚀
+str_to_upper	🚀	🚀
+str_to_lower	🚀	🚀
+capitalize	🚀	🚀
+trim	🚀	🚀
+uresize	🚀	0	0	
+uresize	🚀	0	1	
+luresize	🚀	0	0	
+luresize	🚀	0	1	
+ljust	🚀	0	0	0	
+rjust	🚀	0	0	0	
+cjust	🚀	0	0	0	
+ljust	🚀	0	1	0	
+rjust	🚀	0	1	0	
+cjust	🚀	0	1	0	
+ljust	🚀	0	1	1	
+rjust	🚀	0	1	1	
+cjust	🚀	0	1	1	
+uresize	🚀	1	0	🚀
+uresize	🚀	1	1	
+luresize	🚀	1	0	🚀
+luresize	🚀	1	1	🚀
+ljust	🚀	1	0	0	\xf0
+rjust	🚀	1	0	0	\xf0
+cjust	🚀	1	0	0	\xf0
+ljust	🚀	1	1	0	🚀
+rjust	🚀	1	1	0	🚀
+cjust	🚀	1	1	0	🚀
+ljust	🚀	1	1	1	
+rjust	🚀	1	1	1	
+cjust	🚀	1	1	1	
+uresize	🚀	2	0	🚀
+uresize	🚀	2	1	\x00\x00
+luresize	🚀	2	0	🚀
+luresize	🚀	2	1	🚀
+ljust	🚀	2	0	0	\xf0\x9f
+rjust	🚀	2	0	0	\xf0\x9f
+cjust	🚀	2	0	0	\xf0\x9f
+ljust	🚀	2	1	0	🚀 
+rjust	🚀	2	1	0	 🚀
+cjust	🚀	2	1	0	 🚀
+ljust	🚀	2	1	1	🚀 
+rjust	🚀	2	1	1	 🚀
+cjust	🚀	2	1	1	 🚀
+uresize	🚀	3	0	🚀
+uresize	🚀	3	1	\x00\x00
+luresize	🚀	3	0	🚀
+luresize	🚀	3	1	🚀
+ljust	🚀	3	0	0	\xf0\x9f\x9a
+rjust	🚀	3	0	0	\xf0\x9f\x9a
+cjust	🚀	3	0	0	\xf0\x9f\x9a
+ljust	🚀	3	1	0	🚀  
+rjust	🚀	3	1	0	  🚀
+cjust	🚀	3	1	0	 🚀 
+ljust	🚀	3	1	1	🚀  
+rjust	🚀	3	1	1	  🚀
+cjust	🚀	3	1	1	 🚀 
+uresize	🚀	4	0	🚀
+uresize	🚀	4	1	\x00\x00
+luresize	🚀	4	0	🚀
+luresize	🚀	4	1	🚀
+ljust	🚀	4	0	0	🚀
+rjust	🚀	4	0	0	🚀
+cjust	🚀	4	0	0	🚀
+ljust	🚀	4	1	0	🚀   
+rjust	🚀	4	1	0	   🚀
+cjust	🚀	4	1	0	  🚀 
+ljust	🚀	4	1	1	🚀   
+rjust	🚀	4	1	1	   🚀
+cjust	🚀	4	1	1	  🚀 
+uresize	🚀	5	0	🚀
+uresize	🚀	5	1	\x00\x00
+luresize	🚀	5	0	🚀
+luresize	🚀	5	1	🚀
+ljust	🚀	5	0	0	🚀 
+rjust	🚀	5	0	0	 🚀
+cjust	🚀	5	0	0	 🚀
+ljust	🚀	5	1	0	🚀    
+rjust	🚀	5	1	0	    🚀
+cjust	🚀	5	1	0	  🚀  
+ljust	🚀	5	1	1	🚀    
+rjust	🚀	5	1	1	    🚀
+cjust	🚀	5	1	1	  🚀  
+uresize	🚀	6	0	🚀
+uresize	🚀	6	1	\x00\x00
+luresize	🚀	6	0	🚀
+luresize	🚀	6	1	🚀
+ljust	🚀	6	0	0	🚀  
+rjust	🚀	6	0	0	  🚀
+cjust	🚀	6	0	0	 🚀 
+ljust	🚀	6	1	0	🚀     
+rjust	🚀	6	1	0	     🚀
+cjust	🚀	6	1	0	   🚀  
+ljust	🚀	6	1	1	🚀     
+rjust	🚀	6	1	1	     🚀
+cjust	🚀	6	1	1	   🚀  
+uresize	🚀	8	0	🚀
+uresize	🚀	8	1	\x00\x00
+luresize	🚀	8	0	🚀
+luresize	🚀	8	1	🚀
+ljust	🚀	8	0	0	🚀    
+rjust	🚀	8	0	0	    🚀
+cjust	🚀	8	0	0	  🚀  
+ljust	🚀	8	1	0	🚀       
+rjust	🚀	8	1	0	       🚀
+cjust	🚀	8	1	0	    🚀   
+ljust	🚀	8	1	1	🚀       
+rjust	🚀	8	1	1	       🚀
+cjust	🚀	8	1	1	    🚀   
+uresize	🚀	10	0	🚀
+uresize	🚀	10	1	\x00\x00
+luresize	🚀	10	0	🚀
+luresize	🚀	10	1	🚀
+ljust	🚀	10	0	0	🚀      
+rjust	🚀	10	0	0	      🚀
+cjust	🚀	10	0	0	   🚀   
+ljust	🚀	10	1	0	🚀         
+rjust	🚀	10	1	0	         🚀
+cjust	🚀	10	1	0	     🚀    
+ljust	🚀	10	1	1	🚀         
+rjust	🚀	10	1	1	         🚀
+cjust	🚀	10	1	1	     🚀    
+uresize	🚀	11	0	🚀
+uresize	🚀	11	1	\x00\x00
+luresize	🚀	11	0	🚀
+luresize	🚀	11	1	🚀
+ljust	🚀	11	0	0	🚀       
+rjust	🚀	11	0	0	       🚀
+cjust	🚀	11	0	0	    🚀   
+ljust	🚀	11	1	0	🚀          
+rjust	🚀	11	1	0	          🚀
+cjust	🚀	11	1	0	     🚀     
+ljust	🚀	11	1	1	🚀          
+rjust	🚀	11	1	1	          🚀
+cjust	🚀	11	1	1	     🚀     
+uresize	🚀	12	0	🚀
+uresize	🚀	12	1	\x00\x00
+luresize	🚀	12	0	🚀
+luresize	🚀	12	1	🚀
+ljust	🚀	12	0	0	🚀        
+rjust	🚀	12	0	0	        🚀
+cjust	🚀	12	0	0	    🚀    
+ljust	🚀	12	1	0	🚀           
+rjust	🚀	12	1	0	           🚀
+cjust	🚀	12	1	0	      🚀     
+ljust	🚀	12	1	1	🚀           
+rjust	🚀	12	1	1	           🚀
+cjust	🚀	12	1	1	      🚀     
+uresize	🚀	20	0	🚀
+uresize	🚀	20	1	\x00\x00
+luresize	🚀	20	0	🚀
+luresize	🚀	20	1	🚀
+ljust	🚀	20	0	0	🚀                
+rjust	🚀	20	0	0	                🚀
+cjust	🚀	20	0	0	        🚀        
+ljust	🚀	20	1	0	🚀                   
+rjust	🚀	20	1	0	                   🚀
+cjust	🚀	20	1	0	          🚀         
+ljust	🚀	20	1	1	🚀                   
+rjust	🚀	20	1	1	                   🚀
+cjust	🚀	20	1	1	          🚀         
+ulen	go 🚀 now	0	8
+ulen	go 🚀 now	1	9
+trans	go 🚀 now	go\x1b[1C🚀\x1b[1Cnow
+str_to_upper	go 🚀 now	GO 🚀 NOW
+str_to_lower	go 🚀 now	go 🚀 now
+capitalize	go 🚀 now	Go 🚀 now
+trim	go 🚀 now	go 🚀 now
+uresize	go 🚀 now	0	0	
+uresize	go 🚀 now	0	1	
+luresize	go 🚀 now	0	0	
+luresize	go 🚀 now	0	1	
+ljust	go 🚀 now	0	0	0	
+rjust	go 🚀 now	0	0	0	
+cjust	go 🚀 now	0	0	0	
+ljust	go 🚀 now	0	1	0	
+rjust	go 🚀 now	0	1	0	
+cjust	go 🚀 now	0	1	0	
+ljust	go 🚀 now	0	1	1	
+rjust	go 🚀 now	0	1	1	
+cjust	go 🚀 now	0	1	1	
+uresize	go 🚀 now	1	0	g
+uresize	go 🚀 now	1	1	g
+luresize	go 🚀 now	1	0	w
+luresize	go 🚀 now	1	1	w
+ljust	go 🚀 now	1	0	0	g
+rjust	go 🚀 now	1	0	0	g
+cjust	go 🚀 now	1	0	0	g
+ljust	go 🚀 now	1	1	0	g
+rjust	go 🚀 now	1	1	0	g
+cjust	go 🚀 now	1	1	0	g
+ljust	go 🚀 now	1	1	1	g
+rjust	go 🚀 now	1	1	1	g
+cjust	go 🚀 now	1	1	1	g
+uresize	go 🚀 now	2	0	go
+uresize	go 🚀 now	2	1	go
+luresize	go 🚀 now	2	0	ow
+luresize	go 🚀 now	2	1	ow
+ljust	go 🚀 now	2	0	0	go
+rjust	go 🚀 now	2	0	0	go
+cjust	go 🚀 now	2	0	0	go
+ljust	go 🚀 now	2	1	0	go
+rjust	go 🚀 now	2	1	0	go
+cjust	go 🚀 now	2	1	0	go
+ljust	go 🚀 now	2	1	1	go
+rjust	go 🚀 now	2	1	1	go
+cjust	go 🚀 now	2	1	1	go
+uresize	go 🚀 now	3	0	go 
+uresize	go 🚀 now	3	1	go 
+luresize	go 🚀 now	3	0	now
+luresize	go 🚀 now	3	1	now
+ljust	go 🚀 now	3	0	0	go 
+rjust	go 🚀 now	3	0	0	go 
+cjust	go 🚀 now	3	0	0	go 
+ljust	go 🚀 now	3	1	0	go 
+rjust	go 🚀 now	3	1	0	go 
+cjust	go 🚀 now	3	1	0	go 
+ljust	go 🚀 now	3	1	1	go 
+rjust	go 🚀 now	3	1	1	go 
+cjust	go 🚀 now	3	1	1	go 
+uresize	go 🚀 now	4	0	go 🚀
+uresize	go 🚀 now	4	1	go 
+luresize	go 🚀 now	4	0	 now
+luresize	go 🚀 now	4	1	 now
+ljust	go 🚀 now	4	0	0	go \xf0
+rjust	go 🚀 now	4	0	0	go \xf0
+cjust	go 🚀 now	4	0	0	go \xf0
+ljust	go 🚀 now	4	1	0	go 🚀
+rjust	go 🚀 now	4	1	0	go 🚀
+cjust	go 🚀 now	4	1	0	go 🚀
+ljust	go 🚀 now	4	1	1	go 
+rjust	go 🚀 now	4	1	1	go 
+cjust	go 🚀 now	4	1	1	go 
+uresize	go 🚀 now	5	0	go 🚀 
+uresize	go 🚀 now	5	1	go \x00
+luresize	go 🚀 now	5	0	🚀 now
+luresize	go 🚀 now	5	1	 🚀 now
+ljust	go 🚀 now	5	0	0	go \xf0\x9f
+rjust	go 🚀 now	5	0	0	go \xf0\x9f
+cjust	go 🚀 now	5	0	0	go \xf0\x9f
+ljust	go 🚀 now	5	1	0	go 🚀 
+rjust	go 🚀 now	5	1	0	go 🚀 
+cjust	go 🚀 now	5	1	0	go 🚀 
+ljust	go 🚀 now	5	1	1	go \x00
+rjust	go 🚀 now	5	1	1	go \x00
+cjust	go 🚀 now	5	1	1	go \x00
+uresize	go 🚀 now	6	0	go 🚀 n
+uresize	go 🚀 now	6	1	go \x00\x00
+luresize	go 🚀 now	6	0	 🚀 now
+luresize	go 🚀 now	6	1	 🚀 now
+ljust	go 🚀 now	6	0	0	go \xf0\x9f\x9a
+rjust	go 🚀 now	6	0	0	go \xf0\x9f\x9a
+cjust	go 🚀 now	6	0	0	go \xf0\x9f\x9a
+ljust	go 🚀 now	6	1	0	go 🚀 n
+rjust	go 🚀 now	6	1	0	go 🚀 n
+cjust	go 🚀 now	6	1	0	go 🚀 n
+ljust	go 🚀 now	6	1	1	go \x00\x00
+rjust	go 🚀 now	6	1	1	go \x00\x00
+cjust	go 🚀 now	6	1	1	go \x00\x00
+uresize	go 🚀 now	8	0	go 🚀 now
+uresize	go 🚀 now	8	1	go 🚀
+luresize	go 🚀 now	8	0	go 🚀 now
+luresize	go 🚀 now	8	1	o 🚀 now
+ljust	go 🚀 now	8	0	0	go 🚀 
+rjust	go 🚀 now	8	0	0	go 🚀 
+cjust	go 🚀 now	8	0	0	go 🚀 
+ljust	go 🚀 now	8	1	0	go 🚀 now
+rjust	go 🚀 now	8	1	0	go 🚀 now
+cjust	go 🚀 now	8	1	0	go 🚀 now
+ljust	go 🚀 now	8	1	1	go 🚀
+rjust	go 🚀 now	8	1	1	go 🚀
+cjust	go 🚀 now	8	1	1	go 🚀
+uresize	go 🚀 now	10	0	go 🚀 now
+uresize	go 🚀 now	10	1	go 🚀 n
+luresize	go 🚀 now	10	0	go 🚀 now
+luresize	go 🚀 now	10	1	go 🚀 now
+ljust	go 🚀 now	10	0	0	go 🚀 no
+rjust	go 🚀 now	10	0	0	go 🚀 no
+cjust	go 🚀 now	10	0	0	go 🚀 no
+ljust	go 🚀 now	10	1	0	go 🚀 now  
+rjust	go 🚀 now	10	1	0	  go 🚀 now
+cjust	go 🚀 now	10	1	0	 go 🚀 now 
+ljust	go 🚀 now	10	1	1	go 🚀 now  
+rjust	go 🚀 now	10	1	1	  go 🚀 now
+cjust	go 🚀 now	10	1	1	 go 🚀 now 
+uresize	go 🚀 now	11	0	go 🚀 now
+uresize	go 🚀 now	11	1	go 🚀 n
+luresize	go 🚀 now	11	0	go 🚀 now
+luresize	go 🚀 now	11	1	go 🚀 now
+ljust	go 🚀 now	11	0	0	go 🚀 now
+rjust	go 🚀 now	11	0	0	go 🚀 now
+cjust	go 🚀 now	11	0	0	go 🚀 now
+ljust	go 🚀 now	11	1	0	go 🚀 now   
+rjust	go 🚀 now	11	1	0	   go 🚀 now
+cjust	go 🚀 now	11	1	0	  go 🚀 now 
+ljust	go 🚀 now	11	1	1	go 🚀 now   
+rjust	go 🚀 now	11	1	1	   go 🚀 now
+cjust	go 🚀 now	11	1	1	  go 🚀 now 
+uresize	go 🚀 now	12	0	go 🚀 now
+uresize	go 🚀 now	12	1	go 🚀 n
+luresize	go 🚀 now	12	0	go 🚀 now
+luresize	go 🚀 now	12	1	go 🚀 now
+ljust	go 🚀 now	12	0	0	go 🚀 now 
+rjust	go 🚀 now	12	0	0	 go 🚀 now
+cjust	go 🚀 now	12	0	0	 go 🚀 now
+ljust	go 🚀 now	12	1	0	go 🚀 now    
+rjust	go 🚀 now	12	1	0	    go 🚀 now
+cjust	go 🚀 now	12	1	0	  go 🚀 now  
+ljust	go 🚀 now	12	1	1	go 🚀 now    
+rjust	go 🚀 now	12	1	1	    go 🚀 now
+cjust	go 🚀 now	12	1	1	  go 🚀 now  
+uresize	go 🚀 now	20	0	go 🚀 now
+uresize	go 🚀 now	20	1	go 🚀 n
+luresize	go 🚀 now	20	0	go 🚀 now
+luresize	go 🚀 now	20	1	go 🚀 now
+ljust	go 🚀 now	20	0	0	go 🚀 now         
+rjust	go 🚀 now	20	0	0	         go 🚀 now
+cjust	go 🚀 now	20	0	0	     go 🚀 now    
+ljust	go 🚀 now	20	1	0	go 🚀 now            
+rjust	go 🚀 now	20	1	0	            go 🚀 now
+cjust	go 🚀 now	20	1	0	      go 🚀 now      
+ljust	go 🚀 now	20	1	1	go 🚀 now            
+rjust	go 🚀 now	20	1	1	            go 🚀 now
+cjust	go 🚀 now	20	1	1	      go 🚀 now      
+ulen	⣀⣤⣶⣿	0	4
+ulen	⣀⣤⣶⣿	1	4
+trans	⣀⣤⣶⣿	⣀⣤⣶⣿
+str_to_upper	⣀⣤⣶⣿	⣀⣤⣶⣿
+str_to_lower	⣀⣤⣶⣿	⣀⣤⣶⣿
+capitalize	⣀⣤⣶⣿	⣀⣤⣶⣿
+trim	⣀⣤⣶⣿	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	0	0	
+uresize	⣀⣤⣶⣿	0	1	
+luresize	⣀⣤⣶⣿	0	0	
+luresize	⣀⣤⣶⣿	0	1	
+ljust	⣀⣤⣶⣿	0	0	0	
+rjust	⣀⣤⣶⣿	0	0	0	
+cjust	⣀⣤⣶⣿	0	0	0	
+ljust	⣀⣤⣶⣿	0	1	0	
+rjust	⣀⣤⣶⣿	0	1	0	
+cjust	⣀⣤⣶⣿	0	1	0	
+ljust	⣀⣤⣶⣿	0	1	1	
+rjust	⣀⣤⣶⣿	0	1	1	
+cjust	⣀⣤⣶⣿	0	1	1	
+uresize	⣀⣤⣶⣿	1	0	⣀
+uresize	⣀⣤⣶⣿	1	1	\x00
+luresize	⣀⣤⣶⣿	1	0	⣿
+luresize	⣀⣤⣶⣿	1	1	⣿
+ljust	⣀⣤⣶⣿	1	0	0	\xe2
+rjust	⣀⣤⣶⣿	1	0	0	\xe2
+cjust	⣀⣤⣶⣿	1	0	0	\xe2
+ljust	⣀⣤⣶⣿	1	1	0	⣀
+rjust	⣀⣤⣶⣿	1	1	0	⣀
+cjust	⣀⣤⣶⣿	1	1	0	⣀
+ljust	⣀⣤⣶⣿	1	1	1	\x00
+rjust	⣀⣤⣶⣿	1	1	1	\x00
+cjust	⣀⣤⣶⣿	1	1	1	\x00
+uresize	⣀⣤⣶⣿	2	0	⣀⣤
+uresize	⣀⣤⣶⣿	2	1	\x00\x00
+luresize	⣀⣤⣶⣿	2	0	⣶⣿
+luresize	⣀⣤⣶⣿	2	1	⣶⣿
+ljust	⣀⣤⣶⣿	2	0	0	\xe2\xa3
+rjust	⣀⣤⣶⣿	2	0	0	\xe2\xa3
+cjust	⣀⣤⣶⣿	2	0	0	\xe2\xa3
+ljust	⣀⣤⣶⣿	2	1	0	⣀⣤
+rjust	⣀⣤⣶⣿	2	1	0	⣀⣤
+cjust	⣀⣤⣶⣿	2	1	0	⣀⣤
+ljust	⣀⣤⣶⣿	2	1	1	\x00\x00
+rjust	⣀⣤⣶⣿	2	1	1	\x00\x00
+cjust	⣀⣤⣶⣿	2	1	1	\x00\x00
+uresize	⣀⣤⣶⣿	3	0	⣀⣤⣶
+uresize	⣀⣤⣶⣿	3	1	⣀
+luresize	⣀⣤⣶⣿	3	0	⣤⣶⣿
+luresize	⣀⣤⣶⣿	3	1	⣤⣶⣿
+ljust	⣀⣤⣶⣿	3	0	0	⣀
+rjust	⣀⣤⣶⣿	3	0	0	⣀
+cjust	⣀⣤⣶⣿	3	0	0	⣀
+ljust	⣀⣤⣶⣿	3	1	0	⣀⣤⣶
+rjust	⣀⣤⣶⣿	3	1	0	⣀⣤⣶
+cjust	⣀⣤⣶⣿	3	1	0	⣀⣤⣶
+ljust	⣀⣤⣶⣿	3	1	1	⣀
+rjust	⣀⣤⣶⣿	3	1	1	⣀
+cjust	⣀⣤⣶⣿	3	1	1	⣀
+uresize	⣀⣤⣶⣿	4	0	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	4	1	⣀\x00\x00
+luresize	⣀⣤⣶⣿	4	0	⣀⣤⣶⣿
+luresize	⣀⣤⣶⣿	4	1	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	4	0	0	\xe2\xa3\x80\xe2
+rjust	⣀⣤⣶⣿	4	0	0	\xe2\xa3\x80\xe2
+cjust	⣀⣤⣶⣿	4	0	0	\xe2\xa3\x80\xe2
+ljust	⣀⣤⣶⣿	4	1	0	⣀⣤⣶⣿
+rjust	⣀⣤⣶⣿	4	1	0	⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	4	1	0	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	4	1	1	⣀⣤⣶⣿
+rjust	⣀⣤⣶⣿	4	1	1	⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	4	1	1	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	5	0	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	5	1	⣀\x00\x00
+luresize	⣀⣤⣶⣿	5	0	⣀⣤⣶⣿
+luresize	⣀⣤⣶⣿	5	1	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	5	0	0	\xe2\xa3\x80\xe2\xa3
+rjust	⣀⣤⣶⣿	5	0	0	\xe2\xa3\x80\xe2\xa3
+cjust	⣀⣤⣶⣿	5	0	0	\xe2\xa3\x80\xe2\xa3
+ljust	⣀⣤⣶⣿	5	1	0	⣀⣤⣶⣿ 
+rjust	⣀⣤⣶⣿	5	1	0	 ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	5	1	0	 ⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	5	1	1	⣀⣤⣶⣿ 
+rjust	⣀⣤⣶⣿	5	1	1	 ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	5	1	1	 ⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	6	0	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	6	1	⣀\x00\x00
+luresize	⣀⣤⣶⣿	6	0	⣀⣤⣶⣿
+luresize	⣀⣤⣶⣿	6	1	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	6	0	0	⣀⣤
+rjust	⣀⣤⣶⣿	6	0	0	⣀⣤
+cjust	⣀⣤⣶⣿	6	0	0	⣀⣤
+ljust	⣀⣤⣶⣿	6	1	0	⣀⣤⣶⣿  
+rjust	⣀⣤⣶⣿	6	1	0	  ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	6	1	0	 ⣀⣤⣶⣿ 
+ljust	⣀⣤⣶⣿	6	1	1	⣀⣤⣶⣿  
+rjust	⣀⣤⣶⣿	6	1	1	  ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	6	1	1	 ⣀⣤⣶⣿ 
+uresize	⣀⣤⣶⣿	8	0	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	8	1	⣀\x00\x00
+luresize	⣀⣤⣶⣿	8	0	⣀⣤⣶⣿
+luresize	⣀⣤⣶⣿	8	1	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	8	0	0	\xe2\xa3\x80\xe2\xa3\xa4\xe2\xa3
+rjust	⣀⣤⣶⣿	8	0	0	\xe2\xa3\x80\xe2\xa3\xa4\xe2\xa3
+cjust	⣀⣤⣶⣿	8	0	0	\xe2\xa3\x80\xe2\xa3\xa4\xe2\xa3
+ljust	⣀⣤⣶⣿	8	1	0	⣀⣤⣶⣿    
+rjust	⣀⣤⣶⣿	8	1	0	    ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	8	1	0	  ⣀⣤⣶⣿  
+ljust	⣀⣤⣶⣿	8	1	1	⣀⣤⣶⣿    
+rjust	⣀⣤⣶⣿	8	1	1	    ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	8	1	1	  ⣀⣤⣶⣿  
+uresize	⣀⣤⣶⣿	10	0	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	10	1	⣀\x00\x00
+luresize	⣀⣤⣶⣿	10	0	⣀⣤⣶⣿
+luresize	⣀⣤⣶⣿	10	1	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	10	0	0	\xe2\xa3\x80\xe2\xa3\xa4\xe2\xa3\xb6\xe2
+rjust	⣀⣤⣶⣿	10	0	0	\xe2\xa3\x80\xe2\xa3\xa4\xe2\xa3\xb6\xe2
+cjust	⣀⣤⣶⣿	10	0	0	\xe2\xa3\x80\xe2\xa3\xa4\xe2\xa3\xb6\xe2
+ljust	⣀⣤⣶⣿	10	1	0	⣀⣤⣶⣿      
+rjust	⣀⣤⣶⣿	10	1	0	      ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	10	1	0	   ⣀⣤⣶⣿   
+ljust	⣀⣤⣶⣿	10	1	1	⣀⣤⣶⣿      
+rjust	⣀⣤⣶⣿	10	1	1	      ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	10	1	1	   ⣀⣤⣶⣿   
+uresize	⣀⣤⣶⣿	11	0	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	11	1	⣀\x00\x00
+luresize	⣀⣤⣶⣿	11	0	⣀⣤⣶⣿
+luresize	⣀⣤⣶⣿	11	1	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	11	0	0	\xe2\xa3\x80\xe2\xa3\xa4\xe2\xa3\xb6\xe2\xa3
+rjust	⣀⣤⣶⣿	11	0	0	\xe2\xa3\x80\xe2\xa3\xa4\xe2\xa3\xb6\xe2\xa3
+cjust	⣀⣤⣶⣿	11	0	0	\xe2\xa3\x80\xe2\xa3\xa4\xe2\xa3\xb6\xe2\xa3
+ljust	⣀⣤⣶⣿	11	1	0	⣀⣤⣶⣿       
+rjust	⣀⣤⣶⣿	11	1	0	       ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	11	1	0	    ⣀⣤⣶⣿   
+ljust	⣀⣤⣶⣿	11	1	1	⣀⣤⣶⣿       
+rjust	⣀⣤⣶⣿	11	1	1	       ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	11	1	1	    ⣀⣤⣶⣿   
+uresize	⣀⣤⣶⣿	12	0	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	12	1	⣀\x00\x00
+luresize	⣀⣤⣶⣿	12	0	⣀⣤⣶⣿
+luresize	⣀⣤⣶⣿	12	1	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	12	0	0	⣀⣤⣶⣿
+rjust	⣀⣤⣶⣿	12	0	0	⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	12	0	0	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	12	1	0	⣀⣤⣶⣿        
+rjust	⣀⣤⣶⣿	12	1	0	        ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	12	1	0	    ⣀⣤⣶⣿    
+ljust	⣀⣤⣶⣿	12	1	1	⣀⣤⣶⣿        
+rjust	⣀⣤⣶⣿	12	1	1	        ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	12	1	1	    ⣀⣤⣶⣿    
+uresize	⣀⣤⣶⣿	20	0	⣀⣤⣶⣿
+uresize	⣀⣤⣶⣿	20	1	⣀\x00\x00
+luresize	⣀⣤⣶⣿	20	0	⣀⣤⣶⣿
+luresize	⣀⣤⣶⣿	20	1	⣀⣤⣶⣿
+ljust	⣀⣤⣶⣿	20	0	0	⣀⣤⣶⣿        
+rjust	⣀⣤⣶⣿	20	0	0	        ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	20	0	0	    ⣀⣤⣶⣿    
+ljust	⣀⣤⣶⣿	20	1	0	⣀⣤⣶⣿                
+rjust	⣀⣤⣶⣿	20	1	0	                ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	20	1	0	        ⣀⣤⣶⣿        
+ljust	⣀⣤⣶⣿	20	1	1	⣀⣤⣶⣿                
+rjust	⣀⣤⣶⣿	20	1	1	                ⣀⣤⣶⣿
+cjust	⣀⣤⣶⣿	20	1	1	        ⣀⣤⣶⣿        
+ulen	↑ ↓ ← →	0	7
+ulen	↑ ↓ ← →	1	7
+trans	↑ ↓ ← →	↑\x1b[1C↓\x1b[1C←\x1b[1C→
+str_to_upper	↑ ↓ ← →	↑ ↓ ← →
+str_to_lower	↑ ↓ ← →	↑ ↓ ← →
+capitalize	↑ ↓ ← →	↑ ↓ ← →
+trim	↑ ↓ ← →	↑ ↓ ← →
+uresize	↑ ↓ ← →	0	0	
+uresize	↑ ↓ ← →	0	1	
+luresize	↑ ↓ ← →	0	0	
+luresize	↑ ↓ ← →	0	1	
+ljust	↑ ↓ ← →	0	0	0	
+rjust	↑ ↓ ← →	0	0	0	
+cjust	↑ ↓ ← →	0	0	0	
+ljust	↑ ↓ ← →	0	1	0	
+rjust	↑ ↓ ← →	0	1	0	
+cjust	↑ ↓ ← →	0	1	0	
+ljust	↑ ↓ ← →	0	1	1	
+rjust	↑ ↓ ← →	0	1	1	
+cjust	↑ ↓ ← →	0	1	1	
+uresize	↑ ↓ ← →	1	0	↑
+uresize	↑ ↓ ← →	1	1	\x00
+luresize	↑ ↓ ← →	1	0	→
+luresize	↑ ↓ ← →	1	1	→
+ljust	↑ ↓ ← →	1	0	0	\xe2
+rjust	↑ ↓ ← →	1	0	0	\xe2
+cjust	↑ ↓ ← →	1	0	0	\xe2
+ljust	↑ ↓ ← →	1	1	0	↑
+rjust	↑ ↓ ← →	1	1	0	↑
+cjust	↑ ↓ ← →	1	1	0	↑
+ljust	↑ ↓ ← →	1	1	1	\x00
+rjust	↑ ↓ ← →	1	1	1	\x00
+cjust	↑ ↓ ← →	1	1	1	\x00
+uresize	↑ ↓ ← →	2	0	↑ 
+uresize	↑ ↓ ← →	2	1	\x00\x00
+luresize	↑ ↓ ← →	2	0	 →
+luresize	↑ ↓ ← →	2	1	 →
+ljust	↑ ↓ ← →	2	0	0	\xe2\x86
+rjust	↑ ↓ ← →	2	0	0	\xe2\x86
+cjust	↑ ↓ ← →	2	0	0	\xe2\x86
+ljust	↑ ↓ ← →	2	1	0	↑ 
+rjust	↑ ↓ ← →	2	1	0	↑ 
+cjust	↑ ↓ ← →	2	1	0	↑ 
+ljust	↑ ↓ ← →	2	1	1	\x00\x00
+rjust	↑ ↓ ← →	2	1	1	\x00\x00
+cjust	↑ ↓ ← →	2	1	1	\x00\x00
+uresize	↑ ↓ ← →	3	0	↑ ↓
+uresize	↑ ↓ ← →	3	1	↑
+luresize	↑ ↓ ← →	3	0	← →
+luresize	↑ ↓ ← →	3	1	← →
+ljust	↑ ↓ ← →	3	0	0	↑
+rjust	↑ ↓ ← →	3	0	0	↑
+cjust	↑ ↓ ← →	3	0	0	↑
+ljust	↑ ↓ ← →	3	1	0	↑ ↓
+rjust	↑ ↓ ← →	3	1	0	↑ ↓
+cjust	↑ ↓ ← →	3	1	0	↑ ↓
+ljust	↑ ↓ ← →	3	1	1	↑
+rjust	↑ ↓ ← →	3	1	1	↑
+cjust	↑ ↓ ← →	3	1	1	↑
+uresize	↑ ↓ ← →	4	0	↑ ↓ 
+uresize	↑ ↓ ← →	4	1	↑ 
+luresize	↑ ↓ ← →	4	0	 ← →
+luresize	↑ ↓ ← →	4	1	 ← →
+ljust	↑ ↓ ← →	4	0	0	↑ 
+rjust	↑ ↓ ← →	4	0	0	↑ 
+cjust	↑ ↓ ← →	4	0	0	↑ 
+ljust	↑ ↓ ← →	4	1	0	↑ ↓ 
+rjust	↑ ↓ ← →	4	1	0	↑ ↓ 
+cjust	↑ ↓ ← →	4	1	0	↑ ↓ 
+ljust	↑ ↓ ← →	4	1	1	↑ 
+rjust	↑ ↓ ← →	4	1	1	↑ 
+cjust	↑ ↓ ← →	4	1	1	↑ 
+uresize	↑ ↓ ← →	5	0	↑ ↓ ←
+uresize	↑ ↓ ← →	5	1	↑ \x00
+luresize	↑ ↓ ← →	5	0	↓ ← →
+luresize	↑ ↓ ← →	5	1	↓ ← →
+ljust	↑ ↓ ← →	5	0	0	\xe2\x86\x91 \xe2
+rjust	↑ ↓ ← →	5	0	0	\xe2\x86\x91 \xe2
+cjust	↑ ↓ ← →	5	0	0	\xe2\x86\x91 \xe2
+ljust	↑ ↓ ← →	5	1	0	↑ ↓ ←
+rjust	↑ ↓ ← →	5	1	0	↑ ↓ ←
+cjust	↑ ↓ ← →	5	1	0	↑ ↓ ←
+ljust	↑ ↓ ← →	5	1	1	↑ \x00
+rjust	↑ ↓ ← →	5	1	1	↑ \x00
+cjust	↑ ↓ ← →	5	1	1	↑ \x00
+uresize	↑ ↓ ← →	6	0	↑ ↓ ← 
+uresize	↑ ↓ ← →	6	1	↑ \x00\x00
+luresize	↑ ↓ ← →	6	0	 ↓ ← →
+luresize	↑ ↓ ← →	6	1	 ↓ ← →
+ljust	↑ ↓ ← →	6	0	0	\xe2\x86\x91 \xe2\x86
+rjust	↑ ↓ ← →	6	0	0	\xe2\x86\x91 \xe2\x86
+cjust	↑ ↓ ← →	6	0	0	\xe2\x86\x91 \xe2\x86
+ljust	↑ ↓ ← →	6	1	0	↑ ↓ ← 
+rjust	↑ ↓ ← →	6	1	0	↑ ↓ ← 
+cjust	↑ ↓ ← →	6	1	0	↑ ↓ ← 
+ljust	↑ ↓ ← →	6	1	1	↑ \x00\x00
+rjust	↑ ↓ ← →	6	1	1	↑ \x00\x00
+cjust	↑ ↓ ← →	6	1	1	↑ \x00\x00
+uresize	↑ ↓ ← →	8	0	↑ ↓ ← →
+uresize	↑ ↓ ← →	8	1	↑ ↓ 
+luresize	↑ ↓ ← →	8	0	↑ ↓ ← →
+luresize	↑ ↓ ← →	8	1	↑ ↓ ← →
+ljust	↑ ↓ ← →	8	0	0	↑ ↓ 
+rjust	↑ ↓ ← →	8	0	0	↑ ↓ 
+cjust	↑ ↓ ← →	8	0	0	↑ ↓ 
+ljust	↑ ↓ ← →	8	1	0	↑ ↓ ← → 
+rjust	↑ ↓ ← →	8	1	0	 ↑ ↓ ← →
+cjust	↑ ↓ ← →	8	1	0	 ↑ ↓ ← →
+ljust	↑ ↓ ← →	8	1	1	↑ ↓ ← → 
+rjust	↑ ↓ ← →	8	1	1	 ↑ ↓ ← →
+cjust	↑ ↓ ← →	8	1	1	 ↑ ↓ ← →
+uresize	↑ ↓ ← →	10	0	↑ ↓ ← →
+uresize	↑ ↓ ← →	10	1	↑ ↓ 
+luresize	↑ ↓ ← →	10	0	↑ ↓ ← →
+luresize	↑ ↓ ← →	10	1	↑ ↓ ← →
+ljust	↑ ↓ ← →	10	0	0	\xe2\x86\x91 \xe2\x86\x93 \xe2\x86
+rjust	↑ ↓ ← →	10	0	0	\xe2\x86\x91 \xe2\x86\x93 \xe2\x86
+cjust	↑ ↓ ← →	10	0	0	\xe2\x86\x91 \xe2\x86\x93 \xe2\x86
+ljust	↑ ↓ ← →	10	1	0	↑ ↓ ← →   
+rjust	↑ ↓ ← →	10	1	0	   ↑ ↓ ← →
+cjust	↑ ↓ ← →	10	1	0	  ↑ ↓ ← → 
+ljust	↑ ↓ ← →	10	1	1	↑ ↓ ← →   
+rjust	↑ ↓ ← →	10	1	1	   ↑ ↓ ← →
+cjust	↑ ↓ ← →	10	1	1	  ↑ ↓ ← → 
+uresize	↑ ↓ ← →	11	0	↑ ↓ ← →
+uresize	↑ ↓ ← →	11	1	↑ ↓ 
+luresize	↑ ↓ ← →	11	0	↑ ↓ ← →
+luresize	↑ ↓ ← →	11	1	↑ ↓ ← →
+ljust	↑ ↓ ← →	11	0	0	↑ ↓ ←
+rjust	↑ ↓ ← →	11	0	0	↑ ↓ ←
+cjust	↑ ↓ ← →	11	0	0	↑ ↓ ←
+ljust	↑ ↓ ← →	11	1	0	↑ ↓ ← →    
+rjust	↑ ↓ ← →	11	1	0	    ↑ ↓ ← →
+cjust	↑ ↓ ← →	11	1	0	  ↑ ↓ ← →  
+ljust	↑ ↓ ← →	11	1	1	↑ ↓ ← →    
+rjust	↑ ↓ ← →	11	1	1	    ↑ ↓ ← →
+cjust	↑ ↓ ← →	11	1	1	  ↑ ↓ ← →  
+uresize	↑ ↓ ← →	12	0	↑ ↓ ← →
+uresize	↑ ↓ ← →	12	1	↑ ↓ 
+luresize	↑ ↓ ← →	12	0	↑ ↓ ← →
+luresize	↑ ↓ ← →	12	1	↑ ↓ ← →
+ljust	↑ ↓ ← →	12	0	0	↑ ↓ ← 
+rjust	↑ ↓ ← →	12	0	0	↑ ↓ ← 
+cjust	↑ ↓ ← →	12	0	0	↑ ↓ ← 
+ljust	↑ ↓ ← →	12	1	0	↑ ↓ ← →     
+rjust	↑ ↓ ← →	12	1	0	     ↑ ↓ ← →
+cjust	↑ ↓ ← →	12	1	0	   ↑ ↓ ← →  
+ljust	↑ ↓ ← →	12	1	1	↑ ↓ ← →     
+rjust	↑ ↓ ← →	12	1	1	     ↑ ↓ ← →
+cjust	↑ ↓ ← →	12	1	1	   ↑ ↓ ← →  
+uresize	↑ ↓ ← →	20	0	↑ ↓ ← →
+uresize	↑ ↓ ← →	20	1	↑ ↓ 
+luresize	↑ ↓ ← →	20	0	↑ ↓ ← →
+luresize	↑ ↓ ← →	20	1	↑ ↓ ← →
+ljust	↑ ↓ ← →	20	0	0	↑ ↓ ← →     
+rjust	↑ ↓ ← →	20	0	0	     ↑ ↓ ← →
+cjust	↑ ↓ ← →	20	0	0	   ↑ ↓ ← →  
+ljust	↑ ↓ ← →	20	1	0	↑ ↓ ← →             
+rjust	↑ ↓ ← →	20	1	0	             ↑ ↓ ← →
+cjust	↑ ↓ ← →	20	1	0	       ↑ ↓ ← →      
+ljust	↑ ↓ ← →	20	1	1	↑ ↓ ← →             
+rjust	↑ ↓ ← →	20	1	1	             ↑ ↓ ← →
+cjust	↑ ↓ ← →	20	1	1	       ↑ ↓ ← →      
+ulen	/usr/bin/日本 --x=1	0	17
+ulen	/usr/bin/日本 --x=1	1	19
+trans	/usr/bin/日本 --x=1	/usr/bin/日本\x1b[1C--x=1
+str_to_upper	/usr/bin/日本 --x=1	/USR/BIN/日本 --X=1
+str_to_lower	/usr/bin/日本 --x=1	/usr/bin/日本 --x=1
+capitalize	/usr/bin/日本 --x=1	/usr/bin/日本 --x=1
+trim	/usr/bin/日本 --x=1	/usr/bin/日本 --x=1
+uresize	/usr/bin/日本 --x=1	0	0	
+uresize	/usr/bin/日本 --x=1	0	1	
+luresize	/usr/bin/日本 --x=1	0	0	
+luresize	/usr/bin/日本 --x=1	0	1	
+ljust	/usr/bin/日本 --x=1	0	0	0	
+rjust	/usr/bin/日本 --x=1	0	0	0	
+cjust	/usr/bin/日本 --x=1	0	0	0	
+ljust	/usr/bin/日本 --x=1	0	1	0	
+rjust	/usr/bin/日本 --x=1	0	1	0	
+cjust	/usr/bin/日本 --x=1	0	1	0	
+ljust	/usr/bin/日本 --x=1	0	1	1	
+rjust	/usr/bin/日本 --x=1	0	1	1	
+cjust	/usr/bin/日本 --x=1	0	1	1	
+uresize	/usr/bin/日本 --x=1	1	0	/
+uresize	/usr/bin/日本 --x=1	1	1	/
+luresize	/usr/bin/日本 --x=1	1	0	1
+luresize	/usr/bin/日本 --x=1	1	1	1
+ljust	/usr/bin/日本 --x=1	1	0	0	/
+rjust	/usr/bin/日本 --x=1	1	0	0	/
+cjust	/usr/bin/日本 --x=1	1	0	0	/
+ljust	/usr/bin/日本 --x=1	1	1	0	/
+rjust	/usr/bin/日本 --x=1	1	1	0	/
+cjust	/usr/bin/日本 --x=1	1	1	0	/
+ljust	/usr/bin/日本 --x=1	1	1	1	/
+rjust	/usr/bin/日本 --x=1	1	1	1	/
+cjust	/usr/bin/日本 --x=1	1	1	1	/
+uresize	/usr/bin/日本 --x=1	2	0	/u
+uresize	/usr/bin/日本 --x=1	2	1	/u
+luresize	/usr/bin/日本 --x=1	2	0	=1
+luresize	/usr/bin/日本 --x=1	2	1	=1
+ljust	/usr/bin/日本 --x=1	2	0	0	/u
+rjust	/usr/bin/日本 --x=1	2	0	0	/u
+cjust	/usr/bin/日本 --x=1	2	0	0	/u
+ljust	/usr/bin/日本 --x=1	2	1	0	/u
+rjust	/usr/bin/日本 --x=1	2	1	0	/u
+cjust	/usr/bin/日本 --x=1	2	1	0	/u
+ljust	/usr/bin/日本 --x=1	2	1	1	/u
+rjust	/usr/bin/日本 --x=1	2	1	1	/u
+cjust	/usr/bin/日本 --x=1	2	1	1	/u
+uresize	/usr/bin/日本 --x=1	3	0	/us
+uresize	/usr/bin/日本 --x=1	3	1	/us
+luresize	/usr/bin/日本 --x=1	3	0	x=1
+luresize	/usr/bin/日本 --x=1	3	1	x=1
+ljust	/usr/bin/日本 --x=1	3	0	0	/us
+rjust	/usr/bin/日本 --x=1	3	0	0	/us
+cjust	/usr/bin/日本 --x=1	3	0	0	/us
+ljust	/usr/bin/日本 --x=1	3	1	0	/us
+rjust	/usr/bin/日本 --x=1	3	1	0	/us
+cjust	/usr/bin/日本 --x=1	3	1	0	/us
+ljust	/usr/bin/日本 --x=1	3	1	1	/us
+rjust	/usr/bin/日本 --x=1	3	1	1	/us
+cjust	/usr/bin/日本 --x=1	3	1	1	/us
+uresize	/usr/bin/日本 --x=1	4	0	/usr
+uresize	/usr/bin/日本 --x=1	4	1	/usr
+luresize	/usr/bin/日本 --x=1	4	0	-x=1
+luresize	/usr/bin/日本 --x=1	4	1	-x=1
+ljust	/usr/bin/日本 --x=1	4	0	0	/usr
+rjust	/usr/bin/日本 --x=1	4	0	0	/usr
+cjust	/usr/bin/日本 --x=1	4	0	0	/usr
+ljust	/usr/bin/日本 --x=1	4	1	0	/usr
+rjust	/usr/bin/日本 --x=1	4	1	0	/usr
+cjust	/usr/bin/日本 --x=1	4	1	0	/usr
+ljust	/usr/bin/日本 --x=1	4	1	1	/usr
+rjust	/usr/bin/日本 --x=1	4	1	1	/usr
+cjust	/usr/bin/日本 --x=1	4	1	1	/usr
+uresize	/usr/bin/日本 --x=1	5	0	/usr/
+uresize	/usr/bin/日本 --x=1	5	1	/usr/
+luresize	/usr/bin/日本 --x=1	5	0	--x=1
+luresize	/usr/bin/日本 --x=1	5	1	--x=1
+ljust	/usr/bin/日本 --x=1	5	0	0	/usr/
+rjust	/usr/bin/日本 --x=1	5	0	0	/usr/
+cjust	/usr/bin/日本 --x=1	5	0	0	/usr/
+ljust	/usr/bin/日本 --x=1	5	1	0	/usr/
+rjust	/usr/bin/日本 --x=1	5	1	0	/usr/
+cjust	/usr/bin/日本 --x=1	5	1	0	/usr/
+ljust	/usr/bin/日本 --x=1	5	1	1	/usr/
+rjust	/usr/bin/日本 --x=1	5	1	1	/usr/
+cjust	/usr/bin/日本 --x=1	5	1	1	/usr/
+uresize	/usr/bin/日本 --x=1	6	0	/usr/b
+uresize	/usr/bin/日本 --x=1	6	1	/usr/b
+luresize	/usr/bin/日本 --x=1	6	0	 --x=1
+luresize	/usr/bin/日本 --x=1	6	1	 --x=1
+ljust	/usr/bin/日本 --x=1	6	0	0	/usr/b
+rjust	/usr/bin/日本 --x=1	6	0	0	/usr/b
+cjust	/usr/bin/日本 --x=1	6	0	0	/usr/b
+ljust	/usr/bin/日本 --x=1	6	1	0	/usr/b
+rjust	/usr/bin/日本 --x=1	6	1	0	/usr/b
+cjust	/usr/bin/日本 --x=1	6	1	0	/usr/b
+ljust	/usr/bin/日本 --x=1	6	1	1	/usr/b
+rjust	/usr/bin/日本 --x=1	6	1	1	/usr/b
+cjust	/usr/bin/日本 --x=1	6	1	1	/usr/b
+uresize	/usr/bin/日本 --x=1	8	0	/usr/bin
+uresize	/usr/bin/日本 --x=1	8	1	/usr/bin
+luresize	/usr/bin/日本 --x=1	8	0	日本 --x=1
+luresize	/usr/bin/日本 --x=1	8	1	日本 --x=1
+ljust	/usr/bin/日本 --x=1	8	0	0	/usr/bin
+rjust	/usr/bin/日本 --x=1	8	0	0	/usr/bin
+cjust	/usr/bin/日本 --x=1	8	0	0	/usr/bin
+ljust	/usr/bin/日本 --x=1	8	1	0	/usr/bin
+rjust	/usr/bin/日本 --x=1	8	1	0	/usr/bin
+cjust	/usr/bin/日本 --x=1	8	1	0	/usr/bin
+ljust	/usr/bin/日本 --x=1	8	1	1	/usr/bin
+rjust	/usr/bin/日本 --x=1	8	1	1	/usr/bin
+cjust	/usr/bin/日本 --x=1	8	1	1	/usr/bin
+uresize	/usr/bin/日本 --x=1	10	0	/usr/bin/日
+uresize	/usr/bin/日本 --x=1	10	1	/usr/bin/
+luresize	/usr/bin/日本 --x=1	10	0	n/日本 --x=1
+luresize	/usr/bin/日本 --x=1	10	1	n/日本 --x=1
+ljust	/usr/bin/日本 --x=1	10	0	0	/usr/bin/\xe6
+rjust	/usr/bin/日本 --x=1	10	0	0	/usr/bin/\xe6
+cjust	/usr/bin/日本 --x=1	10	0	0	/usr/bin/\xe6
+ljust	/usr/bin/日本 --x=1	10	1	0	/usr/bin/日
+rjust	/usr/bin/日本 --x=1	10	1	0	/usr/bin/日
+cjust	/usr/bin/日本 --x=1	10	1	0	/usr/bin/日
+ljust	/usr/bin/日本 --x=1	10	1	1	/usr/bin/
+rjust	/usr/bin/日本 --x=1	10	1	1	/usr/bin/
+cjust	/usr/bin/日本 --x=1	10	1	1	/usr/bin/
+uresize	/usr/bin/日本 --x=1	11	0	/usr/bin/日本
+uresize	/usr/bin/日本 --x=1	11	1	/usr/bin/\x00
+luresize	/usr/bin/日本 --x=1	11	0	in/日本 --x=1
+luresize	/usr/bin/日本 --x=1	11	1	in/日本 --x=1
+ljust	/usr/bin/日本 --x=1	11	0	0	/usr/bin/\xe6\x97
+rjust	/usr/bin/日本 --x=1	11	0	0	/usr/bin/\xe6\x97
+cjust	/usr/bin/日本 --x=1	11	0	0	/usr/bin/\xe6\x97
+ljust	/usr/bin/日本 --x=1	11	1	0	/usr/bin/日本
+rjust	/usr/bin/日本 --x=1	11	1	0	/usr/bin/日本
+cjust	/usr/bin/日本 --x=1	11	1	0	/usr/bin/日本
+ljust	/usr/bin/日本 --x=1	11	1	1	/usr/bin/\x00
+rjust	/usr/bin/日本 --x=1	11	1	1	/usr/bin/\x00
+cjust	/usr/bin/日本 --x=1	11	1	1	/usr/bin/\x00
+uresize	/usr/bin/日本 --x=1	12	0	/usr/bin/日本 
+uresize	/usr/bin/日本 --x=1	12	1	/usr/bin/\x00
+luresize	/usr/bin/日本 --x=1	12	0	bin/日本 --x=1
+luresize	/usr/bin/日本 --x=1	12	1	bin/日本 --x=1
+ljust	/usr/bin/日本 --x=1	12	0	0	/usr/bin/日
+rjust	/usr/bin/日本 --x=1	12	0	0	/usr/bin/日
+cjust	/usr/bin/日本 --x=1	12	0	0	/usr/bin/日
+ljust	/usr/bin/日本 --x=1	12	1	0	/usr/bin/日本 
+rjust	/usr/bin/日本 --x=1	12	1	0	/usr/bin/日本 
+cjust	/usr/bin/日本 --x=1	12	1	0	/usr/bin/日本 
+ljust	/usr/bin/日本 --x=1	12	1	1	/usr/bin/\x00
+rjust	/usr/bin/日本 --x=1	12	1	1	/usr/bin/\x00
+cjust	/usr/bin/日本 --x=1	12	1	1	/usr/bin/\x00
+uresize	/usr/bin/日本 --x=1	20	0	/usr/bin/日本 --x=1
+uresize	/usr/bin/日本 --x=1	20	1	/usr/bin/日本 --
+luresize	/usr/bin/日本 --x=1	20	0	/usr/bin/日本 --x=1
+luresize	/usr/bin/日本 --x=1	20	1	/usr/bin/日本 --x=1
+ljust	/usr/bin/日本 --x=1	20	0	0	/usr/bin/日本 --x=
+rjust	/usr/bin/日本 --x=1	20	0	0	/usr/bin/日本 --x=
+cjust	/usr/bin/日本 --x=1	20	0	0	/usr/bin/日本 --x=
+ljust	/usr/bin/日本 --x=1	20	1	0	/usr/bin/日本 --x=1   
+rjust	/usr/bin/日本 --x=1	20	1	0	   /usr/bin/日本 --x=1
+cjust	/usr/bin/日本 --x=1	20	1	0	  /usr/bin/日本 --x=1 
+ljust	/usr/bin/日本 --x=1	20	1	1	/usr/bin/日本 --x=1   
+rjust	/usr/bin/日本 --x=1	20	1	1	   /usr/bin/日本 --x=1
+cjust	/usr/bin/日本 --x=1	20	1	1	  /usr/bin/日本 --x=1 
+replace_ascii_control		
+replace_ascii_control	plain	plain
+replace_ascii_control	a\x09b\x0ac	a b c
+replace_ascii_control	\x1b[31mred	 [31mred
+replace_ascii_control	日本\x09語	日本 語
+replace_ascii_control	\x7f	\x7f
+replace_ascii_control	bad \xff\x09 byte	bad    byte
+s_contains_ic	Firefox	fox	1
+s_contains_ic	Firefox	FIRE	1
+s_contains_ic	Firefox	x 	0
+s_contains_ic			0
+s_contains_ic	abc		1
+s_contains_ic		a	0
+s_contains_ic	日本	本	1
+s_replace	a.b.c	.		abc
+s_replace	aaa	a	b	bbb
+s_replace	x	y	z	x
+s_replace	aab	ab	b	b
+ssplit		 	
+ssplit	foo	 	[foo]
+ssplit	foo       bar         baz    	 	[foo][bar][baz]
+ssplit	foobo  oho  barbo  bo  bazbo	o	[f][b][  ][h][  barb][  b][  bazb]

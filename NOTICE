@@ -1,0 +1,31 @@
+rtop
+Copyright 2026 Alfredo Colangelo
+
+rtop is a Rust port of btop++, and aims to display identically to it.
+
+This product contains material derived from btop++:
+
+    btop++
+    Copyright 2021 Aristocratos (jakob@qvantnet.com)
+    https://github.com/aristocratos/btop
+
+btop++ is licensed under the Apache License, Version 2.0. The theme files in
+themes/ come from btop++ and keep their own attribution headers.
+
+This product may contain material derived from btop-rust (btoprs):
+
+    btop-rust
+    Copyright 2026 Ēriks Remess
+    https://github.com/EriksRemess/btop-rust
+
+btop-rust is licensed under the Apache License, Version 2.0. Files that take
+code from it say so in their header comment.
+
+The regular expressions of the process filter (src/regex.rs) are a port of
+libc++'s <regex>:
+
+    The LLVM Project
+    https://github.com/llvm/llvm-project
+
+The LLVM Project is licensed under the Apache License, Version 2.0, with LLVM
+Exceptions.
