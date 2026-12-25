@@ -13,14 +13,14 @@ use crate::config::Config;
 use crate::shared::{GpuInfoSupported, Shared};
 use crate::theme::Theme;
 
-struct Random(u32);
+pub(super) struct Random(pub(super) u32);
 
 impl Random {
-    fn below(&mut self, below: i32) -> i32 {
+    pub(super) fn below(&mut self, below: i32) -> i32 {
         self.0 = self.0.wrapping_mul(1664525).wrapping_add(1013904223);
         ((self.0 >> 8) % below as u32) as i32
     }
-    fn pick(&mut self, list: &[&'static str]) -> &'static str {
+    pub(super) fn pick(&mut self, list: &[&'static str]) -> &'static str {
         list[self.below(list.len() as i32) as usize]
     }
     /// A number of up to <bits> bits, from 16 bits at a time

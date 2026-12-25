@@ -10,7 +10,7 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use crate::config::Config;
-use crate::regex::{Regex, TooComplex};
+use crate::regex::{Grammar, Regex, TooComplex};
 use crate::tools::{Humanize, byte_order, floating_humanizer, s_contains_ic, sec_to_dhms};
 
 /// The state of a process that died while the list is paused
@@ -31,7 +31,7 @@ pub struct ProcInfo {
     pub state: u8,
     pub p_nice: i64,
     pub ppid: u32,
-    /// Start time in microseconds since 1970, and cpu time used in the system's own unit
+    /// Start time in microseconds since 1970 (Linux: in ticks since boot), and cpu time used in the system's own unit
     pub cpu_s: u64,
     pub cpu_t: u64,
     /// Age in seconds when it died in a paused list
@@ -112,10 +112,11 @@ pub struct Filter {
 }
 
 impl Filter {
-    fn new(text: &str) -> Self {
+    fn new(text: &str, grammar: Grammar) -> Self {
+        let pattern = text.strip_prefix('!');
         Self {
             text: text.to_string(),
-            regex: text.strip_prefix('!').and_then(Regex::new),
+            regex: pattern.and_then(|pattern| Regex::new(pattern, grammar)),
         }
     }
 
@@ -188,9 +189,13 @@ pub struct DetailSource {
     /// Values the histories keep: the box's width
     pub width: i32,
     pub now_seconds: u64,
+    /// What a process's start time counts
+    pub units_per_second: u64,
     pub status: fn(u8) -> &'static str,
+    /// KiB of memory as Linux's smaps tells it, to show instead of the list's
+    pub smaps: Option<u64>,
     /// Bytes read from and written to disks, when the system tells them
-    pub io: Option<(u64, u64)>,
+    pub io: (Option<u64>, Option<u64>),
 }
 
 /// btop's `Proc::collapse`, `expand`, `toggle_children` and `collapse_all`: what the keys want of the next tree
@@ -241,6 +246,8 @@ pub struct ProcList {
     pub filter_found: usize,
     /// The list comes from a replay's fixture
     pub replayed: Option<Replayed>,
+    /// Which expressions the filter takes
+    pub grammar: Grammar,
     sorting: String,
     reverse: bool,
     filter: Filter,
@@ -265,7 +272,7 @@ impl ProcList {
             tree_mode: tree != self.tree,
         };
         if changes.filter {
-            self.filter = Filter::new(filter);
+            self.filter = Filter::new(filter, self.grammar);
         }
         if changes.sorted {
             self.sorting = sorting.to_string();
@@ -331,7 +338,9 @@ impl ProcList {
         let seconds = if d.entry.state == DEAD {
             d.entry.death_time
         } else {
-            source.now_seconds.wrapping_sub(d.entry.cpu_s / 1_000_000)
+            source
+                .now_seconds
+                .wrapping_sub(d.entry.cpu_s / source.units_per_second)
         };
         d.elapsed = sec_to_dhms(seconds, false, false);
         if d.elapsed.len() > 8 {
@@ -348,16 +357,23 @@ impl ProcList {
         //? Expand process status from single char to explanative string
         d.status = (source.status)(d.entry.state);
 
-        let mem = d.entry.mem as i64;
+        let mem = source.smaps.map_or(d.entry.mem, |kib| kib << 10) as i64;
         push(&mut d.mem_bytes, mem);
-        d.memory = floating_humanizer(cfg, d.entry.mem, Humanize::default());
+        let (value, start) = source.smaps.map_or((d.entry.mem, 0), |kib| (kib, 1));
+        let how = Humanize {
+            start,
+            ..Default::default()
+        };
+        d.memory = floating_humanizer(cfg, value, how);
         if d.first_mem == -1 || d.first_mem < mem / 2 || d.first_mem > mem * 4 {
             d.first_mem = (mem as u64 * 2).min(source.total_mem) as i64;
             self.redraw = true;
         }
-        if let Some((read, written)) = source.io {
-            d.io_read = floating_humanizer(cfg, read, Humanize::default());
-            d.io_write = floating_humanizer(cfg, written, Humanize::default());
+        let (read, written) = source.io;
+        for (bytes, shown) in [(read, &mut d.io_read), (written, &mut d.io_write)] {
+            if let Some(bytes) = bytes {
+                *shown = floating_humanizer(cfg, bytes, Humanize::default());
+            }
         }
     }
 
@@ -686,14 +702,14 @@ fn auto_collapse_oversized(procs: &mut [ProcInfo], threshold: i32) {
     }
 }
 
-/// Until Linux has a collector (M9): no processes
-#[cfg(not(target_os = "macos"))]
+/// On other systems: no processes
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 #[derive(Default)]
 pub struct ProcCollector {
     pub list: ProcList,
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 impl ProcCollector {
     pub fn collect(&mut self, _cfg: &Config, _no_update: bool, _width: i32, _total_mem: u64) {}
 }
@@ -704,14 +720,93 @@ pub mod tests {
     //! (tools/golden/proc_probe.cpp). The sorter's rows are here, the collector's in macos_proc.rs.
     use super::*;
 
-    /// Check every row whose name <replay> knows, which gives None for the others; returns how many it knew
-    pub fn golden(replay: impl Fn(&[&str], &str) -> Option<Result<(), String>>) -> usize {
+    pub fn num<T: std::str::FromStr>(text: &str) -> T {
+        text.parse()
+            .unwrap_or_else(|_| panic!("not a number: {text}"))
+    }
+
+    pub fn equal(what: &str, btop: &str, rtop: &str) -> Result<(), String> {
+        let differ = || format!("{what}\n  btop {btop}\n  rtop {rtop}");
+        (btop == rtop).then_some(()).ok_or_else(differ)
+    }
+
+    /// A process as the probes print it, its texts through <text>
+    pub fn show(p: &ProcInfo, text: impl Fn(&str) -> String) -> String {
+        format!(
+            "{}:{}:{}:{}:{}:{}:{:x}:{:x}:{}:{}:{}:{}:{}:{}:{}:{}:{}:{}:{}{}",
+            p.pid,
+            text(&p.name),
+            text(&p.cmd),
+            p.threads,
+            text(&p.user),
+            p.mem,
+            p.cpu_p.to_bits(),
+            p.cpu_c.to_bits(),
+            p.state,
+            p.p_nice,
+            p.ppid,
+            p.cpu_s,
+            p.cpu_t,
+            p.death_time,
+            text(&p.short_cmd),
+            p.prefix,
+            p.depth,
+            p.tree_index,
+            u8::from(p.collapsed),
+            u8::from(p.filtered)
+        )
+    }
+
+    /// The count, the selection and the detail view
+    pub fn show_details(list: &ProcList, cfg: &Config, text: impl Fn(&str) -> String) -> String {
+        let d = &list.detailed;
+        let join = |values: &VecDeque<i64>| {
+            let texts: Vec<String> = values.iter().map(i64::to_string).collect();
+            texts.join(" ")
+        };
+        format!(
+            "{}/{}/{}/{}/{}/{}/{:x}/{}/{}/{}/{}/{}/{}/{}/{}/{}/{}",
+            list.numpids(),
+            cfg.get_i("proc_start"),
+            cfg.get_i("proc_selected"),
+            u8::from(list.redraw),
+            d.last_pid,
+            d.entry.pid,
+            d.entry.cpu_p.to_bits(),
+            d.entry.mem,
+            d.elapsed,
+            text(&d.parent),
+            d.status,
+            d.io_read,
+            d.io_write,
+            d.memory,
+            d.first_mem,
+            join(&d.cpu_percent),
+            join(&d.mem_bytes)
+        )
+    }
+
+    pub const MACOS_ROWS: &str = include_str!("../../tests/golden/proc.tsv");
+    pub const LINUX_ROWS: &str = include_str!("../../tests/golden/proc_linux.tsv");
+    /// The machine of `LINUX_ROWS` is an ARM one
+    pub const LINUX: Grammar = Grammar::Linux { is_signed: false };
+    const BOTH: [(Grammar, &str); 2] = [(Grammar::Macos, MACOS_ROWS), (LINUX, LINUX_ROWS)];
+
+    /// Check every row whose name <replay> knows, which gives None for the others; returns how many it knew. Where btop
+    /// crashed or took too long ("?") rtop only has to come back
+    pub fn golden(
+        file: &str,
+        replay: impl Fn(&[&str], &str) -> Option<Result<(), String>>,
+    ) -> usize {
         let (mut rows, mut wrong) = (0, Vec::new());
-        for line in include_str!("../../tests/golden/proc.tsv").lines() {
+        for line in file.lines() {
             let (call, expected) = line.rsplit_once('\t').unwrap();
             let Some(result) = replay(&call.split('\t').collect::<Vec<_>>(), expected) else {
                 continue;
             };
+            if expected == "?" {
+                continue;
+            }
             rows += 1;
             wrong.extend(result.err());
         }
@@ -747,7 +842,7 @@ pub mod tests {
 
     #[test]
     fn sorts_as_btop() {
-        let rows = golden(|row, expected| {
+        let rows = golden(MACOS_ROWS, |row, expected| {
             let ["sort", keys, list] = row else {
                 return None;
             };
@@ -804,77 +899,83 @@ pub mod tests {
     /// Each expression on every text: search and match, 0 no, 1 yes, 2 too complex; nothing when it is not valid
     #[test]
     fn regexes_as_cpp() {
-        let texts = std::cell::OnceCell::new();
-        let rows = golden(|row, expected| {
-            let pattern = match row {
-                ["texts", some] => {
-                    texts
-                        .set(some.split(',').map(text).collect::<Vec<_>>())
-                        .unwrap();
-                    return None;
-                }
-                ["regex", pattern] => text(pattern),
-                _ => return None,
-            };
-            let digit = |answer: Result<bool, TooComplex>| match answer {
-                Ok(is_match) => char::from(b'0' + u8::from(is_match)),
-                Err(TooComplex) => '2',
-            };
-            let regex = Regex::new(&pattern);
-            let got: String = regex.iter().fold(String::new(), |mut got, regex| {
-                for text in texts.get().unwrap() {
-                    got.extend([digit(regex.search(text)), digit(regex.matches(text))]);
-                }
-                got
+        for (grammar, file) in BOTH {
+            let texts = std::cell::OnceCell::new();
+            let rows = golden(file, |row, expected| {
+                let pattern = match row {
+                    ["texts", some] => {
+                        texts
+                            .set(some.split(',').map(text).collect::<Vec<_>>())
+                            .unwrap();
+                        return None;
+                    }
+                    ["regex", pattern] => text(pattern),
+                    _ => return None,
+                };
+                let digit = |answer: Result<bool, TooComplex>| match answer {
+                    Ok(is_match) => char::from(b'0' + u8::from(is_match)),
+                    Err(TooComplex) => '2',
+                };
+                let regex = Regex::new(&pattern, grammar);
+                let got: String = regex.iter().fold(String::new(), |mut got, regex| {
+                    for text in texts.get().unwrap() {
+                        got.extend([digit(regex.search(text)), digit(regex.matches(text))]);
+                    }
+                    got
+                });
+                let differ = || format!("{grammar:?} {pattern:?}: btop {expected} rtop {got}");
+                Some((got == expected).then_some(()).ok_or_else(differ))
             });
-            let differ = || format!("{pattern:?}: btop {expected} rtop {got}");
-            Some((got == expected).then_some(()).ok_or_else(differ))
-        });
-        assert!(rows > 6000, "only {rows} golden rows");
+            assert!(rows > 6000, "only {rows} golden rows of {grammar:?}");
+        }
     }
 
     #[test]
     fn filters_as_btop() {
-        let rows = golden(|row, expected| {
-            let ["filter", filter, some] = row else {
-                return None;
-            };
-            let filter = Filter::new(&text(filter));
-            let answer = |row: &str| {
-                let f: Vec<&str> = row.split(':').collect();
-                let p = ProcInfo {
-                    pid: f[0].parse().unwrap(),
-                    name: text(f[1]),
-                    cmd: text(f[2]),
-                    user: text(f[3]).into(),
-                    ..Default::default()
+        for (grammar, file) in BOTH {
+            let rows = golden(file, |row, expected| {
+                let ["filter", filter, some] = row else {
+                    return None;
                 };
-                if filter.matches(&p) { '1' } else { '0' }
-            };
-            let got: String = some.split(';').map(answer).collect();
-            let differ = || format!("{:?}: btop {expected} rtop {got}", filter.text);
-            Some((got == expected).then_some(()).ok_or_else(differ))
-        });
-        assert!(rows > 800, "only {rows} golden rows");
+                let filter = Filter::new(&text(filter), grammar);
+                let answer = |row: &str| {
+                    let f: Vec<&str> = row.split(':').collect();
+                    let p = ProcInfo {
+                        pid: f[0].parse().unwrap(),
+                        name: text(f[1]),
+                        cmd: text(f[2]),
+                        user: text(f[3]).into(),
+                        ..Default::default()
+                    };
+                    if filter.matches(&p) { '1' } else { '0' }
+                };
+                let got: String = some.split(';').map(answer).collect();
+                let differ =
+                    || format!("{grammar:?} {:?}: btop {expected} rtop {got}", filter.text);
+                Some((got == expected).then_some(()).ok_or_else(differ))
+            });
+            assert!(rows > 800, "only {rows} golden rows of {grammar:?}");
 
-        // the characters with a name, as in [[.hyphen.]]: which bytes match
-        let rows = golden(|row, expected| {
-            let ["named", name] = row else {
-                return None;
-            };
-            let filter = Filter::new(&format!("!^[[{}]]$", text(name)));
-            let is_match = |byte: &u8| {
-                filter.matches(&ProcInfo {
-                    pid: 10,
-                    cmd: crate::tools::from_bytes(&[*byte]),
-                    ..Default::default()
-                })
-            };
-            let got = (1..=255).filter(is_match).map(|b| format!("{b:02x}"));
-            let got = got.collect::<String>();
-            let differ = || format!("{:?}: btop {expected} rtop {got}", filter.text);
-            Some((got == expected).then_some(()).ok_or_else(differ))
-        });
-        assert!(rows > 180, "only {rows} golden rows");
+            // the characters with a name, as in [[.hyphen.]]: which bytes match
+            let rows = golden(file, |row, expected| {
+                let ["named", name] = row else {
+                    return None;
+                };
+                let filter = Filter::new(&format!("!^[[{}]]$", text(name)), grammar);
+                let is_match = |byte: &u8| {
+                    filter.matches(&ProcInfo {
+                        pid: 10,
+                        cmd: crate::tools::from_bytes(&[*byte]),
+                        ..Default::default()
+                    })
+                };
+                let got = (1..=255).filter(is_match).map(|b| format!("{b:02x}"));
+                let got = got.collect::<String>();
+                let differ =
+                    || format!("{grammar:?} {:?}: btop {expected} rtop {got}", filter.text);
+                Some((got == expected).then_some(()).ok_or_else(differ))
+            });
+            assert!(rows > 180, "only {rows} golden rows of {grammar:?}");
+        }
     }
 }

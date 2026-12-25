@@ -10,7 +10,7 @@
 
 use std::collections::HashMap;
 
-use crate::draw::{Banner, Env, banner_gen, create_box, symbols};
+use crate::draw::{Banner, Env, banner_gen, create_box, logo_colors, looks_like_btop, symbols};
 use crate::input::MouseLoc;
 use crate::theme::hex_to_color;
 use crate::tools::{cjust, fx, isint, mv, repeat, str_to_upper, to_bytes};
@@ -82,6 +82,9 @@ const HELP_TEXT: &[(&str, &str)] = &[
     ("", "For bug reporting and project updates, visit:"),
     ("", "https://github.com/aristocratos/btop"),
 ];
+
+/// Where rtop's users go instead of the last line of `HELP_TEXT`, which stays btop's
+const RTOP_URL: &str = "https://github.com/colangelo/rtop";
 
 const MENU_NORMAL: [[&str; 3]; 3] = [
     [
@@ -562,8 +565,7 @@ impl Menu {
             if !tty_mode {
                 // btop asks for these with hex_to_color's defaults: truecolor even with truecolor off
                 let color = |hex: &str| hex_to_color(hex, false, "fg");
-                let banner = crate::draw::BANNER_SRC;
-                self.colors_selected = [color(banner[0].0), color(banner[2].0), color(banner[4].0)];
+                self.colors_selected = logo_colors().map(color);
                 self.colors_normal = [color("#CC"), color("#AA"), color("#80")];
             }
         } else if matches!(key, "escape" | "q" | "m" | "mouse_click") {
@@ -742,6 +744,10 @@ impl Menu {
                 .take((height - 3).max(0) as usize)
             {
                 cy += 1;
+                let description = match *description {
+                    "https://github.com/aristocratos/btop" if !looks_like_btop() => RTOP_URL,
+                    text => text,
+                };
                 out += &format!(
                     "{}{}{}{}{}{}{description}",
                     mv::to(cy, x + 1),

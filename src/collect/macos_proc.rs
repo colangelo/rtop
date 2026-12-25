@@ -379,8 +379,10 @@ impl ProcCollector {
                 total_mem,
                 width,
                 now_seconds: frozen_time().unwrap_or(0) as u64,
+                units_per_second: 1_000_000,
                 status: get_status,
-                io: None,
+                smaps: None,
+                io: (None, None),
             };
             self.list.replay(cfg, no_update, &source);
             return;
@@ -434,8 +436,10 @@ impl ProcCollector {
             total_mem: machine.total_mem,
             width: machine.width,
             now_seconds: source.now_micros() / 1_000_000,
+            units_per_second: 1_000_000,
             status: get_status,
-            io: source.disk_io(pid),
+            smaps: None,
+            io: source.disk_io(pid).unzip(),
         };
         self.list.collect_details(cfg, pid, &detail);
     }
@@ -561,25 +565,13 @@ impl ProcCollector {
 mod tests {
     //! The rows of tests/golden/proc.tsv (tools/golden/proc_probe.cpp) that btop's macOS collector made
     use super::super::macos::{Ticks, sum_ticks};
-    use std::collections::VecDeque;
-
     use super::super::proc::Requests;
-    use super::super::proc::tests::golden;
+    use super::super::proc::tests::{MACOS_ROWS, equal, golden, num, show, show_details};
     use super::*;
 
     fn unhex(text: &str) -> Bytes {
         let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).unwrap();
         (text != "-").then(|| (0..text.len()).step_by(2).map(byte).collect())
-    }
-
-    fn num<T: std::str::FromStr>(text: &str) -> T {
-        text.parse()
-            .unwrap_or_else(|_| panic!("not a number: {text}"))
-    }
-
-    fn equal(what: &str, btop: &str, rtop: &str) -> Result<(), String> {
-        let differ = || format!("{what}\n  btop {btop}\n  rtop {rtop}");
-        (btop == rtop).then_some(()).ok_or_else(differ)
     }
 
     type Bytes = Option<Vec<u8>>;
@@ -708,61 +700,6 @@ mod tests {
         }
     }
 
-    fn show(p: &ProcInfo) -> String {
-        format!(
-            "{}:{}:{}:{}:{}:{}:{:x}:{:x}:{}:{}:{}:{}:{}:{}:{}:{}:{}:{}:{}{}",
-            p.pid,
-            p.name,
-            p.cmd,
-            p.threads,
-            p.user,
-            p.mem,
-            p.cpu_p.to_bits(),
-            p.cpu_c.to_bits(),
-            p.state,
-            p.p_nice,
-            p.ppid,
-            p.cpu_s,
-            p.cpu_t,
-            p.death_time,
-            p.short_cmd,
-            p.prefix,
-            p.depth,
-            p.tree_index,
-            u8::from(p.collapsed),
-            u8::from(p.filtered)
-        )
-    }
-
-    /// The count, the selection and the detail view
-    fn show_details(list: &ProcList, cfg: &Config) -> String {
-        let d = &list.detailed;
-        let join = |values: &VecDeque<i64>| {
-            let texts: Vec<String> = values.iter().map(i64::to_string).collect();
-            texts.join(" ")
-        };
-        format!(
-            "{}/{}/{}/{}/{}/{}/{:x}/{}/{}/{}/{}/{}/{}/{}/{}/{}/{}",
-            list.numpids(),
-            cfg.get_i("proc_start"),
-            cfg.get_i("proc_selected"),
-            u8::from(list.redraw),
-            d.last_pid,
-            d.entry.pid,
-            d.entry.cpu_p.to_bits(),
-            d.entry.mem,
-            d.elapsed,
-            d.parent,
-            d.status,
-            d.io_read,
-            d.io_write,
-            d.memory,
-            d.first_mem,
-            join(&d.cpu_percent),
-            join(&d.mem_bytes)
-        )
-    }
-
     fn collect(row: &[&str], expected: &str) -> Result<(), String> {
         let shared: Vec<i32> = row[2].split(':').map(num).collect();
         let pairs = |text: &str| -> Vec<(String, String)> {
@@ -806,8 +743,9 @@ mod tests {
                 (box_.select_max, box_.selected_pid) = (7, cfg.get_i("selected_pid"));
                 box_.locate_selection(&mut cfg, list);
             }
-            let mut rtop: Vec<String> = list.procs.iter().map(show).collect();
-            rtop.push(show_details(list, &cfg));
+            let mut rtop: Vec<String> =
+                list.procs.iter().map(|p| show(p, str::to_string)).collect();
+            rtop.push(show_details(list, &cfg, str::to_string));
             if rtop.join(";") != btop {
                 let btop: Vec<&str> = btop.split(';').collect();
                 let place = (0..btop.len().max(rtop.len()))
@@ -832,13 +770,15 @@ mod tests {
 
     #[test]
     fn collects_as_btop() {
-        let rows = golden(|row, expected| (row[0] == "collect").then(|| collect(row, expected)));
+        let rows = golden(MACOS_ROWS, |row, expected| {
+            (row[0] == "collect").then(|| collect(row, expected))
+        });
         assert!(rows > 70, "only {rows} golden rows");
     }
 
     #[test]
     fn reads_programs_as_btop() {
-        let rows = golden(|row, expected| {
+        let rows = golden(MACOS_ROWS, |row, expected| {
             let ["program", path, args] = row else {
                 return None;
             };
@@ -854,7 +794,7 @@ mod tests {
 
     #[test]
     fn reads_the_kernels_structs() {
-        let rows = golden(|row, expected| {
+        let rows = golden(MACOS_ROWS, |row, expected| {
             let got = match row[0] {
                 "kinfo" => {
                     let k = Kinfo::parse(unhex(row[1]).unwrap().as_slice().try_into().unwrap());

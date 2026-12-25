@@ -285,9 +285,12 @@ fn watts_from_the_energy_counter() {
     let mut cpu = tree.collector(1, &config());
     assert!(cpu.supports_watts);
     cpu.old_energy_at -= std::time::Duration::from_secs(2);
+    let start = cpu.old_energy_at;
     tree.put(RAPL, "31000000\n");
     let watts = cpu.watts();
-    assert!((14.9..=15.0).contains(&watts), "{watts}");
+    // 30 J in the 2 s and what this test took, which on a busy machine can be long
+    let least = 30.0 / start.elapsed().as_secs_f32() - 0.01;
+    assert!((least..=15.0).contains(&watts), "{watts}, at least {least}");
     assert!(!Tree::new("norapl").collector(1, &config()).supports_watts);
 }
 

@@ -820,21 +820,20 @@ pub fn utf_cjust(s: &str, x: usize, wide: bool) -> String {
     }
 }
 
-/// Replace ascii control characters with a space; in a text that is not UTF-8, also all that is not ascii, as btop does
+/// Replace ascii control characters with a space
 pub fn replace_ascii_control(s: &str) -> String {
     if has_lone_bytes(s) {
+        // not UTF-8: btop compares each `char` with a space, and where it has a sign the bytes from 128 on are less
+        let is_less = |b: u8| b < b' ' || (SIGNED_CHAR && b >= 128);
         let bytes = to_bytes(s);
-        let blank = |&b| {
-            if (b' '..0x80).contains(&b) {
-                char::from(b)
-            } else {
-                ' '
-            }
-        };
-        return bytes.iter().map(blank).collect();
+        let blank = |&b| if is_less(b) { b' ' } else { b };
+        return from_bytes(&bytes.iter().map(blank).collect::<Vec<_>>());
     }
     s.chars().map(|c| if c < ' ' { ' ' } else { c }).collect()
 }
+
+/// C's `char` has a sign on macOS and on Intel, and none on Linux on ARM
+const SIGNED_CHAR: bool = std::ffi::c_char::MIN != 0;
 
 /// Return <str> with only lowercase characters
 pub fn str_to_lower(s: &str) -> String {
@@ -1085,7 +1084,12 @@ mod golden {
         let (mut rows, mut wrong) = (0, Vec::new());
         for line in include_str!("../tests/golden/tools.tsv").lines() {
             let fields: Vec<String> = line.split('\t').map(unescape).collect();
-            let (expected, call_fields) = fields.split_last().unwrap();
+            let (mut expected, call_fields) = fields.split_last().unwrap();
+            // the one row of 5,199 that btop's build for Linux on ARM answers otherwise
+            let kept = from_bytes(b"bad \xff  byte");
+            if !SIGNED_CHAR && line.starts_with("replace_ascii_control\tbad \\xff") {
+                expected = &kept;
+            }
             let got = call(&call_fields[0], &call_fields[1..]);
             rows += 1;
             if got != *expected {

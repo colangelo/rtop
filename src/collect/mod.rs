@@ -15,9 +15,11 @@ pub use net::NetCollector;
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub use none::CpuCollector;
 
+#[cfg(target_os = "linux")]
+pub use linux_proc::ProcCollector;
 #[cfg(target_os = "macos")]
 pub use macos_proc::ProcCollector;
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub use proc::ProcCollector;
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
@@ -37,6 +39,8 @@ pub mod linux_cpu;
 pub mod linux_mem;
 #[cfg(any(target_os = "linux", test))]
 pub mod linux_net;
+#[cfg(any(target_os = "linux", test))]
+pub mod linux_proc;
 #[cfg(target_os = "macos")]
 pub mod macos;
 #[cfg(target_os = "macos")]

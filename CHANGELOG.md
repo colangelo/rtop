@@ -1,7 +1,17 @@
 # Changelog
 
-Each release says which btop it matches. The number is rtop's own: 1.0.0 will be the first release in which everything
-matches btop on macOS and Linux.
+Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
+macOS and Linux both match.
+
+## 0.2.0 (2026-12-25)
+
+Matches btop++ 1.4.8 on macOS (Apple Silicon) and, for every box, on Linux on ARM (tested in Docker, without sensors, battery
+or GPU). What rtop shows as its own: the logo, its version and its address.
+
+- Linux: the process box, with tree, filter, details, signals and nice values.
+- A compact logo in its own colours, in the menu, the help, the options and the empty screen.
+- `rtop v…` on the edge of the CPU box.
+- The help names rtop's address instead of btop's.
 
 ## 0.1.0 (2026-12-25)
 

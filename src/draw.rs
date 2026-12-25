@@ -203,33 +203,97 @@ pub fn create_box(
     out + &th.reset + &mv::to(y + 1, x + 1)
 }
 
-/// btop.cpp `Global::Banner_src`, with rtop's own name in the same letters: the logo and the version beside it are the
-/// one thing on screen that is not btop's
-pub const BANNER_SRC: [(&str, &str); 6] = [
+/// btop.cpp `Global::Banner_src`, drawn only for a comparison with btop (`looks_like_btop`)
+const BANNER_SRC: [(&str, &str); 6] = [
     ("#E62525", "██████╗ ████████╗ ██████╗ ██████╗"),
-    ("#CD2121", "██╔══██╗╚══██╔══╝██╔═══██╗██╔══██╗"),
-    ("#B31D1D", "██████╔╝   ██║   ██║   ██║██████╔╝"),
-    ("#9A1919", "██╔══██╗   ██║   ██║   ██║██╔═══╝"),
-    ("#801414", "██║  ██║   ██║   ╚██████╔╝██║"),
-    ("#000000", "╚═╝  ╚═╝   ╚═╝    ╚═════╝ ╚═╝"),
+    ("#CD2121", "██╔══██╗╚══██╔══╝██╔═══██╗██╔══██╗   ██╗    ██╗"),
+    (
+        "#B31D1D",
+        "██████╔╝   ██║   ██║   ██║██████╔╝ ██████╗██████╗",
+    ),
+    (
+        "#9A1919",
+        "██╔══██╗   ██║   ██║   ██║██╔═══╝  ╚═██╔═╝╚═██╔═╝",
+    ),
+    ("#801414", "██████╔╝   ██║   ╚██████╔╝██║        ╚═╝    ╚═╝"),
+    ("#000000", "╚═════╝    ╚═╝    ╚═════╝ ╚═╝"),
 ];
 
-/// The logo of btop, for comparing the two screens cell by cell: only with this variable set (tools/fidelity sets it)
-const BTOP_LOGO_ENV: &str = "RTOP_BTOP_LOGO";
-const BTOP_BANNER: [&str; 6] = [
-    "██████╗ ████████╗ ██████╗ ██████╗",
-    "██╔══██╗╚══██╔══╝██╔═══██╗██╔══██╗   ██╗    ██╗",
-    "██████╔╝   ██║   ██║   ██║██████╔╝ ██████╗██████╗",
-    "██╔══██╗   ██║   ██║   ██║██╔═══╝  ╚═██╔═╝╚═██╔═╝",
-    "██████╔╝   ██║   ╚██████╔╝██║        ╚═╝    ╚═╝",
-    "╚═════╝    ╚═╝    ╚═════╝ ╚═╝",
+/// rtop's own logo, in the letters of the menu's items. It stands on the
+/// last three of the six rows of btop's, so nothing around it moves
+const LOGO: [(&str, &str); 3] = [
+    ("#FFB454", "╦═╗╔╦╗╔═╗╔═╗"),
+    ("#F7931E", "╠╦╝ ║ ║ ║╠═╝"),
+    ("#E06C00", "╩╚═ ╩ ╚═╝╩  "),
 ];
+
+/// The colours of the selected item of the main menu: the logo's, as in btop
+pub fn logo_colors() -> [&'static str; 3] {
+    if looks_like_btop() {
+        [BANNER_SRC[0].0, BANNER_SRC[2].0, BANNER_SRC[4].0]
+    } else {
+        LOGO.map(|(color, _)| color)
+    }
+}
+
+/// With this variable set, as tools/fidelity does, rtop shows btop's logo and address and no version label, so that the
+/// two screens can be compared cell by cell
+const BTOP_LOGO_ENV: &str = "RTOP_BTOP_LOGO";
+pub fn looks_like_btop() -> bool {
+    std::env::var_os(BTOP_LOGO_ENV).is_some()
+}
+
+/// `rtop v…` on the edge of the cpu box that has no buttons, at its right end
+fn version_label(env: &Env, (x, y): (i32, i32), (width, height): (i32, i32)) -> String {
+    let (row, left, right) = if env.cfg.get_b("cpu_bottom") {
+        (y, symbols::TITLE_LEFT, symbols::TITLE_RIGHT)
+    } else {
+        let bottom = y + height - 1;
+        (bottom, symbols::TITLE_LEFT_DOWN, symbols::TITLE_RIGHT_DOWN)
+    };
+    let (th, text) = (env.theme, concat!("rtop v", env!("CARGO_PKG_VERSION")));
+    let line_color = th.c("cpu_box");
+    format!(
+        "{}{line_color}{left}{}{}{text}{}{line_color}{right}{}",
+        mv::to(row, x + width - text.len() as i32 - 4),
+        fx::B,
+        th.c("title"),
+        fx::UB,
+        th.reset
+    )
+}
 
 /// `Draw::banner_gen`'s statics
 #[derive(Default, Clone, Debug)]
 pub struct Banner {
     banner: String,
     width: usize,
+}
+
+/// rtop's logo and version, from the first of the six rows
+fn own_logo(env: &Env) -> String {
+    let (lowcolor, tty_mode) = (env.cfg.get_b("lowcolor"), env.cfg.get_b("tty_mode"));
+    let mut out = mv::d(3);
+    for (z, (color, line)) in LOGO.iter().enumerate() {
+        if z > 0 {
+            out += &mv::l(crate::tools::ulen(line) as i32);
+            out += &mv::d(1);
+        }
+        out += &match tty_mode {
+            true if z == 0 => "\x1b[93m".to_string(),
+            true => "\x1b[33m".to_string(),
+            false => crate::theme::hex_to_color(color, lowcolor, "fg"),
+        };
+        out += line;
+    }
+    out + &format!(
+        " {}{}{}v{}{}",
+        env.theme.c("main_fg"),
+        fx::B,
+        fx::I,
+        env!("CARGO_PKG_VERSION"),
+        env.theme.reset
+    )
 }
 
 /// `Draw::banner_gen`
@@ -246,19 +310,15 @@ pub fn banner_gen(
     if redraw {
         st.banner.clear();
     }
+    if st.banner.is_empty() && !looks_like_btop() {
+        st.banner = own_logo(env);
+        st.width = ulen(LOGO[0].1);
+    }
     if st.banner.is_empty() {
-        let is_btops = std::env::var_os(BTOP_LOGO_ENV).is_some();
-        let (version, gap) = if is_btops {
-            let version = crate::config::VERSION;
-            (version, 18 - version.len() as i32)
-        } else {
-            (env!("CARGO_PKG_VERSION"), 1)
-        };
         let lowcolor = env.cfg.get_b("lowcolor");
         let tty_mode = env.cfg.get_b("tty_mode");
         let mut oc = String::new();
         for (z, (color, line)) in BANNER_SRC.iter().enumerate() {
-            let line = if is_btops { BTOP_BANNER[z] } else { line };
             let w = ulen(line);
             if w > st.width {
                 st.width = w;
@@ -302,11 +362,11 @@ pub fn banner_gen(
         }
         st.banner += &format!(
             "{}{}{}{}v{}{}",
-            mv::r(gap),
+            mv::r(18 - crate::config::VERSION.len() as i32),
             env.theme.c("main_fg"),
             fx::B,
             fx::I,
-            version,
+            crate::config::VERSION,
             env.theme.reset
         );
     }
@@ -528,7 +588,10 @@ pub mod proc {
 
 #[path = "draw_proc.rs"]
 mod proc_box;
-#[cfg(all(test, target_os = "macos"))]
+#[cfg(all(
+    test,
+    any(target_os = "macos", all(target_os = "linux", target_arch = "aarch64"))
+))]
 #[path = "draw_proc_golden.rs"]
 mod proc_golden;
 pub use proc_box::Proc;
@@ -2848,6 +2911,10 @@ impl Draw {
             bx += &create_box(
                 env, b_x, b_y, b_width, b_height, "", false, &cpu_title, "", 0,
             );
+            // the golden frames in the tests are btop's
+            if !cfg!(test) && !looks_like_btop() {
+                bx += &version_label(env, (x, y), (width, height));
+            }
             self.cpu.box_ = bx;
         }
 
@@ -3173,6 +3240,33 @@ mod tests {
     use crate::theme::Theme;
 
     #[test]
+    fn the_version_stands_on_the_edge_without_buttons() {
+        let mut cfg = Config::new();
+        let mut theme = Theme::new();
+        theme.update_themes();
+        theme.set_theme(&cfg);
+        let shared = Shared::m4_pro();
+        for (cpu_bottom, row, [left, right]) in [(false, 12, ["┘", "└"]), (true, 3, ["┐", "┌"])]
+        {
+            cfg.set_b("cpu_bottom", cpu_bottom);
+            let env = Env {
+                cfg: &cfg,
+                theme: &theme,
+                shared: &shared,
+                term_width: 80,
+                term_height: 24,
+            };
+            let label = version_label(&env, (1, 3), (80, 10));
+            let text = concat!("rtop v", env!("CARGO_PKG_VERSION"));
+            // the closing sign, one line character and the corner end the row
+            let start = mv::to(row, 80 - 1 - text.len() as i32 - 2);
+            assert!(label.starts_with(&start), "{label:?}");
+            let place = |part: &str| label.find(part).unwrap();
+            assert!(place(left) < place(text) && place(text) < place(right));
+        }
+    }
+
+    #[test]
     fn the_banner_says_rtop_and_its_version() {
         let cfg = Config::new();
         let mut theme = Theme::new();
@@ -3187,8 +3281,10 @@ mod tests {
             term_height: 40,
         };
         let banner = banner_gen(&mut Banner::default(), &env, 5, 0, true, false);
-        // 34 columns wide, in the middle of 120
-        assert!(banner.starts_with(&mv::to(5, 43)), "{banner:?}");
+        // 12 columns wide, in the middle of 120, on the last three of six rows
+        let start = mv::to(5, 54) + &mv::d(3);
+        assert!(banner.starts_with(&start), "{banner:?}");
+        assert!(LOGO.iter().all(|(_, line)| banner.contains(line)));
         assert!(banner.contains(&format!("v{}", env!("CARGO_PKG_VERSION"))));
         assert!(!banner.contains(crate::config::VERSION));
     }

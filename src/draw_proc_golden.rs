@@ -1,7 +1,9 @@
 //! Every row of tests/golden/proc_draw.tsv is what btop v1.4.8's own Input::process, Proc::selection and Proc::draw made
 //! of a key or an update: the settings after it, and the length and hash of the frame.
+//! proc_draw_linux.tsv holds the rows that btop's build for Linux on ARM makes otherwise: the signals have other numbers
+//! there, and C's `char` has no sign, so a text that is not UTF-8 keeps its bytes (replace_ascii_control in tools.rs).
 //! This makes the same processes from the same random numbers as tools/golden/proc_draw_probe.cpp.
-use super::cpu_golden::Random;
+use super::memnet_golden::Random;
 use super::*;
 use crate::collect::proc::{ProcInfo, ProcList, SORT_VECTOR};
 use crate::menu::{Action as MenuAction, Menu, MenuCtx, Processes};
@@ -751,15 +753,27 @@ fn frames(mut show: impl FnMut(usize, usize, &str, &str)) {
 #[test]
 fn every_byte_is_btops() {
     let mut rows = include_str!("../tests/golden/proc_draw.tsv").lines();
+    let mut linux = include_str!("../tests/golden/proc_draw_linux.tsv")
+        .lines()
+        .filter(|_| cfg!(target_os = "linux"))
+        .peekable();
+    let place = |row: &str| -> Vec<u32> {
+        let numbers = row.split('\t').take(2).map(str::parse);
+        numbers.collect::<Result<_, _>>().unwrap_or_default()
+    };
     let (mut count, mut wrong) = (0, Vec::new());
     frames(|_, _, got, _| {
         let btop = rows.next().unwrap_or("nothing");
+        let btop = linux
+            .next_if(|row| place(row) == place(btop))
+            .unwrap_or(btop);
         count += 1;
         if got != btop {
             wrong.push(format!("btop {btop}  rtop {got}"));
         }
     });
     assert!(count == 10928 && rows.next().is_none(), "{count} frames");
+    assert_eq!(linux.next(), None);
     // See a frame: tools/golden/build.sh BTOP_SRC CASE STEP proc, and
     // RTOP_FRAME="CASE STEP proc" cargo test print_frame -- --ignored --nocapture
     assert!(
