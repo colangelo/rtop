@@ -3,6 +3,18 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.3.0 (2026-12-25)
+
+Matches the same btop as 0.2.1. The menus are now rtop's own:
+
+- Lighter surfaces instead of black, mixed from the colours of the theme. The options show their sections as tabs, every
+  second item on a stripe, and what is on, off or a value in its own colour. The keys stand on the lower edge.
+- `h`, `j`, `k` and `l` work in every menu, also without the option "Vim keys": `1` to `6` choose the section, `j` and `k` the
+  item, `h` and `l` the value.
+- The name and version on the CPU box are orange. `version_color` and `version_style` change that, in the options or in
+  `rtop.conf`: a colour's name, any `#RRGGBB` or the theme's, and bold, italic, both or none.
+- The text on themes names rtop's own folder for them.
+
 ## 0.2.1 (2026-12-25)
 
 Matches the same btop as 0.2.0, in the same places. Fixes from the first part of the speed and stability check:

@@ -19,6 +19,10 @@ use crate::tools::{cjust, fx, isint, mv, repeat, str_to_upper, to_bytes};
 mod proc_menus;
 pub use proc_menus::{Processes, processes};
 
+#[path = "menu_look.rs"]
+mod look;
+use look::{Look, area};
+
 #[path = "menu_options.rs"]
 mod options;
 
@@ -382,6 +386,8 @@ impl MsgBox {
 /// btop's `Menu` namespace
 #[derive(Default)]
 pub struct Menu {
+    /// rtop's own look and keys, not btop's: `!looks_like_btop()`
+    pub own: bool,
     /// `Menu::active`
     pub active: bool,
     /// `Menu::redraw`: the menu's background has to be made again (`calcSizes` sets it)
@@ -417,6 +423,11 @@ impl Menu {
             redraw: true,
             ..Self::default()
         }
+    }
+
+    /// The menus in rtop's own look, or in btop's
+    pub fn with_look(own: bool) -> Self {
+        Self { own, ..Self::new() }
     }
 
     /// `Menu::show`; <signal> is for `SignalSend`, -1 without
@@ -511,6 +522,14 @@ impl Menu {
         None
     }
 
+    /// The menu that is now on the screen, on rtop's surfaces or as btop's
+    fn show_overlay(&mut self, env: &Env, out: String) {
+        self.overlay = match Look::new(env, self.own) {
+            Some(look) => look.paint(env.theme, &out),
+            None => out,
+        };
+    }
+
     /// `msgBox::clear`
     fn clear_message_box(&mut self) {
         self.message_box = MsgBox::default();
@@ -534,7 +553,8 @@ impl Menu {
                 format!("display menu or box!{}", th.reset),
             ];
             self.message_box = MsgBox::new(env, 45, BoxTypes::Ok, &content, "error");
-            self.overlay = self.message_box.draw(env, &mut self.mouse_mappings);
+            let out = self.message_box.draw(env, &mut self.mouse_mappings);
+            self.show_overlay(env, out);
         }
         match self.message_box.input(key) {
             MsgReturn::OkYes | MsgReturn::NoEsc => {
@@ -561,7 +581,11 @@ impl Menu {
 
         if self.redraw {
             self.main_y = env.term_height / 2 - 10;
-            self.bg = banner_gen(ctx.banner, env, self.main_y, 0, true, false);
+            self.bg = Look::new(env, self.own).map_or(String::new(), |look| {
+                let at = (env.term_width / 2 - 17, self.main_y + 2);
+                area(&look.panel, at, (34, 15))
+            });
+            self.bg += &banner_gen(ctx.banner, env, self.main_y, 0, true, false);
             if !tty_mode {
                 // btop asks for these with hex_to_color's defaults: truecolor even with truecolor off
                 let color = |hex: &str| hex_to_color(hex, false, "fg");
@@ -645,7 +669,7 @@ impl Menu {
                 }
             }
             out += &th.reset;
-            self.overlay = out;
+            self.show_overlay(env, out);
         }
 
         if self.redraw { Ret::Changed } else { retval }
@@ -667,7 +691,10 @@ impl Menu {
             let rows = self.help_height - 3;
             self.help_pages = (entries as f64 / rows as f64).ceil() as i32;
             self.help_page = 0;
-            self.bg = banner_gen(ctx.banner, env, self.help_y, 0, true, false);
+            self.bg = Look::new(env, self.own).map_or(String::new(), |look| {
+                area(&look.bar, (self.help_x, self.help_y + 2), (78, 4))
+            });
+            self.bg += &banner_gen(ctx.banner, env, self.help_y, 0, true, false);
             self.bg += &create_box(
                 env,
                 self.help_x,
@@ -759,7 +786,7 @@ impl Menu {
                 );
             }
             out += &th.reset;
-            self.overlay = out;
+            self.show_overlay(env, out);
         }
 
         if self.redraw { Ret::Changed } else { retval }

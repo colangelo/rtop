@@ -68,14 +68,14 @@ impl Fixture {
     /// Select the option called `name`
     fn select(&mut self, name: &str) {
         for (cat, category) in categories().enumerate() {
-            if let Some(index) = category.entries().position(|o| o.name == name) {
+            if let Some(index) = category.shown(self.menu.own).position(|o| o.name == name) {
                 self.key(&format!("{}", cat + 1));
                 for _ in 0..index {
                     self.key("down");
                 }
                 let st = &self.menu.options;
                 let at = st.item_height * st.page + st.selected;
-                assert_eq!(option_at(st.selected_cat, at).name, name);
+                assert_eq!(option_at(st.selected_cat, at, self.menu.own).name, name);
                 return;
             }
         }
@@ -289,4 +289,121 @@ fn a_click_selects_edits_or_closes() {
     f.click("mouse_click", [30, row]);
     assert!(!f.menu.options.editing);
     assert_eq!(f.click("mouse_click", [1, 1]).0, Ret::Closed);
+}
+
+/// rtop's own look and keys. Without them, as in the tests above, all is btop's
+fn own() -> Fixture {
+    let mut f = Fixture::new(120, 40);
+    f.menu.own = true;
+    f.menu.redraw = true;
+    f.key("");
+    f.menu.redraw = false;
+    f
+}
+
+#[test]
+fn h_j_k_and_l_work_without_vim_keys() {
+    let mut f = own();
+    assert!(!f.cfg.get_b("vim_keys"));
+    f.key("1");
+    f.key("j");
+    f.key("j");
+    assert_eq!(f.menu.options.selected, 2);
+    f.key("k");
+    assert_eq!(f.menu.options.selected, 1);
+    let before = f.cfg.get_b("theme_background");
+    f.key("l");
+    assert_eq!(f.cfg.get_b("theme_background"), !before);
+    f.key("h");
+    assert_eq!(f.cfg.get_b("theme_background"), before);
+    // while a value is typed they are letters
+    f.select("custom_cpu_name");
+    f.type_over("hjkl");
+    f.key("enter");
+    assert_eq!(f.cfg.get_s("custom_cpu_name"), "hjkl");
+}
+
+#[test]
+fn a_menu_stands_on_its_panel_in_every_theme() {
+    let mut f = own();
+    let themes = f.theme.themes.len();
+    for background in [true, false] {
+        f.cfg.set_b("theme_background", background);
+        for _ in 0..themes {
+            f.key("1");
+            f.key("l");
+            f.theme.set_theme(&f.cfg);
+            f.menu.redraw = true;
+            f.key("");
+            f.menu.redraw = false;
+            let name = f.cfg.get_s("color_theme").to_string();
+            let env = Env {
+                cfg: &f.cfg,
+                theme: &f.theme,
+                shared: &f.shared,
+                term_width: 120,
+                term_height: 40,
+            };
+            let overlay = &f.menu.overlay;
+            let Some(look) = Look::new(&env, true) else {
+                // this one has only the terminal's 16 colours, and stays btop's
+                assert_eq!(name, "TTY");
+                continue;
+            };
+            // the theme's background shows nowhere before the end
+            let (reset, end) = (&f.theme.reset, overlay.len() - f.theme.reset.len());
+            assert!(overlay.ends_with(reset.as_str()));
+            for (at, _) in overlay[..end].match_indices(reset.as_str()) {
+                assert!(
+                    overlay[at + reset.len()..].starts_with(&look.panel),
+                    "{name}"
+                );
+            }
+            // the first section and its first option are selected, and the other sections have their names
+            for text in [
+                "1 General",
+                "Memory",
+                "Processes",
+                "section",
+                "~/.config/rtop/themes",
+            ] {
+                assert!(overlay.contains(text), "{name}: {text}");
+            }
+        }
+    }
+    // tty mode has no colours for it
+    f.cfg.set_b("tty_mode", true);
+    f.menu.redraw = true;
+    f.key("");
+    assert!(!f.menu.overlay.contains("section"));
+}
+
+#[test]
+fn the_version_s_color_and_style_are_chosen_or_typed() {
+    let mut f = own();
+    f.select("version_color");
+    assert!(f.menu.overlay.contains("2/11"));
+    assert!(f.key("l").1.screen_redraw);
+    assert_eq!(f.cfg.get_s("version_color"), "yellow");
+    f.type_over("#12ab34");
+    assert!(f.key("enter").1.screen_redraw);
+    assert_eq!(f.cfg.get_s("version_color"), "#12ab34");
+    f.type_over("loud");
+    f.key("enter");
+    assert!(f.menu.overlay.contains("Not a color name"));
+    f.key("enter");
+    assert_eq!(f.cfg.get_s("version_color"), "#12ab34");
+    // from a typed colour the names go on at the first
+    f.key("l");
+    assert_eq!(f.cfg.get_s("version_color"), "theme");
+    f.select("version_style");
+    f.key("l");
+    assert_eq!(f.cfg.get_s("version_style"), "italic");
+    // btop's menu does not have them
+    let btops = Fixture::new(120, 40);
+    assert!(
+        category(0)
+            .shown(btops.menu.own)
+            .all(|o| !o.name.starts_with("version_"))
+    );
 }

@@ -253,14 +253,34 @@ fn version_label(env: &Env, (x, y): (i32, i32), (width, height): (i32, i32)) -> 
     };
     let (th, text) = (env.theme, concat!("rtop v", env!("CARGO_PKG_VERSION")));
     let line_color = th.c("cpu_box");
+    let style = env.cfg.get_s("version_style");
+    let (bold, italic) = (style.contains("bold"), style.contains("italic"));
     format!(
-        "{}{line_color}{left}{}{}{text}{}{line_color}{right}{}",
+        "{}{line_color}{left}{}{}{}{text}{}{line_color}{right}{}",
         mv::to(row, x + width - text.len() as i32 - 4),
-        fx::B,
-        th.c("title"),
-        fx::UB,
+        if bold { fx::B } else { "" },
+        if italic { fx::I } else { "" },
+        version_color(env),
+        th.reset,
         th.reset
     )
+}
+
+/// The colour that `version_color` names
+fn version_color(env: &Env) -> String {
+    let chosen = env.cfg.get_s("version_color");
+    let named = crate::config::VERSION_COLORS.iter().find(|c| c.0 == chosen);
+    let (hex, nearest) = named.map_or((chosen, ""), |c| (c.1, c.2));
+    let color = if env.cfg.get_b("tty_mode") {
+        nearest.to_string()
+    } else {
+        crate::theme::hex_to_color(hex, env.cfg.get_b("lowcolor"), "fg")
+    };
+    if color.is_empty() {
+        env.theme.c("title").to_string()
+    } else {
+        color
+    }
 }
 
 /// `Draw::banner_gen`'s statics
@@ -3267,6 +3287,51 @@ mod tests {
             assert!(label.starts_with(&start), "{label:?}");
             let place = |part: &str| label.find(part).unwrap();
             assert!(place(left) < place(text) && place(text) < place(right));
+        }
+    }
+
+    #[test]
+    fn the_version_has_the_chosen_color_and_style() {
+        let mut cfg = Config::new();
+        let mut theme = Theme::new();
+        theme.update_themes();
+        theme.set_theme(&cfg);
+        let shared = Shared::m4_pro();
+        let title = theme.c("title").to_string();
+        let orange = "\x1b[38;2;247;147;30m";
+        for (color, style, tty, before) in [
+            ("orange", "bold", false, format!("{}{orange}", fx::B)),
+            (
+                "orange",
+                "none",
+                false,
+                format!("{}{orange}", symbols::TITLE_LEFT_DOWN),
+            ),
+            ("theme", "italic", false, format!("{}{title}", fx::I)),
+            (
+                "#010203",
+                "bold italic",
+                false,
+                format!("{}{}\x1b[38;2;1;2;3m", fx::B, fx::I),
+            ),
+            ("orange", "bold", true, format!("{}\x1b[33m", fx::B)),
+            ("#010203", "bold", true, format!("{}{title}", fx::B)),
+        ] {
+            cfg.set_s("version_color", color);
+            cfg.set_s("version_style", style);
+            cfg.set_b("tty_mode", tty);
+            let env = Env {
+                cfg: &cfg,
+                theme: &theme,
+                shared: &shared,
+                term_width: 80,
+                term_height: 24,
+            };
+            let label = version_label(&env, (1, 3), (80, 10));
+            assert!(
+                label.contains(&format!("{before}rtop v")),
+                "{color} {style}: {label:?}"
+            );
         }
     }
 

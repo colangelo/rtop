@@ -570,10 +570,12 @@ fn main() {
         draw: Draw::new(),
         runner: Runner::new(),
         input: Input::new(),
-        menu: Menu::new(),
+        menu: Menu::with_look(!draw::looks_like_btop()),
         low_color: cli.low_color,
         filter: cli.filter.clone(),
     };
+
+    app.cfg.own = !draw::looks_like_btop();
 
     {
         let config_dir = Config::get_config_dir();

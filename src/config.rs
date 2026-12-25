@@ -575,6 +575,45 @@ pub const DESCRIPTIONS: &[(&str, &str, Plat)] = &[
     ),
 ];
 
+/// rtop's own settings, which btop does not have and passes over in a file: name, description, default.
+/// They stand at the end of the file, and only when `Config::own` is set
+pub const OWN_STRINGS: &[(&str, &str, &str)] = &[
+    (
+        "version_color",
+        "#* Color of rtop's name and version on the cpu box: \"theme\", \"orange\", \"yellow\", \"green\", \"cyan\", \"blue\", \"purple\", \"pink\", \"red\", \"white\",\n#* \"grey\" or a color like \"#F7931E\". btop has no such setting.",
+        "orange",
+    ),
+    (
+        "version_style",
+        "#* Style of rtop's name and version on the cpu box: \"none\", \"bold\", \"italic\" or \"bold italic\". btop has no such setting.",
+        "bold",
+    ),
+];
+
+/// The names `version_color` takes, each with its colour and the nearest of a terminal's 16. "theme" is the titles' colour
+pub const VERSION_COLORS: &[(&str, &str, &str)] = &[
+    ("theme", "", ""),
+    ("orange", "#F7931E", "\x1b[33m"),
+    ("yellow", "#FFD75F", "\x1b[93m"),
+    ("green", "#77CA9B", "\x1b[92m"),
+    ("cyan", "#5FD7D7", "\x1b[96m"),
+    ("blue", "#5F9FEF", "\x1b[94m"),
+    ("purple", "#AF87FF", "\x1b[35m"),
+    ("pink", "#FF87C8", "\x1b[95m"),
+    ("red", "#E65050", "\x1b[91m"),
+    ("white", "#FFFFFF", "\x1b[97m"),
+    ("grey", "#888888", "\x1b[90m"),
+];
+pub const VERSION_COLOR_NAMES: &[&str] = &[
+    "theme", "orange", "yellow", "green", "cyan", "blue", "purple", "pink", "red", "white", "grey",
+];
+pub const VERSION_STYLES: &[&str] = &["none", "bold", "italic", "bold italic"];
+
+/// A colour as "#RRGGBB"
+fn is_hex_color(value: &str) -> bool {
+    value.len() == 7 && value.starts_with('#') && value[1..].bytes().all(|c| c.is_ascii_hexdigit())
+}
+
 pub const DEFAULT_STRINGS: &[(&str, &str, Plat)] = &[
     ("color_theme", "Default", Plat::All),
     ("shown_boxes", "cpu mem net proc", Plat::All),
@@ -725,6 +764,8 @@ pub struct Config {
     pub conf_dir: Option<PathBuf>,
     pub conf_file: Option<PathBuf>,
     pub write_new: bool,
+    /// Write rtop's own settings too: `!looks_like_btop()`
+    pub own: bool,
     pub valid_error: String,
     pub current_boxes: Vec<String>,
     pub preset_list: Vec<String>,
@@ -746,7 +787,9 @@ impl Config {
                 .iter()
                 .filter(|e| e.2.enabled())
                 .map(|e| (e.0, e.1.to_string()))
+                .chain(OWN_STRINGS.iter().map(|e| (e.0, e.2.to_string())))
                 .collect(),
+            own: false,
             bools: DEFAULT_BOOLS
                 .iter()
                 .filter(|e| e.2.enabled())
@@ -796,7 +839,8 @@ impl Config {
 
     /// btop's `Config::_locked`: setting a key that the file holds means the file is written again
     fn mark(&mut self, name: &str) {
-        if !self.write_new && described(name) {
+        let own = || self.own && OWN_STRINGS.iter().any(|e| e.0 == name);
+        if !self.write_new && (described(name) || own()) {
             self.write_new = true;
         }
     }
@@ -993,6 +1037,13 @@ impl Config {
             self.valid_error = format!("Invalid value for show_gpu_info: {value}");
         } else if name == "presets" && !self.presets_valid(value) {
             return false;
+        } else if name == "version_color"
+            && !VERSION_COLOR_NAMES.contains(&value)
+            && !is_hex_color(value)
+        {
+            self.valid_error = format!("Not a color name or #RRGGBB: {value}");
+        } else if name == "version_style" && !VERSION_STYLES.contains(&value) {
+            self.valid_error = format!("Invalid version_style: {value}");
         } else if name == "cpu_core_map" {
             for map in ssplit(value, ' ') {
                 let map_split = ssplit(&map, ':');
@@ -1100,6 +1151,7 @@ impl Config {
             .iter()
             .filter(|d| d.2.enabled())
             .map(|d| d.0)
+            .chain(OWN_STRINGS.iter().map(|e| e.0))
             .collect();
 
         // istream helpers on (b, p)
@@ -1280,6 +1332,15 @@ impl Config {
                 let _ = write!(buffer, "{b}");
             }
             buffer.push('\n');
+        }
+        if self.own {
+            for (name, description, _) in OWN_STRINGS {
+                let _ = write!(
+                    buffer,
+                    "\n{description}\n{name} = \"{}\"\n",
+                    self.get_s(name)
+                );
+            }
         }
         buffer
     }
@@ -1511,6 +1572,39 @@ mod tests {
         assert!(c.write_new);
         let (c, _) = loaded("headless", "update_ms = 1500\n");
         assert!(c.write_new);
+    }
+
+    #[test]
+    fn rtops_own_settings_stand_after_btops() {
+        let mut c = Config::new();
+        let btops = c.current_config();
+        assert!(!btops.contains("version_"));
+        c.own = true;
+        c.set_s("version_color", "#12abEF");
+        c.set_s("version_style", "bold italic");
+        assert!(c.write_new);
+        let text = c.current_config();
+        assert!(text.starts_with(&btops) && text.ends_with("version_style = \"bold italic\"\n"));
+        let (c, w) = loaded("own", &text);
+        assert!(w.is_empty(), "{w:?}");
+        assert_eq!(
+            (c.get_s("version_color"), c.get_s("version_style")),
+            ("#12abEF", "bold italic")
+        );
+        // what is no colour or style leaves the default
+        for wrong in ["#12abE", "#12abEFG", "12abEF", "Orange", "", "#12ab\u{e9}F"] {
+            let (c, w) = loaded(
+                "own-wrong",
+                &format!("{btops}version_color = \"{wrong}\"\nversion_style = \"loud\"\n"),
+            );
+            assert_eq!(w.len(), 2, "{wrong}: {w:?}");
+            assert_eq!(
+                (c.get_s("version_color"), c.get_s("version_style")),
+                ("orange", "bold")
+            );
+        }
+        let names: Vec<&str> = VERSION_COLORS.iter().map(|e| e.0).collect();
+        assert_eq!(names, VERSION_COLOR_NAMES);
     }
 
     /// btop's strings are bytes: those that are not UTF-8 are written back as they were read

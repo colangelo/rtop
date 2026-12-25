@@ -352,7 +352,7 @@ impl Menu {
                 self.mouse_mappings.insert(name.into(), at);
             }
             out += &th.reset;
-            self.overlay = out;
+            self.show_overlay(env, out);
         }
 
         if self.redraw { Ret::Changed } else { retval }
@@ -389,8 +389,14 @@ impl Menu {
                 _ => "signal",
             };
             self.message_box = MsgBox::new(env, 50, BoxTypes::YesNo, &content, title);
-            self.overlay = self.message_box.draw(env, &mut self.mouse_mappings);
+            let out = self.message_box.draw(env, &mut self.mouse_mappings);
+            self.show_overlay(env, out);
         }
+        let key = match key {
+            "h" if self.own => "left",
+            "l" if self.own => "right",
+            _ => key,
+        };
         match self.message_box.input(key) {
             MsgReturn::OkYes => {
                 self.send(ctx, pid, signal);
@@ -402,7 +408,8 @@ impl Menu {
                 self.close_proc_menu()
             }
             MsgReturn::Select => {
-                self.overlay = self.message_box.draw(env, &mut self.mouse_mappings);
+                let out = self.message_box.draw(env, &mut self.mouse_mappings);
+                self.show_overlay(env, out);
                 Ret::Changed
             }
             MsgReturn::Invalid if self.redraw => Ret::Changed,
@@ -431,7 +438,8 @@ impl Menu {
                 format!("{reason}{}", th.reset),
             ];
             self.message_box = MsgBox::new(env, 50, BoxTypes::Ok, &content, "error");
-            self.overlay = self.message_box.draw(env, &mut self.mouse_mappings);
+            let out = self.message_box.draw(env, &mut self.mouse_mappings);
+            self.show_overlay(env, out);
         }
         match self.message_box.input(key) {
             MsgReturn::OkYes | MsgReturn::NoEsc => {
@@ -534,7 +542,7 @@ impl Menu {
                 out += &help_line(ctx, (row, x + 3), &key, text);
             }
             out += &th.reset;
-            self.overlay = out;
+            self.show_overlay(env, out);
         }
 
         if self.redraw { Ret::Changed } else { retval }

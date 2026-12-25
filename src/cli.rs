@@ -165,7 +165,9 @@ pub fn parse(args: &[OsString], tty: bool, out: &mut dyn Write) -> Result<Cli, i
 
 /// Print the default config: the command line is read before any config file, so these are the defaults
 pub fn default_config(tty: bool, out: &mut dyn Write) {
-    let config = Config::new().current_config();
+    let mut config = Config::new();
+    config.own = !crate::draw::looks_like_btop();
+    let config = config.current_config();
     if !tty {
         let _ = out.write_all(config.as_bytes());
         return;

@@ -16,6 +16,7 @@ pub use table::CATEGORIES;
 use crate::config::{
     BASE_10_BITRATE_VALUES, DEFAULT_BOOLS, DEFAULT_INTS, DISABLE_PRESET_OPTIONS, LOG_LEVELS, Plat,
     SHOW_GPU_VALUES, TEMP_SCALES, VALID_GRAPH_SYMBOLS, VALID_GRAPH_SYMBOLS_DEF,
+    VERSION_COLOR_NAMES, VERSION_STYLES,
 };
 
 //* btop_shared.cpp `Proc::sort_vector`
@@ -84,6 +85,48 @@ impl Category {
     }
 }
 
+/// rtop's own settings, in the menu after `theme_background`
+pub const OWN_OPTIONS: &[OptionDef] = &[
+    OptionDef {
+        name: "version_color",
+        plat: Plat::All,
+        lines: &[
+            (Plat::All, "Color of rtop's name and version."),
+            (Plat::All, ""),
+            (Plat::All, "They stand on the edge of the cpu box."),
+            (Plat::All, ""),
+            (Plat::All, "Left and right go through the names."),
+            (Plat::All, "Enter takes any color, as in \"#F7931E\"."),
+            (Plat::All, ""),
+            (Plat::All, "\"theme\" is the color of the titles."),
+        ],
+    },
+    OptionDef {
+        name: "version_style",
+        plat: Plat::All,
+        lines: &[
+            (Plat::All, "Style of rtop's name and version."),
+            (Plat::All, ""),
+            (
+                Plat::All,
+                "\"none\", \"bold\", \"italic\" or \"bold italic\".",
+            ),
+            (Plat::All, ""),
+            (Plat::All, "Some terminals show no italics."),
+        ],
+    },
+];
+
+impl Category {
+    /// The options of the menu: btop's, and with <own> rtop's
+    pub fn shown(&self, own: bool) -> impl Iterator<Item = &'static OptionDef> {
+        self.entries().flat_map(move |option| {
+            let more = own && option.name == "theme_background";
+            std::iter::once(option).chain(OWN_OPTIONS.iter().filter(move |_| more))
+        })
+    }
+}
+
 impl OptionDef {
     pub fn description(&self) -> impl Iterator<Item = &'static str> {
         self.lines.iter().filter(|l| l.0.enabled()).map(|l| l.1)
@@ -102,6 +145,8 @@ impl OptionDef {
     pub fn choices(&self) -> Choices {
         match self.name {
             "color_theme" => Choices::Themes,
+            "version_color" => Choices::List(VERSION_COLOR_NAMES),
+            "version_style" => Choices::List(VERSION_STYLES),
             "log_level" => Choices::List(LOG_LEVELS),
             "temp_scale" => Choices::List(TEMP_SCALES),
             "freq_mode" => Choices::List(FREQ_MODES),

@@ -7,6 +7,7 @@
 
 use std::path::Path;
 
+use super::look::{Look, area, key_help};
 use super::{BoxTypes, Menu, Menus, MsgBox, MsgReturn, Ret};
 use crate::App;
 use crate::config::Config;
@@ -17,7 +18,8 @@ use crate::shared::{GPU_SUPPORT, Shared};
 use crate::text_edit::TextEdit;
 use crate::theme::{Theme, ThemeEntry};
 use crate::tools::{
-    Term, capitalize, cjust, cout, fx, mv, repeat, s_replace, term, ulen, uresize, utf_cjust,
+    Term, capitalize, cjust, cout, fx, ljust, mv, repeat, s_replace, term, ulen, uresize,
+    utf_cjust, utf_ljust,
 };
 
 /// Where btop would find its own themes. rtop's are embedded; this is the path it writes for one that a user's
@@ -97,9 +99,9 @@ fn category(index: i32) -> &'static Category {
         .expect("selected_cat is a category")
 }
 
-fn option_at(cat: i32, index: i32) -> &'static OptionDef {
+fn option_at(cat: i32, index: i32, own: bool) -> &'static OptionDef {
     category(cat)
-        .entries()
+        .shown(own)
         .nth(index as usize)
         .expect("the selection is an option")
 }
@@ -109,6 +111,19 @@ fn theme_path(entry: &ThemeEntry) -> String {
         ThemeEntry::Builtin(n) => n.to_string(),
         ThemeEntry::File(p) => p.to_string_lossy().into_owned(),
         ThemeEntry::Embedded(n, _) => format!("{THEME_DIR}/{n}"),
+    }
+}
+
+/// What rtop calls a section of the options
+fn section_name(name: &str) -> &str {
+    match name {
+        "general" => "General",
+        "cpu" => "CPU",
+        "gpu" => "GPU",
+        "mem" => "Memory",
+        "net" => "Network",
+        "proc" => "Processes",
+        name => name,
     }
 }
 
@@ -175,10 +190,11 @@ impl Menu {
     fn options_step(&mut self, ctx: &mut OptionsCtx, key: &str) -> (Ret, Effects) {
         let mut effects = Effects::default();
         let tty_mode = ctx.cfg.get_b("tty_mode");
-        let vim_keys = ctx.cfg.get_b("vim_keys");
+        // rtop takes h, j, k and l in every menu
+        let vim_keys = self.own || ctx.cfg.get_b("vim_keys");
         if self.options.max_items == 0 {
             self.options.max_items = categories()
-                .map(|c| c.entries().count() as i32)
+                .map(|c| c.shown(self.own).count() as i32)
                 .max()
                 .unwrap_or(0);
         }
@@ -305,6 +321,7 @@ impl Menu {
     }
 
     fn options_background(&mut self, ctx: &mut OptionsCtx) {
+        let look = Look::new(&ctx.env(), self.own);
         self.mouse_mappings.clear();
         let st = &mut self.options;
         st.pred = Pred::default();
@@ -324,8 +341,15 @@ impl Menu {
         };
         let th = env.theme;
         let (hi, div) = (th.c("hi_fg"), th.c("div_line"));
-        let mut bg = banner_gen(ctx.banner, &env, y, 0, true, false);
-        let title = format!("{hi}tab{}{}", th.c("main_fg"), symbols::RIGHT);
+        let mut bg = look
+            .as_ref()
+            .map_or(String::new(), |look| area(&look.bar, (x, y + 2), (78, 4)));
+        bg += &banner_gen(ctx.banner, &env, y, 0, true, false);
+        let title = if look.is_some() {
+            "options".to_string()
+        } else {
+            format!("{hi}tab{}{}", th.c("main_fg"), symbols::RIGHT)
+        };
         bg += &create_box(&env, x, y + 6, 78, height, hi, true, &title, "", 0);
         bg += &format!(
             "{}{hi}{}{div}{}{}{}{hi}{}{}{}{div}",
@@ -342,13 +366,31 @@ impl Menu {
             bg += &mv::to(y + 9 + i, x + 30);
             bg += symbols::V_LINE;
         }
+        if let Some(look) = look {
+            let sections = format!("1-{}", categories().count());
+            let keys = [
+                (sections.as_str(), "section"),
+                ("↑↓ jk", "item"),
+                ("←→ hl", "value"),
+                (symbols::ENTER, "edit"),
+                ("esc", "close"),
+            ];
+            bg += &area(&look.bar, (x + 1, y + 7), (76, 1));
+            bg += &area(&look.side, (x + 31, y + 9), (46, height - 4));
+            bg += &look.panel;
+            bg += &key_help(th, (x + 77, y + 6 + height - 1), &keys);
+        }
         self.bg = bg;
     }
 
     /// `mouseEnter:` start typing a new value for the selected option
     fn options_edit(&mut self, ctx: &OptionsCtx) {
         let st = &mut self.options;
-        let option = option_at(st.selected_cat, st.item_height * st.page + st.selected);
+        let option = option_at(
+            st.selected_cat,
+            st.item_height * st.page + st.selected,
+            self.own,
+        );
         st.editor = TextEdit::new(ctx.cfg.get_as_string(option.name), st.pred.int);
         st.editing = true;
         self.mouse_mappings.clear();
@@ -357,11 +399,18 @@ impl Menu {
     /// Enter while typing: take the value if it is valid, else say why not
     fn options_commit(&mut self, ctx: &mut OptionsCtx, effects: &mut Effects) {
         let st = &mut self.options;
-        let name = option_at(st.selected_cat, st.item_height * st.page + st.selected).name;
+        let name = option_at(
+            st.selected_cat,
+            st.item_height * st.page + st.selected,
+            self.own,
+        )
+        .name;
         let text = std::mem::take(&mut st.editor.text);
         if st.pred.string && ctx.cfg.string_valid(name, &text, ctx.term, ctx.shared) {
             ctx.cfg.set_s(name, &text);
-            if name == "custom_cpu_name" || name.starts_with("custom_gpu_name") {
+            if matches!(name, "custom_cpu_name" | "version_color")
+                || name.starts_with("custom_gpu_name")
+            {
                 effects.screen_redraw = true;
             } else if matches!(name, "shown_boxes" | "presets") {
                 effects.screen_redraw = true;
@@ -388,7 +437,11 @@ impl Menu {
         effects: &mut Effects,
     ) -> bool {
         let st = &mut self.options;
-        let option = option_at(st.selected_cat, st.item_height * st.page + st.selected);
+        let option = option_at(
+            st.selected_cat,
+            st.item_height * st.page + st.selected,
+            self.own,
+        );
         let name = option.name;
         if st.pred.int {
             let step = if name == "update_ms" { 100 } else { 1 };
@@ -468,8 +521,14 @@ impl Menu {
                 ctx.cfg.set_s(name, &list[i]);
                 if name == "base_10_bitrate" {
                     effects.recollect = true;
-                } else if matches!(name, "proc_sorting" | "cpu_sensor" | "show_gpu_info")
-                    || name.starts_with("graph_symbol")
+                } else if matches!(
+                    name,
+                    "proc_sorting"
+                        | "cpu_sensor"
+                        | "show_gpu_info"
+                        | "version_color"
+                        | "version_style"
+                ) || name.starts_with("graph_symbol")
                     || name.starts_with("cpu_graph_")
                 {
                     effects.screen_redraw = true;
@@ -484,8 +543,9 @@ impl Menu {
     }
 
     fn options_draw(&mut self, ctx: &mut OptionsCtx, tty_mode: bool) {
+        let look = Look::new(&ctx.env(), self.own);
         let st = &mut self.options;
-        let options: Vec<&'static OptionDef> = category(st.selected_cat).entries().collect();
+        let options: Vec<&'static OptionDef> = category(st.selected_cat).shown(self.own).collect();
         let count = options.len() as i32;
         let mut out = self.bg.clone();
         // btop divides by these; a terminal too low for one item would make them 0 or less
@@ -507,7 +567,9 @@ impl Menu {
             string,
             two_d: !string,
             browsable,
-            editable: !browsable && (string || kind == OptionType::Int),
+            // a colour is chosen by name or typed
+            editable: !browsable && (string || kind == OptionType::Int)
+                || current.name == "version_color",
         };
         let pred = st.pred;
         let (x, y, height) = (st.x, st.y, st.height);
@@ -519,13 +581,34 @@ impl Menu {
         let (tab_width, gap) = if GPU_SUPPORT { (12, 7) } else { (15, 10) };
         for (i, cat) in categories().enumerate() {
             let name = cat.name;
-            out += fx::B;
-            out += &if i as i32 == st.selected_cat {
-                format!("{hi}[{title}{name}{hi}]")
+            if let Some(look) = &look {
+                let (number, name) = (i + 1, section_name(name));
+                let (left, right) = {
+                    let pad = (tab_width as usize - 1).saturating_sub(name.len() + 2);
+                    (" ".repeat(pad / 2), " ".repeat(pad.div_ceil(2)))
+                };
+                out += &mv::to(y + 7, x + 2 + tab_width * i as i32);
+                out += &if i as i32 == st.selected_cat {
+                    let (bg, fg) = (th.c("selected_bg"), th.c("selected_fg"));
+                    format!("{bg}{fg}{}{left}{number} {name}{right}", fx::B)
+                } else {
+                    let bold = (fx::B, fx::UB);
+                    format!(
+                        "{}{left}{}{hi}{number}{} {main}{name}{right}",
+                        look.bar, bold.0, bold.1
+                    )
+                };
+                out += fx::UB;
+                out += &look.panel;
             } else {
-                format!("{hi}{}{title}{name} ", i + 1)
-            };
-            out += &mv::r(gap);
+                out += fx::B;
+                out += &if i as i32 == st.selected_cat {
+                    format!("{hi}[{title}{name}{hi}]")
+                } else {
+                    format!("{hi}{}{title}{name} ", i + 1)
+                };
+                out += &mv::r(gap);
+            }
             let button = format!("select_cat_{}", i + 1);
             if !st.editing {
                 self.mouse_mappings.entry(button).or_insert_with(|| {
@@ -580,18 +663,39 @@ impl Menu {
             } else {
                 out += title;
             }
+            if let Some(look) = &look
+                && !selected
+            {
+                out += if c % 2 == 0 {
+                    &look.panel
+                } else {
+                    &look.stripe
+                };
+            }
             out += fx::B;
             let label = capitalize(&s_replace(name, "_", " "));
-            out += &cjust(&format!("{label}{idx_str}"), 29);
+            out += &if look.is_some() {
+                let idx = idx_str.trim_start();
+                format!(" {}{idx} ", ljust(&label, 27 - idx.len()))
+            } else {
+                cjust(&format!("{label}{idx_str}"), 29)
+            };
             out += &mv::to(cy, x + 1);
             cy += 1;
             if !selected {
-                out += main;
+                out += match (&look, option.kind()) {
+                    (None, _) => main,
+                    (Some(look), OptionType::Bool) if value == "True" => &look.on,
+                    (Some(look), OptionType::Bool) => &look.off,
+                    (Some(look), _) => &look.value,
+                };
             }
             out += fx::UB;
             out += "  ";
             out += &if selected && st.editing {
                 utf_cjust(&st.editor.render(24), 34, false)
+            } else if look.is_some() {
+                format!(" {}", utf_ljust(&value, 24, false))
             } else {
                 utf_cjust(&value, 25, false)
             };
@@ -615,13 +719,20 @@ impl Menu {
                     .insert("right".into(), MouseLoc::new(cy - 2, x + 25, 2, 5));
             }
             if pred.editable {
-                let shift = if !st.editing && pred.int { 2 } else { 0 };
+                let shift = if !st.editing && (pred.int || pred.browsable) {
+                    2
+                } else {
+                    0
+                };
                 out += fx::B;
                 out += &mv::to(cy - 1, x + 28 - shift);
                 out += if tty_mode { "E" } else { symbols::ENTER };
             }
             //? Description of selected option
             out += &th.reset;
+            if let Some(look) = &look {
+                out += &look.side;
+            }
             out += title;
             out += fx::B;
             for (cyy, desc) in (y + 9..).zip(option.description()) {
@@ -632,7 +743,12 @@ impl Menu {
                     break;
                 }
                 out += &mv::to(cyy, x + 32);
-                out += desc;
+                // the themes a user adds are read from rtop's own folder
+                out += &if look.is_some() {
+                    desc.replace("~/.config/btop/", "~/.config/rtop/")
+                } else {
+                    desc.to_string()
+                };
             }
         }
 
@@ -645,7 +761,7 @@ impl Menu {
         }
 
         out += &th.reset;
-        self.overlay = out;
+        self.show_overlay(&ctx.env(), out);
     }
 }
 
