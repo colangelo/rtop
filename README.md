@@ -1,4 +1,4 @@
-# `rtop` btop++, in Rust
+# `rtop`: btop++, in Rust
 
 <p align="center">
   <a href="https://github.com/colangelo/rtop/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/colangelo/rtop/ci.yml?branch=main" alt="CI"></a>
