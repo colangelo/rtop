@@ -1,4 +1,9 @@
-# `rtop`: btop++, in Rust
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+    <img src="assets/header-light.png" alt="rtop: btop++, in Rust" width="660">
+  </picture>
+</h1>
 
 <p align="center">
   <a href="https://github.com/colangelo/rtop/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/colangelo/rtop/ci.yml?branch=main" alt="CI"></a>
