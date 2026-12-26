@@ -630,6 +630,12 @@ impl App {
     }
 }
 
+/// When the update after the one that ran from <begin> to <now> is due. btop's runs in a thread, so its time is part of the
+/// interval. Here no key is read meanwhile: half of the interval always stays for them
+fn next_update(begin: u64, now: u64, update_ms: u64) -> u64 {
+    (begin + update_ms).max(now + update_ms / 2)
+}
+
 //* --------------------------------------------- Main starts here! ---------------------------------------------------
 fn main() {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
@@ -913,10 +919,11 @@ fn main() {
         }
 
         //? Start secondary collect & draw thread at the interval set by <update_ms> config value
-        if time_ms() >= future_time && !RESIZED.load(Ordering::SeqCst) {
+        let begin = time_ms();
+        if begin >= future_time && !RESIZED.load(Ordering::SeqCst) {
             app.run("all", false, false);
             update_ms = app.cfg.get_i("update_ms") as u64;
-            future_time = time_ms() + update_ms;
+            future_time = next_update(begin, time_ms(), update_ms);
         }
 
         //? Loop over input polling and input action processing
@@ -939,5 +946,23 @@ fn main() {
             }
             current_time = time_ms();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::next_update;
+
+    #[test]
+    fn an_update_is_part_of_the_interval_and_leaves_time_for_keys() {
+        for (took, next) in [(0, 200), (17, 200), (100, 200), (101, 201), (300, 400)] {
+            assert_eq!(
+                next_update(1000, 1000 + took, 200),
+                1000 + next,
+                "{took} ms"
+            );
+        }
+        // the system's clock was set back during the update
+        assert_eq!(next_update(5000, 1000, 200), 5200);
     }
 }

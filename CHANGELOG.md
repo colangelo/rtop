@@ -3,6 +3,13 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.4.4 (2026-12-26)
+
+Matches the same btop as 0.4.3.
+
+- Updates come as often as btop's, also when each one takes long: with 3,000 processes and an update every 200 ms, 5.0 a second
+  instead of 4.7. Half of the time between two updates always stays for the keys.
+
 ## 0.4.3 (2026-12-26)
 
 Matches the same btop as 0.4.2.

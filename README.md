@@ -48,7 +48,7 @@ install -m755 rtop-*/rtop ~/.local/bin/
 ### From source
 
 ```bash
-cargo install --git https://github.com/colangelo/rtop --tag v0.4.3
+cargo install --git https://github.com/colangelo/rtop --tag v0.4.4
 ```
 
 ## What it shows
