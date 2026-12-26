@@ -511,6 +511,8 @@ impl GpuCollector {
         self.read(cfg);
         self.data.finish(width);
     }
+
+    pub fn shutdown(&mut self) {}
 }
 
 #[cfg(test)]

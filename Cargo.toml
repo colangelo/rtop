@@ -1,6 +1,6 @@
 [package]
 name = "rtop"
-version = "0.4.7"
+version = "0.5.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "btop++ rebuilt in Rust, displaying identically to it"
@@ -16,3 +16,7 @@ path = "src/main.rs"
 lto = true
 codegen-units = 1
 strip = true
+
+# only for the speed test of the gpu box on aarch64 Linux (src/shared.rs)
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rtop_gpu)'] }

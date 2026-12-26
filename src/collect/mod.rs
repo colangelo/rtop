@@ -24,8 +24,13 @@ pub use proc::ProcCollector;
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 pub use apple_gpu::GpuCollector;
-#[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
+#[cfg(not(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "linux", any(target_arch = "x86_64", rtop_gpu))
+)))]
 pub use gpu::GpuCollector;
+#[cfg(all(target_os = "linux", any(target_arch = "x86_64", rtop_gpu)))]
+pub use linux_gpu::GpuCollector;
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_gpu;
@@ -35,6 +40,9 @@ pub mod gpu;
 /// Built on macOS too when testing: it only reads files
 #[cfg(any(target_os = "linux", test))]
 pub mod linux_cpu;
+/// The gpus of Linux: built on every system when testing, where the test answers for the libraries
+#[cfg(any(all(target_os = "linux", any(target_arch = "x86_64", rtop_gpu)), test))]
+mod linux_gpu;
 #[cfg(any(target_os = "linux", test))]
 pub mod linux_mem;
 #[cfg(any(target_os = "linux", test))]

@@ -5,8 +5,8 @@
 """The long run: btop and rtop side by side for hours, and what grows. macOS only.
 
 Every program runs at every --ms in a tmux server of its own, all boxes shown. Once a minute (--sample) the CPU time,
-footprint, RSS, threads and open files of each go into OUT/samples.csv, and every fifth time the Mach ports, which only
-`top` can count and which cost as much as all the rest. Between two samples there is life (--no-disks, --no-life): 30
+footprint, RSS, threads and open files of each go into OUT/samples.csv with the load and the number of processes of the
+Mac, and every fifth time the Mach ports, which only `top` can count and which cost as much as all the rest. Between two samples there is life (--no-disks, --no-life): 30
 short processes, a resize, a box off and on again, and in every tenth round (--disks-every) a disk image of our own with
 a new name. Every program that watches mounts sees it, so it goes again once the slowest of ours has had an update.
 
@@ -38,7 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SIZES = ["158x57", "200x60", "125x49", "80x24"]  # the first is the one that is sampled
 BOXES = {"1": "¹cpu", "2": "²mem", "3": "³net", "4": "⁴proc", "5": "⁵gpu0"}
-FIELDS = ["time", "program", "pid", "cpu_s", "footprint_kb", "rss_kb", "threads", "files", "ports"]
+FIELDS = ["time", "program", "pid", "cpu_s", "footprint_kb", "rss_kb", "threads", "files", "ports", "load", "processes"]
 # What may be added from the first quarter after --warm to the last one before it counts as growth
 LIMITS = {"footprint_kb": 1024, "threads": 0.5, "files": 0.5, "ports": 2}
 
@@ -72,6 +72,11 @@ def usage(pid: int) -> dict | None:
     return {"pid": pid, "cpu_s": round((use.user + use.system) * base.numer / base.denom / 1e9, 4),
             "footprint_kb": use.footprint // 1024, "rss_kb": task.resident // 1024, "threads": task.threads,
             "files": pidinfo(1, fds) // 8}  # PROC_PIDLISTFDS, 8 bytes each
+
+
+def machine() -> dict:
+    """What may explain a step in a program's memory, or a btop that ends: the load of the last minute, and how many run"""
+    return {"load": round(os.getloadavg()[0], 1), "processes": ctypes.CDLL(None).proc_listallpids(None, 0)}
 
 
 def ports() -> dict[int, int]:
@@ -201,7 +206,8 @@ def grows(field: str, points: list[tuple[float, float]]) -> bool:
 
 
 def report(rows: list[dict], warm_s: float) -> bool:
-    """Print a line for each program and field; False when an rtop grew. A btop that ended counts from its new start"""
+    """Print a line for each program and field; False when an rtop grew. Of a btop that ended and was started again, the
+    process with the most samples counts"""
     if not rows:
         print("no samples yet")
         return False
@@ -210,7 +216,9 @@ def report(rows: list[dict], warm_s: float) -> bool:
     good = True
     for name in dict.fromkeys(r["program"] for r in rows):
         own = [r for r in rows if r["program"] == name]
-        own = [r for r in own if r["pid"] == own[-1]["pid"] and float(r["time"]) >= start + warm_s]
+        own = [r for r in own if float(r["time"]) >= start + warm_s] or own[-1:]
+        longest = statistics.mode(r["pid"] for r in own)
+        own = [r for r in own if r["pid"] == longest]
         if len(own) < 8:
             print(f"{name:16} only {len(own)} samples: too few")
             good = good and name.startswith("btop")
@@ -256,18 +264,20 @@ def run(a: argparse.Namespace) -> int:
             begin = time.time()
             for turn in itertools.count():
                 now = time.time()
+                mac = machine()
                 count = ports() if turn % a.ports_every == 0 else {}
                 for p in programs:
                     use = usage(p.pid)
                     if use is None:
-                        print(f"{time.strftime('%F %T')} {p.name} ENDED after {(now - begin) / 3600:.2f} h; its last lines:")
+                        print(f"{time.strftime('%F %T')} {p.name} ENDED after {(now - begin) / 3600:.2f} h, load "
+                              f"{' '.join(f'{n:.1f}' for n in os.getloadavg())}, {mac['processes']} processes; its last lines:")
                         print("\n".join(line for line in p.screen().splitlines() if line.strip())[-600:], flush=True)
                         ended = ended or not p.is_btop
                         p.stop()
                         if p.is_btop:
                             p.start()
                         continue
-                    out.writerow({"time": round(now, 1), "program": p.name, "ports": count.get(p.pid, ""), **use})
+                    out.writerow({"time": round(now, 1), "program": p.name, "ports": count.get(p.pid, ""), **use, **mac})
                 file.flush()
                 if ended or now - begin >= a.hours * 3600:
                     break

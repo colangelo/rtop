@@ -43,7 +43,7 @@ const TIME_NAMES: [&str; 10] = [
 const RAPL: &str = "sys/class/powercap/intel-rapl:0/energy_uj";
 
 /// btop's `Tools::readfile`: the lines of a file joined, or <fallback> for a file that is missing or empty
-fn readfile(path: &Path, fallback: &str) -> String {
+pub fn readfile(path: &Path, fallback: &str) -> String {
     match std::fs::read(path) {
         Ok(mut bytes) => {
             bytes.retain(|&b| b != b'\n');
@@ -58,7 +58,7 @@ fn readfile(path: &Path, fallback: &str) -> String {
 }
 
 /// Leading integer of <text>, as C++ `std::stoll` reads it; None where that throws
-fn stol(text: &str) -> Option<i64> {
+pub fn stol(text: &str) -> Option<i64> {
     let text = text.trim_start_matches([' ', '\t', '\n', '\x0b', '\x0c', '\r']);
     let sign = usize::from(text.starts_with(['+', '-']));
     let digits = text[sign..].bytes().take_while(u8::is_ascii_digit).count();

@@ -12,10 +12,11 @@ use std::ffi::{CString, c_char, c_void};
 use crate::collect::CpuCollector;
 use crate::collect::gpu::{GPU_FIELDS, GpuData};
 
-/// btop is built with `GPU_SUPPORT` on macOS arm64 and Linux x86_64 (Makefile, "GPU Support").
+/// btop is built with `GPU_SUPPORT` on macOS arm64 and Linux x86_64 (Makefile, "GPU Support"). `rtop_gpu` is only for
+/// the speed test on aarch64 Linux, against a btop that is built with it there: no release has it.
 pub const GPU_SUPPORT: bool = cfg!(any(
     all(target_os = "macos", target_arch = "aarch64"),
-    all(target_os = "linux", target_arch = "x86_64")
+    all(target_os = "linux", any(target_arch = "x86_64", rtop_gpu))
 ));
 
 /// btop_shared.hpp `Mem::mem_names`
@@ -24,7 +25,7 @@ pub const MEM_NAMES: [&str; 4] = ["used", "available", "cached", "free"];
 pub const SWAP_NAMES: [&str; 2] = ["swap_used", "swap_free"];
 
 /// btop_shared.hpp `Gpu::gpu_info_supported`
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GpuInfoSupported {
     pub gpu_utilization: bool,
     pub mem_utilization: bool,

@@ -3,6 +3,14 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.5.0 (2026-12-26)
+
+Matches the same btop as 0.4.7.
+
+- Linux on x86-64 shows GPUs as btop does there: NVIDIA, AMD (with ROCm or without it) and Intel. So far this is compared with
+  btop on made-up cards only, none in a real machine. If something is wrong with yours, please open an issue; `shown_gpus = []`
+  under `[gpu]` in `rtop.toml` keeps rtop away from the drivers.
+
 ## 0.4.7 (2026-12-26)
 
 Matches the same btop as 0.4.6.

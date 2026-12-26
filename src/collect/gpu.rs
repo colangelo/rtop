@@ -1,4 +1,4 @@
-// Port of Gpu::gpu_info from btop_shared.hpp and Gpu::collect from osx/btop_collect.cpp (btop v1.4.8)
+// Port of Gpu::gpu_info from btop_shared.hpp and Gpu::collect from osx/ and linux/btop_collect.cpp (btop v1.4.8)
 // Copyright 2021 Aristocratos, 2026 Alfredo Colangelo. Licensed under the Apache License, Version 2.0.
 
 //! What the gpu collectors gather, on every system, and the averages over all gpus.
@@ -9,9 +9,24 @@ use std::collections::VecDeque;
 use super::push;
 use crate::config::Config;
 use crate::shared::GpuInfoSupported;
+use crate::tools::long_x86_64;
 
-/// The keys of btop's `gpu_info::gpu_percent`, then those of `shared_gpu_percent`: graph fields of the cpu box
-pub const GPU_FIELDS: [&str; 6] = [
+/// The keys of btop's `gpu_info::gpu_percent`, then those of `shared_gpu_percent`: graph fields of the cpu box, in the
+/// order of a hash map, which each system's C++ library has its own way with
+pub const GPU_FIELDS: [&str; 6] = if cfg!(target_os = "linux") {
+    FIELDS_ON_LINUX
+} else {
+    FIELDS_ON_MACOS
+};
+pub const FIELDS_ON_LINUX: [&str; 6] = [
+    "gpu-vram-totals",
+    "gpu-pwr-totals",
+    "gpu-totals",
+    "gpu-pwr-total",
+    "gpu-vram-total",
+    "gpu-average",
+];
+const FIELDS_ON_MACOS: [&str; 6] = [
     "gpu-pwr-totals",
     "gpu-vram-totals",
     "gpu-totals",
@@ -100,6 +115,8 @@ pub struct GpuData {
     pub vram_total: VecDeque<i64>,
     pub pwr_total: VecDeque<i64>,
     pub pwr_total_max: i64,
+    /// The averages of btop's Linux collector: rounded, and as long as those of the utilization
+    pub linux: bool,
 }
 
 impl GpuData {
@@ -141,6 +158,11 @@ impl GpuData {
             keep(&mut gpu.vram_totals, width / 2);
         }
         let max = |max| if width == 0 { MAX_HISTORY } else { max };
+        let shared = if self.linux { width * 2 } else { width };
+        let share = |part: i64, total: i64| match self.linux {
+            true => long_x86_64((part as f64 * 100.0 / total as f64).round()),
+            false => part * 100 / total,
+        };
         if !self.gpus.is_empty() {
             push(
                 &mut self.average,
@@ -148,14 +170,20 @@ impl GpuData {
                 max(width * 2),
             );
             if mem_total != 0 {
-                push(&mut self.vram_total, mem_used * 100 / mem_total, max(width));
+                push(
+                    &mut self.vram_total,
+                    share(mem_used, mem_total),
+                    max(shared),
+                );
             }
             if self.pwr_total_max != 0 {
-                push(
-                    &mut self.pwr_total,
-                    pwr * 100 / self.pwr_total_max,
-                    max(width),
-                );
+                let percent = share(pwr, self.pwr_total_max);
+                let percent = if self.linux {
+                    percent.clamp(0, 100)
+                } else {
+                    percent
+                };
+                push(&mut self.pwr_total, percent, max(shared));
             }
         }
     }
@@ -178,20 +206,20 @@ pub fn is_shown(cfg: &Config, gpu_boxes: i32, which: &str) -> bool {
         || (which == "all" && cfg.current_boxes.iter().any(|b| b.starts_with("gpu")))
 }
 
-/// Until Linux has collectors (M9), and on Intel Macs, where btop has none either: no gpus
-#[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
+/// Where btop is built without gpus: Intel Macs and Linux on ARM
 #[derive(Default)]
 pub struct GpuCollector {
     pub data: GpuData,
 }
 
-#[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
 impl GpuCollector {
     pub fn new(_cfg: &Config) -> Self {
         Self::default()
     }
 
     pub fn collect(&mut self, _cfg: &Config, _width: i32, _no_update: bool) {}
+
+    pub fn shutdown(&mut self) {}
 }
 
 #[cfg(test)]

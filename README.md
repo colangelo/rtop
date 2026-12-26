@@ -53,12 +53,12 @@ install -m755 rtop-*/rtop ~/.local/bin/
 ### From source
 
 ```bash
-cargo install --git https://github.com/colangelo/rtop --tag v0.4.7
+cargo install --git https://github.com/colangelo/rtop --tag v0.5.0
 ```
 
 ## What it shows
 
-- CPU: every core, temperatures, load, and the GPU on Apple Silicon, also in a box of its own
+- CPU: every core, temperatures, load, and the GPU, also in a box of its own
 - Memory, swap and disks with their activity
 - Network speeds, with graphs that scale by themselves
 - Processes: tree, filter, details, sorting; terminate, kill, any signal, nice values
@@ -89,10 +89,11 @@ The boxes are compared with btop's cell by cell: character, colour and style. On
 |---|---|
 | macOS, Apple Silicon | Compared with btop on an M4 Pro and an M5 Max |
 | Linux, ARM | Compared with btop in containers, so without real sensors, battery or GPU |
-| Linux, x86-64 | The same comparison, but emulated, so its speed is not measured |
+| Linux, x86-64 | The same comparison, but emulated, so its speed is not measured. GPUs of NVIDIA, AMD and Intel: made-up ones, none in a real machine yet |
 | macOS on Intel, BSD | Not supported |
 
-GPUs are shown on Apple Silicon only. The Linux binaries need glibc 2.34 or newer (Debian 12, Ubuntu 22.04, RHEL 9).
+GPUs are shown on Apple Silicon and on Linux on x86-64, as in btop. For an Intel GPU, Linux wants a right that only root has by
+default: `sudo setcap cap_perfmon=+ep "$(readlink -f "$(command -v rtop)")"`. The Linux binaries need glibc 2.34 or newer (Debian 12, Ubuntu 22.04, RHEL 9).
 
 ## Speed
 
@@ -118,7 +119,8 @@ With all five boxes on the screen and the default of one update every two second
 | First picture, M5 Max | 0.21&nbsp;s | **0.15&nbsp;s** |
 
 - At five updates a second btop cannot keep up on these Macs: with a menu open it draws about two of the five, rtop nearly all.
-- On Linux (ARM) an update with all boxes costs rtop 73% of btop's CPU time.
+- On Linux (ARM), at five updates a second, an update with all boxes costs rtop 73% of btop's CPU time. At one every two seconds
+  the two cost about the same.
 - rtop needed less CPU time for an update in all 106 comparisons, which also cover small and large windows, the filter and the help.
 
 <details>

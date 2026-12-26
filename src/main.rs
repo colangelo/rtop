@@ -484,6 +484,7 @@ impl App {
         if self.term.initialized {
             self.term.restore(&self.theme.reset);
         }
+        self.gpu.shutdown();
         self.reports.extend(saved.err());
         self.print_reports();
         // eprintln! panics when the terminal is gone

@@ -1,6 +1,7 @@
 """What soak.py calls growth, and that it reads a process right (rtop, Apache-2.0; original)"""
 import os
 import random
+import subprocess
 import sys
 import threading
 
@@ -48,6 +49,12 @@ def test_only_rtop_fails_the_run(capsys):
     assert "GROWS" in capsys.readouterr().out
 
 
+def test_a_btop_that_was_started_again_counts_with_its_longest_life(capsys):
+    late = [{**r, "time": str(float(r["time"]) + 300 * 60), "cpu_s": str(5 * m)} for m, r in enumerate(rows("btop@200", 3, lambda m: 9)[:40])]
+    assert soak.report(rows("btop@200", 1, lambda m: 6) + late, 3600)
+    assert "threads               6 ->         6" in capsys.readouterr().out
+
+
 def test_growth_in_the_first_hour_does_not_count():
     assert soak.report(rows("rtop@200", 2, lambda m: min(m, 60)), 3600)
 
@@ -71,6 +78,14 @@ def test_reads_threads_files_memory_and_time():
     assert 30 << 10 < after["footprint_kb"] - before["footprint_kb"] < 40 << 10, len(held)
     times = os.times()
     assert abs(soak.usage(os.getpid())["cpu_s"] - times.user - times.system) < 0.05
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="reads macOS's counters")
+def test_the_macs_load_and_processes():
+    mac = soak.machine()
+    running = subprocess.run(["ps", "-A", "-o", "pid="], capture_output=True, text=True).stdout.count("\n")
+    assert mac["load"] > 0
+    assert abs(mac["processes"] - running) < 60, running
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="reads macOS's counters")
