@@ -136,7 +136,9 @@ static void details(const Proc::proc_info& p) {
 	d.cpu_percent.push_back(std::clamp(static_cast<long long>(round(d.entry.cpu_p)), 0ll, 100ll));
 	while (static_cast<int>(d.cpu_percent.size()) > Proc::width) d.cpu_percent.pop_front();
 	d.elapsed = pick({"00:00:01", "12:34:56", "1d 02:03", "123d 23:59"});
-	if (d.parent.empty()) d.parent = text(rnd(3), rnd(2));
+	if (d.parent.empty()) {  // one number after the other: compilers differ in the order of arguments
+		const int parts = rnd(3); d.parent = text(parts, rnd(2));
+	}
 	d.status = pick({"Running", "Running", "Sleeping", "Idle", "Stopped", "Unknown"});
 	d.io_read = pick({"", "0 Byte", "1.23 GiB"}); d.io_write = pick({"", "12 KiB", "1023 Byte"});
 	d.memory = pick({"0 Byte", "1.23 GiB", "999 MiB"});
@@ -153,7 +155,9 @@ static void collect(bool no_update, bool first) {
 	if (not no_update and not first) {
 		// some leave, some arrive or come back, the order changes
 		std::erase_if(plist, [&](const auto&) { return rnd(12) == 0; });
-		if (rnd(6) == 0) count = rnd(count + 3) + (count > rows ? rnd(rows) : 0);
+		if (rnd(6) == 0) {
+			const int fewer = rnd(count + 3); count = fewer + (count > rows ? rnd(rows) : 0);
+		}
 		if (static_cast<int>(plist.size()) > count) plist.resize(count);
 		for (auto& p : plist) if (rnd(3) != 0) measure(p);
 		fill();

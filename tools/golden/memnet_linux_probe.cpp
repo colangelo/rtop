@@ -177,7 +177,10 @@ static void mem_case(int n) {
 			if (rnd(3) == 0) continue;
 			if (rnd(9) == 0) fstab += "#" + string(f.dev) + " " + f.mp + " " + f.type + " defaults 0 0\n";
 			// fstab holds what an fstab would: btop does not undo the escapes there
-			else fstab += string(f.dev) + " " + (rnd(2) ? unescaped(f.mp) : string(f.mp)) + " " + f.type + " defaults 0 " + num(rnd(3)) + "\n";
+			else {  // one number after the other: compilers differ in the order of operands
+				const string mp = rnd(2) ? unescaped(f.mp) : string(f.mp);
+				fstab += string(f.dev) + " " + mp + " " + f.type + " defaults 0 " + num(rnd(3)) + "\n";
+			}
 		}
 		if (rnd(3) == 0) fstab += "UUID=0000 none swap sw 0 0\n/dev/fkda3 swap swap sw 0 0\n";
 		if (rnd(8) == 0) fstab += "lonely\n/dev/next /run tmpfs defaults 0 0\n";
@@ -213,12 +216,16 @@ static void mem_case(int n) {
 		if (rnd(15) == 0) meminfo += line("Dirty", big(8));
 		if (rnd(15) != 0) meminfo += line("SwapTotal", swap);
 		if (rnd(15) != 0) meminfo += line("SwapFree", swap ? big(32) % swap : 0);
-		meminfo += line("Dirty", big(8)) + line("DirectMap4k", big(20));
+		meminfo += line("Dirty", big(8));
+		meminfo += line("DirectMap4k", big(20));
 		w["proc/meminfo"] = {meminfo, 0};
 		w["proc/uptime"] = {num((uint64_t)uptime) + "." + num(10 + rnd(90)) + " 5.00\n", 0};
 		if (rnd(4) != 0) uptime += rnd(5); // sometimes the same second again
-		if (arcstats) w["proc/spl/kstat/zfs/arcstats"] = {"13 1 0x01 123 33456 1 2\nname                            type data\nhits    4    5\nc_min                           4    "
-			+ num(big(32)) + "\nc_max    4    9\nsize                            4    " + num(big(34)) + "\nl2_size 4 1\n", 0};
+		if (arcstats) {
+			const string least = num(big(32)), size = num(big(34));
+			w["proc/spl/kstat/zfs/arcstats"] = {"13 1 0x01 123 33456 1 2\nname                            type data\nhits    4    5\nc_min                           4    "
+				+ least + "\nc_max    4    9\nsize                            4    " + size + "\nl2_size 4 1\n", 0};
+		}
 		w["proc/filesystems"] = {string("nodev\tsysfs\nnodev\ttmpfs\nnodev\tproc\n\text4\n\tvfat\n\tsquashfs\n") + (rnd(4) ? "\tbtrfs\n" : "") + "\txfs\nnodev\tnfs4\nnodev\toverlay\n", 0};
 		if (has_fstab) w["etc/fstab"] = {fstab, fstab_time};
 		string mounts;
@@ -230,8 +237,9 @@ static void mem_case(int n) {
 		for (auto& [path, c] : blocks) {
 			if (rnd(10) == 0) { c[0] /= 2; c[1] /= 2; c[2] /= 2; }
 			else { c[0] += rnd(3) ? rnd(5000) : 0; c[1] += rnd(3) ? rnd(9000) : 0; c[2] += rnd(3) ? rnd(rnd(2) ? 500 : 9000) : 0; }
-			string stat = "    " + num(big(10)) + "        3   " + num(c[0]) + "      " + num(big(8)) + "     " + num(big(8)) + "        7    " + num(c[1])
-				+ "     " + num(big(8)) + "        0     " + num(c[2]) + "     " + num(big(8)) + "        0        0\n";
+			const string n[] {num(big(10)), num(big(8)), num(big(8)), num(big(8)), num(big(8))};
+			string stat = "    " + n[0] + "        3   " + num(c[0]) + "      " + n[1] + "     " + n[2] + "        7    " + num(c[1])
+				+ "     " + n[3] + "        0     " + num(c[2]) + "     " + n[4] + "        0        0\n";
 			// (no line cut short: btop would then take a variable it never set, or another disk's in its hash map's
 			// order. /sys writes whole lines)
 			w[path] = {stat, 0};

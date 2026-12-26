@@ -3,6 +3,15 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.4.6 (2026-12-26)
+
+Matches the same btop as 0.4.5.
+
+- Clicks go on working when a terminal multiplexer reattaches the pane. btop asks for two click formats and reads only one;
+  after a reattach the other could be the one in use. rtop now asks only for the one it reads.
+- Linux on x86-64 is now compared with btop as Linux on ARM is, in containers. One difference came up and is gone: the speed of a
+  network whose counter wraps.
+
 ## 0.4.5 (2026-12-26)
 
 Matches the same btop as 0.4.4.

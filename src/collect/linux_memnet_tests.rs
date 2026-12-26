@@ -17,6 +17,11 @@ use crate::collect::net::{Family, NetCollector, Readings};
 use crate::config::Config;
 
 const GOLDEN: &str = include_str!("../../tests/golden/memnet_linux.tsv");
+/// The net rows as btop's x86-64 code answers them: a speed above 2^64, from a counter that wraps, is 0 there
+#[cfg(target_arch = "x86_64")]
+const NET: &str = include_str!("../../tests/golden/net_linux_x86.tsv");
+#[cfg(not(target_arch = "x86_64"))]
+const NET: &str = GOLDEN;
 
 struct Root(PathBuf);
 
@@ -302,7 +307,7 @@ fn show_net(n: &NetCollector) -> String {
 #[test]
 fn net_matches_btops_own_collector() {
     let (mut rows, mut steps, mut wrong) = (0, 0, Vec::new());
-    for line in GOLDEN.lines() {
+    for line in NET.lines() {
         let row: Vec<&str> = line.split('\t').collect();
         if row[0] != "net" {
             continue;

@@ -307,35 +307,6 @@ fn cpuset_and_container() {
     assert_eq!(detect_container(&tree.0).as_deref(), Some("docker"));
 }
 
-#[test]
-fn double_to_long_as_each_machine_does_it() {
-    const TWO_63: f64 = 9_223_372_036_854_775_808.0;
-    for (value, x86_64, arm64) in [
-        (3600.0, 3600, 3600),
-        (-3600.9, -3600, -3600),
-        (-TWO_63, i64::MIN, i64::MIN),
-        (TWO_63, i64::MIN, i64::MAX),
-        (1e300, i64::MIN, i64::MAX),
-        (-1e300, i64::MIN, i64::MIN),
-        (f64::INFINITY, i64::MIN, i64::MAX),
-        (f64::NEG_INFINITY, i64::MIN, i64::MIN),
-        (f64::NAN, i64::MIN, 0),
-    ] {
-        assert_eq!(long_x86_64(value), x86_64, "x86_64 {value}");
-        assert_eq!(long_arm64(value), arm64, "arm64 {value}");
-    }
-    for (value, x86_64) in [
-        (73.0, 73),
-        (-2_147_483_648.0, i32::MIN),
-        (2_147_483_647.0, i32::MAX),
-        (2_147_483_648.0, i32::MIN),
-        (f64::INFINITY, i32::MIN),
-        (f64::NAN, i32::MIN),
-    ] {
-        assert_eq!(int_x86_64(value), x86_64, "x86_64 int {value}");
-    }
-}
-
 /// A battery that reports no power, or no current: the division gives inf, or NaN with nothing left either
 #[test]
 fn battery_time_with_a_zero_reading() {

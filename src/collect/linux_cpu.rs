@@ -13,7 +13,7 @@ use std::time::Instant;
 use super::{Battery, CpuInfo, push};
 use crate::config::Config;
 use crate::shared::trim_name;
-use crate::tools::ssplit;
+use crate::tools::{ssplit, to_int, to_long};
 
 #[cfg(target_os = "macos")]
 const SC_NPROCESSORS_ONLN: c_int = 58;
@@ -269,43 +269,6 @@ struct OldTimes {
     totals: i64,
     idles: i64,
     fields: [i64; 10],
-}
-
-/// What x86_64 makes of a double stored in a `long`: LONG_MIN for NaN and for every value out of range
-fn long_x86_64(value: f64) -> i64 {
-    // both bounds are exact doubles; 2^63 itself does not fit
-    let fits = (-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&value);
-    if fits { value as i64 } else { i64::MIN }
-}
-
-/// What arm64 makes of it: the nearest end of the range, 0 for NaN. Rust's `as` does the same
-fn long_arm64(value: f64) -> i64 {
-    value as i64
-}
-
-/// btop stores doubles in `long`s without a look: a battery that reports no power gives inf or NaN. C++ leaves the
-/// result to the machine, so rtop gives what btop gives on the machine it runs on
-fn to_long(value: f64) -> i64 {
-    if cfg!(target_arch = "x86_64") {
-        long_x86_64(value)
-    } else {
-        long_arm64(value)
-    }
-}
-
-/// The same into an `int`, btop's battery percentage
-fn to_int(value: f64) -> i32 {
-    if cfg!(target_arch = "x86_64") {
-        int_x86_64(value)
-    } else {
-        value as i32
-    }
-}
-
-/// x86_64's `int`: INT_MIN for NaN and for what does not fit once the fraction is gone
-fn int_x86_64(value: f64) -> i32 {
-    let fits = value > -2_147_483_649.0 && value < 2_147_483_648.0;
-    if fits { value as i32 } else { i32::MIN }
 }
 
 /// round(part * 100 / total) between 0 and 100

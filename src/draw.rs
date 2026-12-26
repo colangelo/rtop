@@ -610,10 +610,7 @@ pub mod proc {
 
 #[path = "draw_proc.rs"]
 mod proc_box;
-#[cfg(all(
-    test,
-    any(target_os = "macos", all(target_os = "linux", target_arch = "aarch64"))
-))]
+#[cfg(test)]
 #[path = "draw_proc_golden.rs"]
 mod proc_golden;
 pub use proc_box::Proc;

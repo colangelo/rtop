@@ -48,7 +48,7 @@ install -m755 rtop-*/rtop ~/.local/bin/
 ### From source
 
 ```bash
-cargo install --git https://github.com/colangelo/rtop --tag v0.4.5
+cargo install --git https://github.com/colangelo/rtop --tag v0.4.6
 ```
 
 ## What it shows
@@ -83,7 +83,7 @@ The boxes are compared with btop's cell by cell: character, colour and style. On
 |---|---|
 | macOS, Apple Silicon | Compared with btop on an M4 Pro and an M5 Max |
 | Linux, ARM | Compared with btop in containers, so without real sensors, battery or GPU |
-| Linux, x86-64 | Passes the unit tests; not yet compared with btop |
+| Linux, x86-64 | The same comparison, but emulated, so its speed is not measured |
 | macOS on Intel, BSD | Not supported |
 
 GPUs are shown on Apple Silicon only. The Linux binaries need glibc 2.34 or newer (Debian 12, Ubuntu 22.04, RHEL 9).

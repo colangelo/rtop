@@ -2,6 +2,7 @@
 //! of a key or an update: the settings after it, and the length and hash of the frame.
 //! proc_draw_linux.tsv holds the rows that btop's build for Linux on ARM makes otherwise: the signals have other numbers
 //! there, and C's `char` has no sign, so a text that is not UTF-8 keeps its bytes (replace_ascii_control in tools.rs).
+//! On x86-64, where it has one, only the names of the signals are not as on macOS.
 //! This makes the same processes from the same random numbers as tools/golden/proc_draw_probe.cpp.
 use super::memnet_golden::Random;
 use super::*;
@@ -751,6 +752,9 @@ fn frames(mut show: impl FnMut(usize, usize, &str, &str)) {
     }
 }
 
+/// The column of a row with the hash of `Global::overlay`
+const OVERLAY: usize = 9;
+
 #[test]
 fn every_byte_is_btops() {
     let mut rows = include_str!("../tests/golden/proc_draw.tsv").lines();
@@ -765,9 +769,18 @@ fn every_byte_is_btops() {
     let (mut count, mut wrong) = (0, Vec::new());
     frames(|_, _, got, _| {
         let btop = rows.next().unwrap_or("nothing");
-        let btop = linux
-            .next_if(|row| place(row) == place(btop))
-            .unwrap_or(btop);
+        let mut btop = btop.to_string();
+        if let Some(row) = linux.next_if(|row| place(row) == place(&btop)) {
+            if std::ffi::c_char::MIN == 0 {
+                btop = row.to_string();
+            } else {
+                // Linux on Intel: the frame is as on macOS, where `char` has a sign too, and what lies over it (the
+                // names of the signals) is as on all Linux. linux_run.sh with ARCH=amd64 records that nothing else is
+                let mut of_macos: Vec<_> = btop.split('\t').collect();
+                of_macos[OVERLAY] = row.split('\t').nth(OVERLAY).unwrap_or("");
+                btop = of_macos.join("\t");
+            }
+        }
         count += 1;
         if got != btop {
             wrong.push(format!("btop {btop}  rtop {got}"));

@@ -199,8 +199,10 @@ pub mod term {
     pub const CLEAR: &str = "\x1b[2J\x1b[0;0f";
     pub const CLEAR_END: &str = "\x1b[0J";
     pub const CLEAR_BEGIN: &str = "\x1b[1J";
-    /// Enable reporting of mouse position on click and release
-    pub const MOUSE_ON: &str = "\x1b[?1002h\x1b[?1015h\x1b[?1006h";
+    /// Enable reporting of mouse position on click and release. btop asks for 1015 too, before 1006, and reads only the
+    /// format of 1006. A multiplexer that shows a pane again may give the two back the other way round;
+    /// 1015 then counts, and every click is lost. So rtop asks only for the one it reads
+    pub const MOUSE_ON: &str = "\x1b[?1002h\x1b[?1006h";
     pub const MOUSE_OFF: &str = "\x1b[?1002l\x1b[?1015l\x1b[?1006l";
     /// Enable reporting of mouse position at any movement
     pub const MOUSE_DIRECT_ON: &str = "\x1b[?1003h";
@@ -831,6 +833,63 @@ pub fn utf_cjust(s: &str, x: usize, wide: bool) -> String {
     }
 }
 
+/// What x86_64 makes of a double stored in a `long`: LONG_MIN for NaN and for every value out of range
+pub fn long_x86_64(value: f64) -> i64 {
+    // both bounds are exact doubles; 2^63 itself does not fit
+    let fits = (-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&value);
+    if fits { value as i64 } else { i64::MIN }
+}
+
+/// What arm64 makes of it: the nearest end of the range, 0 for NaN. Rust's `as` does the same
+pub fn long_arm64(value: f64) -> i64 {
+    value as i64
+}
+
+/// btop stores doubles in `long`s without a look: a battery that reports no power gives inf or NaN. C++ leaves the
+/// result to the machine, so rtop gives what btop gives on the machine it runs on
+pub fn to_long(value: f64) -> i64 {
+    if cfg!(target_arch = "x86_64") {
+        long_x86_64(value)
+    } else {
+        long_arm64(value)
+    }
+}
+
+/// The same into an `int`, btop's battery percentage
+pub fn to_int(value: f64) -> i32 {
+    if cfg!(target_arch = "x86_64") {
+        int_x86_64(value)
+    } else {
+        value as i32
+    }
+}
+
+/// x86_64's `int`: INT_MIN for NaN and for what does not fit once the fraction is gone
+pub fn int_x86_64(value: f64) -> i32 {
+    let fits = value > -2_147_483_649.0 && value < 2_147_483_648.0;
+    if fits { value as i32 } else { i32::MIN }
+}
+
+/// The same into a `uint64_t`, btop's speeds: a counter that wraps is faster than 2^64 a second
+pub fn to_ulong(value: f64) -> u64 {
+    if cfg!(target_arch = "x86_64") {
+        ulong_x86_64(value)
+    } else {
+        value as u64
+    }
+}
+
+/// x86_64 has no instruction for it, so the compiler makes it of two for `long`: a negative number wraps, as does NaN's
+/// LONG_MIN, and what is too large is 0
+pub fn ulong_x86_64(value: f64) -> u64 {
+    const HALF: f64 = 9_223_372_036_854_775_808.0;
+    if value >= HALF {
+        long_x86_64(value - HALF) as u64 ^ (1 << 63)
+    } else {
+        long_x86_64(value) as u64
+    }
+}
+
 /// Replace ascii control characters with a space
 pub fn replace_ascii_control(s: &str) -> String {
     if has_lone_bytes(s) {
@@ -989,6 +1048,58 @@ pub fn celsius_to(celsius: i64, scale: &str) -> (i64, &'static str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_click_format_that_is_read_is_asked_for() {
+        assert_eq!(term::MOUSE_ON, "\x1b[?1002h\x1b[?1006h");
+        // Turning off names the other one too: an older rtop or btop may have left it on
+        assert!(term::MOUSE_OFF.contains("?1015l") && term::MOUSE_OFF.contains("?1006l"));
+    }
+
+    #[test]
+    fn double_to_long_as_each_machine_does_it() {
+        const TWO_63: f64 = 9_223_372_036_854_775_808.0;
+        for (value, x86_64, arm64) in [
+            (3600.0, 3600, 3600),
+            (-3600.9, -3600, -3600),
+            (-TWO_63, i64::MIN, i64::MIN),
+            (TWO_63, i64::MIN, i64::MAX),
+            (1e300, i64::MIN, i64::MAX),
+            (-1e300, i64::MIN, i64::MIN),
+            (f64::INFINITY, i64::MIN, i64::MAX),
+            (f64::NEG_INFINITY, i64::MIN, i64::MIN),
+            (f64::NAN, i64::MIN, 0),
+        ] {
+            assert_eq!(long_x86_64(value), x86_64, "x86_64 {value}");
+            assert_eq!(long_arm64(value), arm64, "arm64 {value}");
+        }
+        for (value, x86_64) in [
+            (73.0, 73),
+            (-2_147_483_648.0, i32::MIN),
+            (2_147_483_647.0, i32::MAX),
+            (2_147_483_648.0, i32::MIN),
+            (f64::INFINITY, i32::MIN),
+            (f64::NAN, i32::MIN),
+        ] {
+            assert_eq!(int_x86_64(value), x86_64, "x86_64 int {value}");
+        }
+        // g++ 14.2 on x86-64 says so
+        for (value, x86_64) in [
+            (f64::NAN, 1 << 63),
+            (f64::INFINITY, 0),
+            (f64::NEG_INFINITY, 1 << 63),
+            (-1.9, u64::MAX),
+            (-1e19, 1 << 63),
+            (0.9, 0),
+            (9_223_372_036_854_774_784.0, 9_223_372_036_854_774_784),
+            (TWO_63, 1 << 63),
+            (18_446_744_073_709_549_568.0, 18_446_744_073_709_549_568),
+            (2.0 * TWO_63, 0),
+            (1e25, 0),
+        ] {
+            assert_eq!(ulong_x86_64(value), x86_64, "x86_64 unsigned {value}");
+        }
+    }
 
     /// btop compares the bytes themselves, also those that are not UTF-8
     #[test]

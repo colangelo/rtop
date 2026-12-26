@@ -362,7 +362,8 @@ static const vector<string> FILTERS {"", "", "", "1", "bash", "ANNA", "sleep", "
 
 static void random_case(int n) {
 	const int cores = vector<int> {1, 2, 4, 18}[rnd(4)], most = 2 + rnd(n % 4 == 0 ? 40 : 14);
-	begin(cores, one_in(5) ? 250 : 100, one_in(3) ? 16384 : 4096);
+	const int hz = one_in(5) ? 250 : 100, page = one_in(3) ? 16384 : 4096;  // not as arguments: compilers differ in their order
+	begin(cores, hz, page);
 	Update u {.key = pick(Proc::sort_vector), .reverse = one_in(3), .per_core = one_in(2), .tree = one_in(2), .keep_dead = one_in(2), .aggregate = one_in(3), .kernel = one_in(4), .smaps = one_in(2), .auto_collapse = one_in(3) ? 1 + rnd(3) : 0};
 	if (one_in(3)) u.filter = pick(FILTERS);
 	for (int s = 0, steps = 5 + rnd(8); s < steps; s++) {
@@ -394,7 +395,7 @@ static void random_case(int n) {
 			if (one_in(8)) p.state = "RSDZT"[rnd(5)];
 			if (p.pid > 2 and one_in(20)) p.ppid = pid();
 			if (one_in(5)) p.smaps = smaps({static_cast<uint64_t>(rnd(99999)), p.pages});
-			if (one_in(5)) p.io = io(rnd(1 << 22) * 99ull, rnd(1 << 22));
+			if (one_in(5)) { const auto read = rnd(1 << 22) * 99ull; p.io = io(read, rnd(1 << 22)); }
 		}
 		u.collapse = u.expand = u.toggle_children = u.collapse_all = -1;
 		switch (rnd(9)) {
@@ -415,7 +416,7 @@ static void random_case(int n) {
 		// a kernel's thread in the detail view when the filter for them comes on: btop reads past the end of its list
 		if (const auto* p = process(u.detailed_pid); u.kernel and p != nullptr and p->ppid == 2) u.show_detailed = false;
 		update(u);
-		if (not one_in(8)) pass(200 + 10 * rnd(400), rnd(100));
+		if (not one_in(8)) { const auto time = 200 + 10 * rnd(400); pass(time, rnd(100)); }
 	}
 	end("random");
 }
