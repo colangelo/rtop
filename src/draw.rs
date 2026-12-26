@@ -243,8 +243,8 @@ pub fn looks_like_btop() -> bool {
     std::env::var_os(BTOP_LOGO_ENV).is_some()
 }
 
-/// `rtop v…` on the edge of the cpu box that has no buttons, at its right end
-fn version_label(env: &Env, (x, y): (i32, i32), (width, height): (i32, i32)) -> String {
+/// `rtop v…` on the edge of the cpu box that has no buttons, at its right end, and where a click finds it
+fn version_label(env: &Env, (x, y): (i32, i32), (width, height): (i32, i32)) -> (String, MouseLoc) {
     let (row, left, right) = if env.cfg.get_b("cpu_bottom") {
         (y, symbols::TITLE_LEFT, symbols::TITLE_RIGHT)
     } else {
@@ -255,15 +255,17 @@ fn version_label(env: &Env, (x, y): (i32, i32), (width, height): (i32, i32)) -> 
     let line_color = th.c("cpu_box");
     let style = env.cfg.get_s("version_style");
     let (bold, italic) = (style.contains("bold"), style.contains("italic"));
-    format!(
+    let (length, end) = (text.len() as i32, x + width);
+    let label = format!(
         "{}{line_color}{left}{}{}{}{text}{}{line_color}{right}{}",
-        mv::to(row, x + width - text.len() as i32 - 4),
+        mv::to(row, end - length - 4),
         if bold { fx::B } else { "" },
         if italic { fx::I } else { "" },
         version_color(env),
         th.reset,
         th.reset
-    )
+    );
+    (label, MouseLoc::new(row, end - length - 3, 1, length))
 }
 
 /// The colour that `version_color` names
@@ -2937,7 +2939,9 @@ impl Draw {
             );
             // the golden frames in the tests are btop's
             if !cfg!(test) && !looks_like_btop() {
-                bx += &version_label(env, (x, y), (width, height));
+                let (label, place) = version_label(env, (x, y), (width, height));
+                bx += &label;
+                self.mouse_mappings.insert("about".into(), place);
             }
             self.cpu.box_ = bx;
         }
@@ -3280,11 +3284,14 @@ mod tests {
                 term_width: 80,
                 term_height: 24,
             };
-            let label = version_label(&env, (1, 3), (80, 10));
+            let (label, place_of_it) = version_label(&env, (1, 3), (80, 10));
             let text = concat!("rtop v", env!("CARGO_PKG_VERSION"));
             // the closing sign, one line character and the corner end the row
             let start = mv::to(row, 80 - 1 - text.len() as i32 - 2);
             assert!(label.starts_with(&start), "{label:?}");
+            // a click counts on the text alone
+            let length = text.len() as i32;
+            assert_eq!(place_of_it, MouseLoc::new(row, 80 - 2 - length, 1, length));
             let place = |part: &str| label.find(part).unwrap();
             assert!(place(left) < place(text) && place(text) < place(right));
         }
@@ -3327,7 +3334,7 @@ mod tests {
                 term_width: 80,
                 term_height: 24,
             };
-            let label = version_label(&env, (1, 3), (80, 10));
+            let (label, _) = version_label(&env, (1, 3), (80, 10));
             assert!(
                 label.contains(&format!("{before}rtop v")),
                 "{color} {style}: {label:?}"

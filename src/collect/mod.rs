@@ -44,7 +44,7 @@ pub mod linux_proc;
 #[cfg(target_os = "macos")]
 pub mod macos;
 #[cfg(target_os = "macos")]
-mod macos_proc;
+pub mod macos_proc;
 pub mod mem;
 pub mod net;
 pub mod proc;

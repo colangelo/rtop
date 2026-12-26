@@ -21,6 +21,7 @@ mod text_edit;
 mod theme;
 mod toml;
 mod tools;
+mod usage;
 mod widechar_width;
 
 use std::ffi::{OsString, c_char, c_int};
@@ -257,6 +258,7 @@ struct App {
     runner: Runner,
     input: Input,
     menu: Menu,
+    usage: usage::Usage,
     low_color: bool,
     /// `--filter`
     filter: Option<String>,
@@ -679,6 +681,7 @@ fn main() {
         runner: Runner::new(),
         input: Input::new(),
         menu: Menu::with_look(!draw::looks_like_btop()),
+        usage: usage::Usage::default(),
         low_color: cli.low_color,
         filter: cli.filter.clone(),
         reports: Vec::new(),
@@ -921,9 +924,16 @@ fn main() {
         //? Start secondary collect & draw thread at the interval set by <update_ms> config value
         let begin = time_ms();
         if begin >= future_time && !RESIZED.load(Ordering::SeqCst) {
+            let cpu_time = usage::cpu_time();
             app.run("all", false, false);
+            app.usage.updated(cpu_time);
             update_ms = app.cfg.get_i("update_ms") as u64;
             future_time = next_update(begin, time_ms(), update_ms);
+        }
+
+        // rtop's own panel counts the seconds
+        if app.menu.about_is_old() {
+            app.menu_process("");
         }
 
         //? Loop over input polling and input action processing

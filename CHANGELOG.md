@@ -3,6 +3,13 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.4.5 (2026-12-26)
+
+Matches the same btop as 0.4.4.
+
+- A click on `rtop v…`, or the key `v`, shows how long rtop has been running and what it uses: CPU, memory, updates and what one
+  costs. It fits into every window.
+
 ## 0.4.4 (2026-12-26)
 
 Matches the same btop as 0.4.3.

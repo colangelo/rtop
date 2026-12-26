@@ -177,7 +177,8 @@ fn put(text: &str) -> bool {
     left.is_empty()
 }
 
-fn ran_for() -> u64 {
+/// Seconds since the start
+pub fn ran_for() -> u64 {
     let start = START.get().copied().unwrap_or_else(SystemTime::now);
     start.elapsed().map_or(0, |time| time.as_secs())
 }

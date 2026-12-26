@@ -419,6 +419,7 @@ impl App {
             pause_output: &mut self.runner.pause_output,
             detailed_name: &self.procs.list.detailed.entry.name,
             processes: &mut *processes(self.replay.is_some()),
+            usage: &self.usage,
         };
         let action = f(&mut self.menu, &mut ctx);
         self.menu_action(action);
@@ -467,6 +468,8 @@ impl App {
                 "f1" | "?" => return self.menu_show(Menus::Help),
                 _ if key == help_key => return self.menu_show(Menus::Help),
                 "f2" | "o" => return self.menu_show(Menus::Options),
+                // the key, or a click on the version
+                "v" | "about" if self.menu.own => return self.menu_show(Menus::About),
                 _ if key.len() == 1 && isint(key) => return self.toggle_box_key(key),
                 "p" | "P" if self.cfg.get_s("disable_presets") != "All" => {
                     return self.cycle_preset(key);

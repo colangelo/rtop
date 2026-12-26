@@ -312,6 +312,7 @@ impl World {
             pause_output: &mut self.paused,
             detailed_name: &self.list.detailed.entry.name,
             processes: &mut self.calls,
+            usage: &crate::usage::Usage::default(),
         };
         if act(&mut self.menu, &mut ctx) == MenuAction::RunAll {
             self.run(true, true, false);

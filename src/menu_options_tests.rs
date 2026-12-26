@@ -42,6 +42,7 @@ impl Fixture {
             pause_output: &mut paused,
             detailed_name: "",
             processes: &mut *crate::menu::processes(true),
+            usage: &crate::usage::Usage::default(),
         };
         assert_eq!(f.menu.show(&mut ctx, Menus::Options, -1), Action::Options);
         f.key("");

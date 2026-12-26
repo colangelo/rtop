@@ -155,6 +155,15 @@ struct TaskInfo {
     _running: [i32; 2],
 }
 
+/// rtop's own memory in bytes and the number of its threads
+pub fn own_memory_and_threads() -> (u64, usize) {
+    let mut info = TaskInfo::default();
+    let (pid, size) = (std::process::id() as c_int, size_of::<TaskInfo>() as c_int);
+    // SAFETY: the buffer has the size of the struct that this flavour fills.
+    unsafe { proc_pidinfo(pid, PROC_PIDTASKINFO, 0, (&raw mut info).cast(), size) };
+    (info.resident_size, info.threadnum as usize)
+}
+
 /// What macOS said about one process
 #[derive(Clone, Copy, Debug)]
 enum Task {

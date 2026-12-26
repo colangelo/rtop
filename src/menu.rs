@@ -14,6 +14,7 @@ use crate::draw::{Banner, Env, banner_gen, create_box, logo_colors, looks_like_b
 use crate::input::MouseLoc;
 use crate::theme::hex_to_color;
 use crate::tools::{cjust, fx, isint, mv, repeat, str_to_upper, to_bytes};
+use crate::usage::Usage;
 
 #[path = "menu_proc.rs"]
 mod proc_menus;
@@ -25,6 +26,9 @@ use look::{Look, area};
 
 #[path = "menu_options.rs"]
 mod options;
+
+#[path = "menu_about.rs"]
+mod about;
 
 const HELP_TEXT: &[(&str, &str)] = &[
     ("Mouse 1", "Clicks buttons and selects in process list."),
@@ -87,6 +91,19 @@ const HELP_TEXT: &[(&str, &str)] = &[
     ("", "https://github.com/aristocratos/btop"),
 ];
 
+/// The key that btop does not have, after the one of this line
+const RTOP_KEY: (&str, &str) = ("v", "Shows how long rtop runs and what it uses.");
+const RTOP_KEY_AFTER: &str = "F1, ?, h";
+
+fn help_text() -> Vec<(&'static str, &'static str)> {
+    let mut text = HELP_TEXT.to_vec();
+    if !looks_like_btop() {
+        let at = text.iter().position(|(key, _)| *key == RTOP_KEY_AFTER);
+        text.insert(at.map_or(0, |at| at + 1), RTOP_KEY);
+    }
+    text
+}
+
 /// Where rtop's users go instead of the last line of `HELP_TEXT`, which stays btop's
 const RTOP_URL: &str = "https://github.com/colangelo/rtop";
 
@@ -123,9 +140,11 @@ pub enum Menus {
     Help,
     Renice,
     Main,
+    /// rtop's own: how long it runs and what it uses
+    About,
 }
 
-const ALL_MENUS: [Menus; 8] = [
+const ALL_MENUS: [Menus; 9] = [
     Menus::SizeError,
     Menus::SignalChoose,
     Menus::SignalSend,
@@ -134,10 +153,11 @@ const ALL_MENUS: [Menus; 8] = [
     Menus::Help,
     Menus::Renice,
     Menus::Main,
+    Menus::About,
 ];
 
 impl Menus {
-    const fn bit(self) -> u8 {
+    const fn bit(self) -> u16 {
         1 << self as u8
     }
 }
@@ -172,6 +192,7 @@ pub struct MenuCtx<'a, 'b> {
     /// `Proc::detailed.entry.name`
     pub detailed_name: &'a str,
     pub processes: &'a mut dyn Processes,
+    pub usage: &'a Usage,
 }
 
 /// btop's `Fx::color_regex`, `\033\[\d+;?\d?;?\d*;?\d*;?\d*(m){1}`: the length of the match at the start of `s`
@@ -395,7 +416,7 @@ pub struct Menu {
     /// btop's `Global::overlay`
     pub overlay: String,
     pub mouse_mappings: HashMap<String, MouseLoc>,
-    mask: u8,
+    mask: u16,
     current: Option<Menus>,
     bg: String,
     message_box: MsgBox,
@@ -415,6 +436,8 @@ pub struct Menu {
     /// The key that `Action::Options` is for
     pending_key: String,
     proc_menus: proc_menus::ProcMenus,
+    /// The second that the panel about rtop shows
+    about_second: u64,
 }
 
 impl Menu {
@@ -461,7 +484,9 @@ impl Menu {
                         | Menus::Options.bit()
                         | Menus::Help.bit()
                         | Menus::SignalChoose.bit();
-                    if (self.mask & big != 0 && (w < 80 || h < 24)) || w < 50 || h < 20 {
+                    let small = (self.mask & big != 0 && (w < 80 || h < 24)) || w < 50 || h < 20;
+                    // this one fits everywhere
+                    if small && self.mask != Menus::About.bit() {
                         self.mask = Menus::SizeError.bit();
                     }
                     //? The highest set bit wins
@@ -488,12 +513,18 @@ impl Menu {
                 Menus::SignalSend => self.signal_send(ctx, key),
                 Menus::SignalReturn => self.signal_return(ctx, key),
                 Menus::Renice => self.renice(ctx, key),
+                Menus::About => self.about(ctx, key),
             };
             key = "";
             if let Some(action) = self.settle(ctx.pause_output, current, ret) {
                 return action;
             }
         }
+    }
+
+    /// The panel about rtop is open and a second old
+    pub fn about_is_old(&self) -> bool {
+        self.current == Some(Menus::About) && self.about_second != crate::ending::ran_for()
     }
 
     /// What `Menu::process` does with a menu's return code; None where it goes on to the next menu
@@ -678,7 +709,8 @@ impl Menu {
     fn help_menu(&mut self, ctx: &mut MenuCtx, key: &str) -> Ret {
         let env = ctx.env;
         let th = env.theme;
-        let entries = HELP_TEXT.len() as i32;
+        let help_text = help_text();
+        let entries = help_text.len() as i32;
         if self.bg.is_empty() {
             self.help_page = 0;
         }
@@ -765,7 +797,7 @@ impl Menu {
                 cjust("Key:", 20)
             );
             let first = 0.max((height - 3) * self.help_page) as usize;
-            for (key, description) in HELP_TEXT
+            for (key, description) in help_text
                 .iter()
                 .skip(first)
                 .take((height - 3).max(0) as usize)
@@ -838,6 +870,7 @@ mod tests {
                 pause_output: &mut self.paused,
                 detailed_name: "",
                 processes: &mut *processes(true),
+                usage: &Usage::default(),
             };
             match show {
                 Some(m) => menu.show(&mut ctx, m, -1),
