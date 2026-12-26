@@ -595,7 +595,7 @@ impl App {
                     got_key = self.input.poll(1000);
                 }
                 if got_key {
-                    let key = self.input.get(false, &self.draw.mouse_mappings);
+                    let key = self.input.get(false, &self.draw.mouse_mappings, true);
                     if key == "q" {
                         self.clean_quit(0);
                     } else if key.len() == 1 && isint(&key) {

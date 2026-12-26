@@ -522,6 +522,13 @@ impl Menu {
         }
     }
 
+    /// A mouse that moves with its button held presses the buttons it moves over, as in btop. Not in rtop's own menus that
+    /// send a signal: there one cell of movement would be the second click, the one that sends it
+    pub fn drag_presses(&self) -> bool {
+        let sends = [Menus::SignalChoose, Menus::SignalSend].map(Some);
+        !(self.own && sends.contains(&self.current))
+    }
+
     /// The panel about rtop is open and a second old
     pub fn about_is_old(&self) -> bool {
         self.current == Some(Menus::About) && self.about_second != crate::ending::ran_for()

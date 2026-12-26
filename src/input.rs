@@ -298,11 +298,13 @@ impl Input {
         true
     }
 
-    /// Get a key or mouse action from input. `mouse_mappings` are the menu's while a menu is open.
+    /// Get a key or mouse action from input. `mouse_mappings` are the menu's while a menu is open. As in btop a mouse that
+    /// moves with its button held presses what it moves over, where <drag_presses>.
     pub fn get(
         &mut self,
         proc_filtering: bool,
         mouse_mappings: &HashMap<String, MouseLoc>,
+        drag_presses: bool,
     ) -> String {
         let input = std::mem::take(&mut self.input);
         let mut key = String::from_utf8_lossy(&input).into_owned();
@@ -345,7 +347,7 @@ impl Input {
                 if let (Some(col), Some(line)) = (stoi(col), stoi(line)) {
                     self.mouse_pos = [col, line];
                     mapped = event.to_string();
-                    if event == "mouse_click" || event == "mouse_drag" {
+                    if event == "mouse_click" || (event == "mouse_drag" && drag_presses) {
                         let hit = mouse_mappings.iter().find(|(_, p)| p.contains(col, line));
                         if let Some((name, _)) = hit {
                             mapped = name.clone();
@@ -382,7 +384,10 @@ impl App {
         } else {
             &self.draw.mouse_mappings
         };
-        let key = self.input.get(self.cfg.get_b("proc_filtering"), mappings);
+        let filtering = self.cfg.get_b("proc_filtering");
+        let key = self
+            .input
+            .get(filtering, mappings, self.menu.drag_presses());
         if self.menu.active {
             self.menu_process(&key);
         } else {
@@ -605,7 +610,7 @@ mod tests {
             }
             for want in want {
                 assert!(input.poll(2000), "{burst:?}");
-                assert_eq!(input.get(false, &HashMap::new()), want, "{burst:?}");
+                assert_eq!(input.get(false, &HashMap::new(), true), want, "{burst:?}");
             }
             assert!(!input.poll(0), "{burst:?}");
         }
@@ -623,7 +628,7 @@ mod tests {
 
     fn get(input: &mut Input, bytes: &str, mappings: &HashMap<String, MouseLoc>) -> String {
         input.input = bytes.as_bytes().to_vec();
-        input.get(false, mappings)
+        input.get(false, mappings, true)
     }
 
     #[test]
@@ -674,7 +679,12 @@ mod tests {
         get(&mut input, "\x1b[<64;30;9M", &mappings);
         assert_eq!(input.mouse_pos, [30, 9]);
         input.input = b"\x1b[<0;1;1M".to_vec();
-        assert_eq!(input.get(true, &mappings), "mouse_click");
+        assert_eq!(input.get(true, &mappings, true), "mouse_click");
+        // Where only a click counts, the same movement presses nothing
+        for (sent, want) in [("\x1b[<32;12;1M", "mouse_drag"), ("\x1b[<0;12;1M", "m")] {
+            input.input = sent.as_bytes().to_vec();
+            assert_eq!(input.get(false, &mappings, false), want, "{sent:?}");
+        }
     }
 
     #[test]

@@ -3,6 +3,13 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.4.7 (2026-12-26)
+
+Matches the same btop as 0.4.6.
+
+- A signal is sent only by a real click or a key. In btop, moving the mouse by one cell with its button held, on the chosen
+  signal or on "Yes", counts as a click and sends it. rtop did the same until now.
+
 ## 0.4.6 (2026-12-26)
 
 Matches the same btop as 0.4.5.

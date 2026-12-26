@@ -48,7 +48,7 @@ install -m755 rtop-*/rtop ~/.local/bin/
 ### From source
 
 ```bash
-cargo install --git https://github.com/colangelo/rtop --tag v0.4.6
+cargo install --git https://github.com/colangelo/rtop --tag v0.4.7
 ```
 
 ## What it shows
@@ -70,6 +70,7 @@ The boxes are compared with btop's cell by cell: character, colour and style. On
 - the menus have their own look, and `h` `j` `k` `l` work in all of them;
 - the logo, and `rtop v…` on the edge of the CPU box (`version_color` and `version_style` change its look);
 - a click on `rtop v…`, or the key `v`, shows how long rtop has been running and what it uses;
+- in the menus that send a signal only a click counts. In btop a mouse that moves by one cell with its button held sends it too;
 - however rtop ends, also by a crash or `kill -9`, it leaves the terminal clean and one line that says what happened. For
   `kill -9` a small shell, `terminal-keeper`, waits beside it.
 

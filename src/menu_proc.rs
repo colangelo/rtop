@@ -572,6 +572,18 @@ mod tests {
     }
 
     #[test]
+    fn a_drag_presses_nothing_in_the_menus_that_signal() {
+        for own in [false, true] {
+            let mut menu = Menu::with_look(own);
+            for current in ALL_MENUS {
+                menu.current = Some(current);
+                let signals = matches!(current, Menus::SignalChoose | Menus::SignalSend);
+                assert_eq!(menu.drag_presses(), !(own && signals));
+            }
+        }
+    }
+
+    #[test]
     fn groups_of_processes_are_never_signalled() {
         for pid in [0, -1, -2] {
             assert_eq!(processes(false).kill(pid, 0), Err(ESRCH));
