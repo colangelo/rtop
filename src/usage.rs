@@ -26,12 +26,17 @@ unsafe extern "C" {
 
 /// CPU time of all of rtop's threads, those that have ended too
 pub fn cpu_time() -> Duration {
+    clock(CLOCK_PROCESS_CPUTIME_ID)
+}
+
+/// What the system's clock of this number says; 0 where there is no such clock
+pub fn clock(number: c_int) -> Duration {
     let mut time = Timespec {
         seconds: 0,
         nanos: 0,
     };
     // SAFETY: the call fills <time>, whose layout is that of struct timespec on 64-bit macOS and Linux.
-    unsafe { clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &mut time) };
+    unsafe { clock_gettime(number, &mut time) };
     Duration::new(time.seconds as u64, time.nanos as u32)
 }
 

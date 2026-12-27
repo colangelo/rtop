@@ -463,12 +463,20 @@ pub fn to_bytes(s: &str) -> Cow<'_, [u8]> {
         return Cow::Borrowed(s.as_bytes());
     }
     let mut out = Vec::with_capacity(s.len());
-    for c in s.chars() {
-        match lone_byte(c) {
-            Some(byte) => out.push(byte),
-            None => out.extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes()),
+    let mut copied = 0;
+    // as in has_lone_bytes; the byte 0xf4 begins a character wherever it stands
+    for (at, _) in s.bytes().enumerate().filter(|&(_, b)| b == 0xf4) {
+        if let Some((c, byte)) = s[at..]
+            .chars()
+            .next()
+            .and_then(|c| Some((c, lone_byte(c)?)))
+        {
+            out.extend_from_slice(&s.as_bytes()[copied..at]);
+            out.push(byte);
+            copied = at + c.len_utf8();
         }
     }
+    out.extend_from_slice(&s.as_bytes()[copied..]);
     Cow::Owned(out)
 }
 

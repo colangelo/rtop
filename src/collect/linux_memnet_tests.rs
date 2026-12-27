@@ -5,7 +5,7 @@
 //! (tools/golden/memnet_linux_probe.cpp). Each step's files are written below a root of the test's own.
 
 use std::collections::{BTreeMap, HashMap};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, UNIX_EPOCH};
@@ -199,6 +199,8 @@ fn mem_matches_btops_own_collector() {
             .enumerate()
         {
             let readings = root.world(step);
+            // every step has files of its own, and the kernel's stay the same
+            c.linux.meminfo = Default::default();
             let table = readings["vfs"]
                 .split(';')
                 .map(|v| {
@@ -267,7 +269,7 @@ impl Readings for Script<'_> {
         self.sysfs.hardware_addresses(net);
         true
     }
-    fn ifstats(&self, iface: &str) -> [u64; 2] {
+    fn ifstats(&mut self, iface: &str) -> [u64; 2] {
         self.sysfs.counters(iface)
     }
 }
@@ -333,9 +335,7 @@ fn net_matches_btops_own_collector() {
             let mut script = Script {
                 fail: readings["fail"] == "1",
                 ents: &readings["ifs"],
-                sysfs: Sysfs {
-                    root: root.0.clone(),
-                },
+                sysfs: Sysfs::below(root.0.clone()),
             };
             n.redraw = false;
             // btop's timestamp stays where a collect fails
@@ -466,8 +466,32 @@ fn a_missing_meminfo_keeps_what_was_shown() {
     c.linux = State::with_root(root.0.clone());
     c.collect_linux(&Config::new(), 20, false, [avail, free]);
     assert!(c.mem.percent["used"].is_empty());
-    assert_eq!(
-        State::with_root(Path::new("/nowhere").into()).total_mem(),
-        None
-    );
+    assert!(c.linux.meminfo().is_none());
+}
+
+#[test]
+fn open_counters_stay_with_the_interface_and_not_with_its_name() {
+    let root = Root::new();
+    let dir = root.0.join("sys/class/net/eth0/statistics");
+    std::fs::create_dir_all(&dir).unwrap();
+    // another file under the same name, as a new interface has it
+    let file = |rx: &str| {
+        std::fs::write(dir.join("new"), rx).unwrap();
+        std::fs::rename(dir.join("new"), dir.join("rx_bytes")).unwrap();
+    };
+    let mut sysfs = Sysfs::below(root.0.clone());
+    let mut list = |index: Option<i32>| {
+        if let Some(index) = index {
+            sysfs.listed("eth0", index);
+        }
+        sysfs.close_gone();
+        sysfs.counters("eth0")[0]
+    };
+    file("5\n");
+    assert_eq!(list(Some(2)), 5);
+    file("70\n");
+    assert_eq!(list(Some(2)), 5, "the file stayed open");
+    assert_eq!(list(Some(3)), 70, "eth0 is another interface now");
+    file("900\n");
+    assert_eq!(list(None), 900, "a name that the list has not is read anew");
 }

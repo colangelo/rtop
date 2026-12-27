@@ -5,20 +5,16 @@
 //! The network readings of Linux: getifaddrs, and the counters and addresses of /sys/class/net, read below `root`. It
 //! is built on macOS for the tests only, without getifaddrs.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
+use super::linux_files::{Kept, read};
 use super::net::NetCollector;
 
-/// btop's `Tools::readfile`: the lines of a file joined, or <fallback> for a file that is missing or empty
-fn readfile(path: &std::path::Path, fallback: &str) -> String {
-    let mut bytes = std::fs::read(path).unwrap_or_default();
-    bytes.retain(|&b| b != b'\n');
-    if bytes.is_empty() {
-        fallback.into()
-    } else {
-        String::from_utf8_lossy(&bytes).into_owned()
-    }
-}
+/// The files of an interface that btop reads
+const FILES: [&str; 3] = ["address", "statistics/rx_bytes", "statistics/tx_bytes"];
+/// Interfaces whose files stay open at most. The processes' may take half of what the system lets a program open, often 512
+const MOST_KEPT: usize = 32;
 
 /// `std::stoull`, 0 where it throws: blanks, a sign (a minus wraps), digits
 fn stoull(text: &str) -> u64 {
@@ -36,38 +32,92 @@ fn stoull(text: &str) -> u64 {
     }
 }
 
+/// The open files of an interface. They stay with it when it gets another name, so they count for this number only
+#[derive(Default)]
+struct Iface {
+    index: i32,
+    files: [Kept; FILES.len()],
+    /// It was in the last list of interfaces
+    listed: bool,
+}
+
 /// The part of btop's collect that reads /sys/class/net
 pub struct Sysfs {
     pub root: PathBuf,
+    ifaces: HashMap<String, Iface>,
+    text: Vec<u8>,
 }
 
 impl Default for Sysfs {
     fn default() -> Self {
-        Self { root: "/".into() }
+        Self::below("/".into())
     }
 }
 
 impl Sysfs {
-    fn path(&self, iface: &str, file: &str) -> PathBuf {
-        self.root.join(format!("sys/class/net/{iface}/{file}"))
+    pub fn below(root: PathBuf) -> Self {
+        Self {
+            root,
+            ifaces: HashMap::new(),
+            text: Vec::new(),
+        }
+    }
+
+    /// The list of interfaces has <name>, which is the kernel's number <index>
+    pub fn listed(&mut self, name: &str, index: i32) {
+        if let Some(iface) = self.ifaces.get_mut(name) {
+            if iface.index != index {
+                *iface = Iface::default();
+            }
+            (iface.index, iface.listed) = (index, true);
+        } else if self.ifaces.len() < MOST_KEPT {
+            let iface = Iface {
+                index,
+                listed: true,
+                ..Default::default()
+            };
+            self.ifaces.insert(name.into(), iface);
+        }
+    }
+
+    /// The list is at its end: close the files of those that it had not
+    pub fn close_gone(&mut self) {
+        self.ifaces
+            .retain(|_, iface| std::mem::take(&mut iface.listed));
+    }
+
+    /// btop's `Tools::readfile` of one of `FILES`: the lines of a file joined, or <fallback> for a file that is missing or
+    /// empty
+    fn readfile(&mut self, iface: &str, file: usize, fallback: &str) -> String {
+        let name = FILES[file];
+        let path = self.root.join(format!("sys/class/net/{iface}/{name}"));
+        let opened = match self.ifaces.get_mut(iface) {
+            Some(iface) => iface.files[file].read(&path, &mut self.text),
+            None => read(&path, &mut self.text),
+        };
+        self.text.retain(|&b| b != b'\n');
+        if opened.is_none() || self.text.is_empty() {
+            fallback.into()
+        } else {
+            String::from_utf8_lossy(&self.text).into_owned()
+        }
     }
 
     /// An interface without an IPv4 and an IPv6 address shows its hardware address in the IPv4 address's place
-    pub fn hardware_addresses(&self, net: &mut NetCollector) {
+    pub fn hardware_addresses(&mut self, net: &mut NetCollector) {
         for iface in &net.interfaces {
             if let Some(info) = net.current_net.get_mut(iface)
                 && info.ipv4.is_empty()
                 && info.ipv6.is_empty()
             {
-                info.ipv4 = readfile(&self.path(iface, "address"), "");
+                info.ipv4 = self.readfile(iface, 0, "");
             }
         }
     }
 
     /// Bytes received and sent
-    pub fn counters(&self, iface: &str) -> [u64; 2] {
-        ["statistics/rx_bytes", "statistics/tx_bytes"]
-            .map(|file| stoull(&readfile(&self.path(iface, file), "0")))
+    pub fn counters(&mut self, iface: &str) -> [u64; 2] {
+        [1, 2].map(|file| stoull(&self.readfile(iface, file, "0")))
     }
 }
 
@@ -83,6 +133,7 @@ mod system {
 
     const AF_INET: u16 = 2;
     const AF_INET6: u16 = 10;
+    const AF_PACKET: u16 = 17;
     const IFF_RUNNING: c_uint = 0x40;
     const INET6_ADDRSTRLEN: usize = 46;
 
@@ -118,7 +169,7 @@ mod system {
         fn read(&mut self, net: &mut NetCollector) -> bool {
             let mut list: *mut IfAddrs = std::ptr::null_mut();
             // SAFETY: on success getifaddrs hands over a list, which is walked while it lives and freed once; an
-            // address of family AF_INET or AF_INET6 is a sockaddr_in or sockaddr_in6, long enough for its offset.
+            // address of family AF_INET, AF_INET6 or AF_PACKET is a sockaddr_in, _in6 or _ll, long enough for its offset.
             unsafe {
                 if getifaddrs(&mut list) != 0 {
                     return false;
@@ -134,6 +185,11 @@ mod system {
                     }
                     let family_number = (*entry.ifa_addr).sa_family;
                     let name = CStr::from_ptr(entry.ifa_name).to_str().unwrap_or("");
+                    if family_number == AF_PACKET {
+                        // sockaddr_ll.sll_ifindex
+                        let index = entry.ifa_addr.cast::<u8>().add(4).cast::<i32>();
+                        self.sysfs.listed(name, index.read_unaligned());
+                    }
                     let (family, offset) = match family_number {
                         AF_INET => (Family::Inet, 4),   // sockaddr_in.sin_addr
                         AF_INET6 => (Family::Inet6, 8), // sockaddr_in6.sin6_addr
@@ -157,11 +213,12 @@ mod system {
                 freeifaddrs(list);
             }
             net.end();
+            self.sysfs.close_gone();
             self.sysfs.hardware_addresses(net);
             true
         }
 
-        fn ifstats(&self, iface: &str) -> [u64; 2] {
+        fn ifstats(&mut self, iface: &str) -> [u64; 2] {
             self.sysfs.counters(iface)
         }
     }

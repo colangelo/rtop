@@ -42,6 +42,8 @@ pub mod gpu;
 /// Built on macOS too when testing: it only reads files
 #[cfg(any(target_os = "linux", test))]
 pub mod linux_cpu;
+#[cfg(any(target_os = "linux", test))]
+mod linux_files;
 /// The gpus of Linux: built on every system when testing, where the test answers for the libraries
 #[cfg(any(all(target_os = "linux", any(target_arch = "x86_64", rtop_gpu)), test))]
 mod linux_gpu;

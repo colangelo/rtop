@@ -10,6 +10,7 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+use super::linux_files::{Kept, read as read_file};
 use super::{Battery, CpuInfo, push};
 use crate::config::Config;
 use crate::shared::trim_name;
@@ -44,16 +45,13 @@ const RAPL: &str = "sys/class/powercap/intel-rapl:0/energy_uj";
 
 /// btop's `Tools::readfile`: the lines of a file joined, or <fallback> for a file that is missing or empty
 pub fn readfile(path: &Path, fallback: &str) -> String {
-    match std::fs::read(path) {
-        Ok(mut bytes) => {
-            bytes.retain(|&b| b != b'\n');
-            if bytes.is_empty() {
-                fallback.into()
-            } else {
-                String::from_utf8_lossy(&bytes).into_owned()
-            }
-        }
-        Err(_) => fallback.into(),
+    let mut bytes = Vec::new();
+    let opened = read_file(path, &mut bytes);
+    bytes.retain(|&b| b != b'\n');
+    if opened.is_none() || bytes.is_empty() {
+        fallback.into()
+    } else {
+        String::from_utf8_lossy(&bytes).into_owned()
     }
 }
 
@@ -371,8 +369,9 @@ fn add_stat(
 
 /// btop's `detect_active_cpus`: the cores the cgroup lets us use
 fn active_cpus(root: &Path, cores: usize) -> Vec<i32> {
-    let buf = std::fs::read_to_string(root.join("sys/fs/cgroup/cpuset.cpus.effective"))
-        .unwrap_or_default();
+    let mut buf = Vec::new();
+    read_file(&root.join("sys/fs/cgroup/cpuset.cpus.effective"), &mut buf);
+    let buf = String::from_utf8(buf).unwrap_or_default();
     if buf.is_empty() {
         return (0..cores as i32).collect();
     }
@@ -530,6 +529,8 @@ pub struct CpuCollector {
     /// btop's `Shared::coreCount`: grows when /proc/stat names more cores
     core_count: usize,
     old: OldTimes,
+    stat: Kept,
+    text: Vec<u8>,
     core_freq: Vec<PathBuf>,
     freq_failed: u32,
     /// In the order they were found
@@ -580,6 +581,8 @@ impl CpuCollector {
                 core_idles: vec![0; cores],
                 ..Default::default()
             },
+            stat: Kept::default(),
+            text: Vec::new(),
             core_freq,
             freq_failed: 0,
             found_sensors: Vec::new(),
@@ -1115,9 +1118,10 @@ impl CpuCollector {
         unsafe { getloadavg(self.cpu.load_avg.as_mut_ptr(), 3) };
 
         // btop quits when /proc/stat cannot be read; rtop keeps what it had
-        let stat = std::fs::read_to_string(self.root.join("proc/stat")).unwrap_or_default();
-        if !stat.is_empty() {
-            add_stat(&mut self.cpu, &mut self.old, &stat, self.core_count, width);
+        let read = self.stat.read(&self.root.join("proc/stat"), &mut self.text);
+        let stat = std::str::from_utf8(&self.text).unwrap_or_default();
+        if read.is_some() && !stat.is_empty() {
+            add_stat(&mut self.cpu, &mut self.old, stat, self.core_count, width);
         }
         if self.cpu.core_percent.len() > self.core_count {
             self.core_count = self.cpu.core_percent.len();

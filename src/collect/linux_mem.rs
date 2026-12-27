@@ -8,6 +8,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use super::linux_files::{Kept, read};
 use super::mem::{DiskInfo, MemCollector, Reading, StatsWorker, Statvfs, filename, push, set_slot};
 use crate::config::Config;
 use crate::tools::ssplit;
@@ -24,13 +25,18 @@ struct Stream {
 impl Stream {
     /// None where the file cannot be opened. A directory opens and then reads as empty, as with `ifstream`
     fn open(path: &Path) -> Option<Self> {
-        std::fs::File::open(path).ok()?;
-        Some(Self {
-            data: std::fs::read(path).unwrap_or_default(),
+        let mut data = Vec::new();
+        read(path, &mut data)?;
+        Some(Self::of(data))
+    }
+
+    fn of(data: Vec<u8>) -> Self {
+        Self {
+            data,
             pos: 0,
             eof: false,
             fail: false,
-        })
+        }
     }
 
     fn good(&self) -> bool {
@@ -171,6 +177,7 @@ struct DiskFiles {
 #[derive(Default)]
 pub struct State {
     pub(super) root: PathBuf,
+    pub(super) meminfo: Kept,
     fstab: Vec<String>,
     fstab_time: Option<SystemTime>,
     /// Mounts statvfs failed on: never looked at again
@@ -202,15 +209,25 @@ impl State {
 
     /// btop's `system_uptime`
     fn uptime(&self) -> f64 {
+        if self.root == Path::new("/") {
+            return crate::shared::system_uptime();
+        }
         std::fs::read_to_string(self.path("proc/uptime"))
             .ok()
             .and_then(|s| s.split(' ').next().and_then(|v| v.trim().parse().ok()))
             .unwrap_or(0.0)
     }
 
-    /// btop's `get_totalMem`; None where btop would throw
-    pub fn total_mem(&self) -> Option<u64> {
-        let mut meminfo = Stream::open(&self.path("proc/meminfo"))?;
+    /// /proc/meminfo, and btop's `get_totalMem`; None where btop would throw. btop reads the file twice
+    fn meminfo(&mut self) -> Option<(Stream, u64)> {
+        let (path, mut data) = (self.path("proc/meminfo"), Vec::new());
+        self.meminfo.read(&path, &mut data)?;
+        let mut meminfo = Stream::of(data);
+        let total = Self::total_mem(&mut meminfo)?;
+        Some((Stream::of(meminfo.data), total))
+    }
+
+    fn total_mem(meminfo: &mut Stream) -> Option<u64> {
         meminfo.ignore(b':');
         let mut total = 0;
         meminfo.number(&mut total);
@@ -390,7 +407,7 @@ impl MemCollector {
         let show_swap = cfg.get_b("show_swap");
         let swap_disk = cfg.get_b("swap_disk");
         let zfs_arc_cached = cfg.get_b("zfs_arc_cached");
-        let Some(total_mem) = self.linux.total_mem() else {
+        let Some((mut meminfo, total_mem)) = self.linux.meminfo() else {
             return false;
         };
         self.total_mem = total_mem;
@@ -398,9 +415,6 @@ impl MemCollector {
             self.linux.arc_stats()
         } else {
             (0, 0)
-        };
-        let Some(mut meminfo) = Stream::open(&self.linux.path("proc/meminfo")) else {
-            return false;
         };
         let stats = &mut self.mem.stats;
         stats.insert("swap_total", 0);

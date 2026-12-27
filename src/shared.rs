@@ -480,11 +480,30 @@ pub fn system_uptime() -> f64 {
     }
     #[cfg(not(target_os = "macos"))]
     {
-        std::fs::read_to_string("/proc/uptime")
-            .ok()
-            .and_then(|s| s.split_whitespace().next().and_then(|v| v.parse().ok()))
-            .unwrap_or(0.0)
+        static CLOCK_IS_IT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        // The kernel sums up the idle time of every core for the file's second number, which nobody asked for. A container
+        // may have a file of its own, with another time
+        if *CLOCK_IS_IT.get_or_init(|| {
+            let (before, file, after) = (boot_time(), uptime_file(), boot_time());
+            file.is_some_and(|file| before <= file && file <= after)
+        }) {
+            return boot_time();
+        }
+        uptime_file().unwrap_or(0.0)
     }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn uptime_file() -> Option<f64> {
+    let text = std::fs::read_to_string("/proc/uptime").ok()?;
+    text.split_whitespace().next()?.parse().ok()
+}
+
+/// What the kernel writes into /proc/uptime: the seconds since the start, those asleep too, cut off at hundredths
+#[cfg(not(target_os = "macos"))]
+fn boot_time() -> f64 {
+    const CLOCK_BOOTTIME: std::ffi::c_int = 7;
+    (crate::usage::clock(CLOCK_BOOTTIME).as_millis() / 10) as f64 / 100.0
 }
 
 #[cfg(test)]

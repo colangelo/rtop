@@ -304,6 +304,11 @@ trait Source {
     fn passwd(&mut self) -> Option<Option<&[u8]>>;
     /// getpwuid's name
     fn user(&mut self, uid: i32) -> Option<String>;
+    /// Seconds since the system started
+    fn uptime(&mut self) -> Option<f64> {
+        let seconds = Text::new(self.read(None, "uptime")?).getline(b' ')?;
+        std::str::from_utf8(seconds).ok()?.trim().parse().ok()
+    }
 }
 
 /// What is known of a pid beside its ProcInfo
@@ -404,10 +409,7 @@ impl ProcCollector {
         width: i32,
         total_mem: u64,
     ) {
-        let uptime = source.read(None, "uptime").and_then(|text| {
-            let seconds = Text::new(text).getline(b' ')?;
-            std::str::from_utf8(seconds).ok()?.trim().parse().ok()
-        });
+        let uptime = source.uptime();
         let total = source.read(None, "meminfo").and_then(|text| {
             let mut text = Text::new(text);
             text.ignore(b':');
@@ -657,18 +659,27 @@ impl ProcCollector {
 
 #[cfg(target_os = "linux")]
 mod system {
+    use std::collections::HashMap;
     use std::ffi::{CStr, c_char, c_int, c_long};
     use std::fmt::Write as _;
     use std::fs::File;
-    use std::io::Read as _;
+    use std::os::unix::fs::FileExt as _;
+    use std::path::Path;
     use std::time::SystemTime;
 
     use super::Source;
+    use crate::collect::linux_files::{Kept, read};
+    use crate::shared::system_uptime;
     use crate::tools::from_bytes;
 
     const SC_CLK_TCK: c_int = 2;
     const SC_PAGE_SIZE: c_int = 30;
+    const RLIMIT_NOFILE: c_int = 7;
     const PASSWD: &str = "/etc/passwd";
+    const STAT_ROOM: usize = 4096;
+    /// Bytes that the kernel may keep for files that stay open: it has up to a page for each. With it rtop still uses less
+    /// memory than btop
+    const MOST_KEPT: u64 = 2 << 20;
 
     /// The first field of `struct passwd` is all that is read here
     #[repr(C)]
@@ -679,6 +690,7 @@ mod system {
     unsafe extern "C" {
         fn sysconf(name: c_int) -> c_long;
         fn getpwuid(uid: u32) -> *const Passwd;
+        fn getrlimit(resource: c_int, limits: *mut [u64; 2]) -> c_int;
     }
 
     /// btop's `clkTck` and `pageSize`
@@ -694,30 +706,75 @@ mod system {
         (ask(SC_CLK_TCK, 100), ask(SC_PAGE_SIZE, 4096))
     }
 
-    #[derive(Default)]
+    /// How many processes' files may stay open: half of what this program may open at most
+    fn most_kept() -> usize {
+        let mut limits = [0; 2];
+        // SAFETY: struct rlimit is two unsigned longs, the first is the limit that counts.
+        let ok = unsafe { getrlimit(RLIMIT_NOFILE, &mut limits) } == 0;
+        let files = if ok { limits[0] / 2 } else { 0 };
+        files.min(MOST_KEPT / units().1) as usize
+    }
+
+    /// An open /proc/[pid]/stat. It never shows another process: when its own has gone it cannot be read any more, also
+    /// where a new one has the number
+    struct Stat {
+        file: File,
+        /// The last list of pids after which it was read
+        used: u64,
+    }
+
     pub struct Procfs {
         path: String,
         text: Vec<u8>,
         passwd_time: Option<SystemTime>,
+        /// Lists of pids so far
+        lists: u64,
+        stats: HashMap<u32, Stat>,
+        most_kept: usize,
+        total_stat: Kept,
+        meminfo: Kept,
+    }
+
+    impl Default for Procfs {
+        fn default() -> Self {
+            Self {
+                path: String::new(),
+                text: Vec::new(),
+                passwd_time: None,
+                lists: 0,
+                stats: HashMap::new(),
+                most_kept: most_kept(),
+                total_stat: Kept::default(),
+                meminfo: Kept::default(),
+            }
+        }
     }
 
     impl Procfs {
-        /// The text of the file at `self.path`. The kernel gives most files of /proc in one piece; <whole>: ask until
-        /// it gives no more
-        fn text(&mut self, whole: bool) -> Option<&[u8]> {
-            let mut file = File::open(&self.path).ok()?;
-            let mut size = 0;
-            loop {
-                if self.text.len() < size + 4096 {
-                    self.text.resize(size + 8192, 0);
-                }
-                // a process that went since the file was opened has no text
-                let read = file.read(&mut self.text[size..]).unwrap_or(0);
-                size += read;
-                if read == 0 || !whole {
+        fn stat(&mut self, pid: u32) -> Option<&[u8]> {
+            if self.text.len() < STAT_ROOM {
+                self.text.resize(STAT_ROOM, 0);
+            }
+            // the kernel gives it in one piece; a process that has gone has none
+            let text = &mut self.text;
+            let mut read = |file: &File| file.read_at(text, 0).unwrap_or(0);
+            if let Some(stat) = self.stats.get_mut(&pid) {
+                let size = read(&stat.file);
+                if size > 0 {
+                    stat.used = self.lists;
                     return Some(&self.text[..size]);
                 }
+                self.stats.remove(&pid);
             }
+            self.path.clear();
+            let _ = write!(self.path, "/proc/{pid}/stat");
+            let file = File::open(&self.path).ok()?;
+            let size = read(&file);
+            if self.stats.len() < self.most_kept {
+                let used = self.lists;
+                self.stats.insert(pid, Stat { file, used });
+            }
+            Some(&self.text[..size])
         }
 
         fn set_path(&mut self, pid: Option<u32>, file: &str) {
@@ -731,6 +788,9 @@ mod system {
 
     impl Source for Procfs {
         fn pids(&mut self, out: &mut Vec<u32>) {
+            let last = self.lists;
+            self.stats.retain(|_, stat| stat.used == last);
+            self.lists += 1;
             let Ok(entries) = std::fs::read_dir("/proc") else {
                 return;
             };
@@ -739,8 +799,21 @@ mod system {
         }
 
         fn read(&mut self, pid: Option<u32>, file: &str) -> Option<&[u8]> {
+            if let (Some(pid), "stat") = (pid, file) {
+                return self.stat(pid);
+            }
             self.set_path(pid, file);
-            self.text(matches!(file, "cmdline" | "smaps"))
+            let path = Path::new(&self.path);
+            match file {
+                "stat" => self.total_stat.read(path, &mut self.text)?,
+                "meminfo" => self.meminfo.read(path, &mut self.text)?,
+                _ => read(path, &mut self.text)?,
+            }
+            Some(&self.text)
+        }
+
+        fn uptime(&mut self) -> Option<f64> {
+            Some(system_uptime())
         }
 
         fn exists(&self, pid: u32, file: &str) -> bool {
@@ -753,9 +826,7 @@ mod system {
                 return None;
             }
             self.passwd_time = time;
-            self.path.clear();
-            self.path.push_str(PASSWD);
-            Some(self.text(true))
+            Some(read(Path::new(PASSWD), &mut self.text).map(|()| self.text.as_slice()))
         }
 
         fn user(&mut self, uid: i32) -> Option<String> {
@@ -765,6 +836,58 @@ mod system {
                 (!entry.pw_name.is_null())
                     .then(|| from_bytes(CStr::from_ptr(entry.pw_name).to_bytes()))
             }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use std::process::{Child, Command};
+
+        fn sleep() -> Child {
+            Command::new("sleep").arg("60").spawn().unwrap()
+        }
+
+        #[test]
+        fn a_stat_that_stays_open_never_shows_a_process_that_has_gone() {
+            let mut procfs = Procfs::default();
+            assert!(procfs.most_kept > 0);
+            let (mut gone, mut other, mut pids) = (sleep(), sleep(), Vec::new());
+            let (old, new) = (gone.id(), other.id());
+            for _ in 0..2 {
+                procfs.pids(&mut pids);
+                let stat = procfs.read(Some(old), "stat").unwrap();
+                assert!(stat.starts_with(format!("{old} (").as_bytes()));
+                assert!(procfs.stats.contains_key(&old));
+            }
+            gone.kill().unwrap();
+            gone.wait().unwrap();
+            // the number of the one that has gone, as if another process had it now
+            let stat = procfs.stats.remove(&old).unwrap();
+            procfs.stats.insert(new, stat);
+            let stat = procfs.read(Some(new), "stat").unwrap();
+            assert!(stat.starts_with(format!("{new} (").as_bytes()));
+            other.kill().unwrap();
+            other.wait().unwrap();
+            assert_eq!(procfs.read(Some(new), "stat"), None);
+            assert!(procfs.stats.is_empty());
+        }
+
+        #[test]
+        fn files_of_processes_that_nobody_reads_are_closed() {
+            let mut procfs = Procfs {
+                most_kept: 1,
+                ..Default::default()
+            };
+            let (own, mut pids) = (std::process::id(), Vec::new());
+            procfs.pids(&mut pids);
+            assert!(procfs.read(Some(own), "stat").is_some());
+            assert!(procfs.read(Some(1), "stat").is_some());
+            assert_eq!(procfs.stats.len(), 1, "no more than most_kept");
+            procfs.pids(&mut pids);
+            assert_eq!(procfs.stats.len(), 1);
+            procfs.pids(&mut pids);
+            assert!(procfs.stats.is_empty());
         }
     }
 }

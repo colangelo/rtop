@@ -116,7 +116,7 @@ pub trait Readings {
     /// `getifaddrs` into `begin`, `add_address` for each entry, `end`; false when it fails
     fn read(&mut self, net: &mut NetCollector) -> bool;
     /// btop's `ifstats[iface]`: bytes in and out, 0 for an interface `NET_RT_IFLIST2` does not list
-    fn ifstats(&self, iface: &str) -> [u64; 2];
+    fn ifstats(&mut self, iface: &str) -> [u64; 2];
 }
 
 fn time_ms() -> u64 {
@@ -265,7 +265,7 @@ impl NetCollector {
         cfg: &Config,
         width: i32,
         new_timestamp: u64,
-        ifstats: impl Fn(&str) -> [u64; 2],
+        mut ifstats: impl FnMut(&str) -> [u64; 2],
     ) {
         let net_auto = cfg.get_b("net_auto");
         let max = (width * 2).max(0) as usize;
@@ -514,7 +514,7 @@ mod sys {
         }
 
         /// btop's `ifstats[iface]`: the last entry of that name, or zeros
-        fn ifstats(&self, iface: &str) -> [u64; 2] {
+        fn ifstats(&mut self, iface: &str) -> [u64; 2] {
             self.stats
                 .iter()
                 .rev()
@@ -597,7 +597,7 @@ mod sys {
         fn read(&mut self, _: &mut NetCollector) -> bool {
             false
         }
-        fn ifstats(&self, _: &str) -> [u64; 2] {
+        fn ifstats(&mut self, _: &str) -> [u64; 2] {
             [0, 0]
         }
     }
@@ -818,7 +818,7 @@ mod tests {
             net.end();
             true
         }
-        fn ifstats(&self, iface: &str) -> [u64; 2] {
+        fn ifstats(&mut self, iface: &str) -> [u64; 2] {
             self.ifstat
                 .iter()
                 .rev()
