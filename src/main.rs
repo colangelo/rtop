@@ -39,7 +39,7 @@ use ending::End;
 use input::Input;
 use menu::Menu;
 use runner::{RunConf, Runner};
-use shared::{GPU_SUPPORT, Shared};
+use shared::{Shared, gpu_support};
 use theme::Theme;
 use tools::{Term, cout, isint, mv, term};
 
@@ -602,14 +602,14 @@ impl App {
                     } else if key.len() == 1 && isint(&key) {
                         let int_key: i32 = key.parse().unwrap_or(-1);
                         let gpu_count = self.shared.gpu_count;
-                        let valid = if GPU_SUPPORT {
+                        let valid = if gpu_support() {
                             (int_key == 0 && gpu_count >= 5)
                                 || (int_key >= 5 && int_key - 4 <= gpu_count)
                         } else {
                             int_key > 0 && int_key < 5
                         };
                         if valid {
-                            let bx = if GPU_SUPPORT {
+                            let bx = if gpu_support() {
                                 ALL_BOXES_GPU[int_key as usize]
                             } else {
                                 ALL_BOXES[int_key as usize]

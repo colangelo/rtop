@@ -34,7 +34,7 @@ To share one file between the two: `rtop -c ~/.config/btop/btop.conf`.
 
 ## Install
 
-### Homebrew (macOS on Apple Silicon, Linux)
+### Homebrew (macOS, Linux)
 
 ```bash
 brew install colangelo/tap/rtop
@@ -53,7 +53,7 @@ install -m755 rtop-*/rtop ~/.local/bin/
 ### From source
 
 ```bash
-cargo install --git https://github.com/colangelo/rtop --tag v0.5.0
+cargo install --git https://github.com/colangelo/rtop --tag v0.5.1
 ```
 
 ## What it shows
@@ -75,6 +75,7 @@ The boxes are compared with btop's cell by cell: character, colour and style. On
 - the menus have their own look, and `h` `j` `k` `l` work in all of them;
 - the logo, and `rtop v…` on the edge of the CPU box (`version_color` and `version_style` change its look);
 - a click on `rtop v…`, or the key `v`, shows how long rtop has been running and what it uses;
+- on Intel Macs rtop shows the GPUs;
 - in the menus that send a signal only a click counts. In btop a mouse that moves by one cell with its button held sends it too;
 - however rtop ends, also by a crash or `kill -9`, it leaves the terminal clean and one line that says what happened. For
   `kill -9` a small shell, `terminal-keeper`, waits beside it.
@@ -88,11 +89,12 @@ The boxes are compared with btop's cell by cell: character, colour and style. On
 | System | State |
 |---|---|
 | macOS, Apple Silicon | Compared with btop on an M4 Pro and an M5 Max |
+| macOS, Intel | Compared with btop on a MacBook Pro of 2019. rtop shows its two GPUs too, AMD's and Intel's, which btop does not |
 | Linux, ARM | Compared with btop in containers, so without real sensors, battery or GPU |
 | Linux, x86-64 | The same comparison, but emulated, so its speed is not measured. GPUs of NVIDIA, AMD and Intel: made-up ones, none in a real machine yet |
-| macOS on Intel, BSD | Not supported |
+| BSD | Not supported |
 
-GPUs are shown on Apple Silicon and on Linux on x86-64, as in btop. For an Intel GPU, Linux wants a right that only root has by
+GPUs are shown on Apple Silicon and on Linux on x86-64, as in btop, and on Intel Macs. For an Intel GPU, Linux wants a right that only root has by
 default: `sudo setcap cap_perfmon=+ep "$(readlink -f "$(command -v rtop)")"`. The Linux binaries need glibc 2.34 or newer (Debian 12, Ubuntu 22.04, RHEL 9).
 
 ## Speed

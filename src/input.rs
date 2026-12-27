@@ -18,7 +18,7 @@ use std::time::Duration;
 use crate::App;
 use crate::config::PresetCycle;
 use crate::menu::{Action, MenuCtx, Menus, processes};
-use crate::shared::GPU_SUPPORT;
+use crate::shared::gpu_support;
 use crate::tools::{cout, isint, term, ulen};
 
 /// btop_input.hpp `Mouse_loc`: a place on screen that acts as a key
@@ -545,7 +545,7 @@ impl App {
     /// Keys 1 to 0: show or hide a box
     fn toggle_box_key(&mut self, key: &str) {
         let int_key: i32 = key.parse().unwrap_or(-1);
-        let bx = if GPU_SUPPORT {
+        let bx = if gpu_support() {
             let count = self.shared.gpu_count;
             if (int_key == 0 && count < 5) || (int_key >= 5 && int_key - 4 > count) {
                 return;

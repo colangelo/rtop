@@ -210,6 +210,26 @@ def test_waits_until_a_key_is_read():
         os.close(slave)
 
 
+def test_a_program_that_ends_at_a_key_is_named_with_its_last_lines(tmp_path: Path, monkeypatch):
+    answers = {"capture-pane": "Runner thread stalled\n", "display-message": "1 7 0 1\n"}
+
+    class Pane:
+        def __init__(self, session: str) -> None:
+            pass
+
+        def __call__(self, *args: str) -> str:
+            return str(tmp_path / "no-such-terminal") if "#{pane_tty}" in args else answers.get(args[0], "")
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(f, "Control", Pane)
+    monkeypatch.setattr(f, "tmux", lambda *a, **k: f.subprocess.CompletedProcess(a, 0, "", ""))
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    with pytest.raises(f.CaptureError, match="(?s)/bin/sh.*status 7 at the key 'F'.*Runner thread stalled"):
+        f.capture("/bin/sh", 20, 5, tmp_path / "ref", 1, 0, None, {}, ["F"])
+
+
 def test_borders_without_boxes_falls_back_to_exact():
     too_small = grid("Terminal size too small:")
     assert f.effective_mode("borders", too_small) == "exact"

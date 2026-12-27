@@ -3,7 +3,7 @@
 
 //! What the gpu collectors gather, on every system, and the averages over all gpus.
 
-use crate::shared::GPU_SUPPORT;
+use crate::shared::gpu_support;
 use std::collections::VecDeque;
 
 use super::push;
@@ -194,7 +194,7 @@ impl GpuData {
 /// Never for the clock, which is drawn every second: that would cut the next update's measurement short.
 pub fn is_shown(cfg: &Config, gpu_boxes: i32, which: &str) -> bool {
     // without GPU support btop has no gpu code, and its config has no gpu keys
-    if !GPU_SUPPORT || which == "clock" {
+    if !gpu_support() || which == "clock" {
         return false;
     }
     let (upper, lower) = (cfg.get_s("cpu_graph_upper"), cfg.get_s("cpu_graph_lower"));
@@ -206,7 +206,7 @@ pub fn is_shown(cfg: &Config, gpu_boxes: i32, which: &str) -> bool {
         || (which == "all" && cfg.current_boxes.iter().any(|b| b.starts_with("gpu")))
 }
 
-/// Where btop is built without gpus: Intel Macs and Linux on ARM
+/// Where neither btop nor rtop shows gpus: Linux on ARM
 #[derive(Default)]
 pub struct GpuCollector {
     pub data: GpuData,
@@ -228,7 +228,7 @@ mod tests {
 
     #[test]
     fn gpu_data_is_collected_when_btop_does() {
-        if !GPU_SUPPORT {
+        if !gpu_support() {
             return;
         }
         let mut cfg = Config::new();

@@ -313,7 +313,7 @@ fn every_byte_is_btops() {
     // btop draws the gpu box, and so the others, by whether it was built with GPU_SUPPORT: on Linux it is not on
     // aarch64. Nothing else differs: Linux's btop built with it prints the macOS recording byte for byte
     // (tools/golden/linux.sh)
-    let recorded = if crate::shared::GPU_SUPPORT {
+    let recorded = if crate::shared::gpu_support() {
         include_str!("../tests/golden/memnet_draw.tsv")
     } else {
         include_str!("../tests/golden/memnet_draw_linux.tsv")

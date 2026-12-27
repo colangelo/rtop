@@ -107,7 +107,7 @@ fn it_opens_on_the_first_option_with_the_category_buttons() {
     let st = &f.menu.options;
     assert_eq!((st.x, st.y, st.height, st.item_height), (21, 1, 32, 14));
     // without GPU_SUPPORT (aarch64 Linux) there is no gpu category, and the five buttons stand wider apart
-    let second = if crate::shared::GPU_SUPPORT {
+    let second = if crate::shared::gpu_support() {
         MouseLoc::new(7, 35, 3, 12)
     } else {
         MouseLoc::new(7, 38, 3, 15)

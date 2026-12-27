@@ -317,7 +317,7 @@ impl Term {
         let has_net = boxes.contains("net");
         let has_proc = boxes.contains("proc");
         let mut n_gpu = 0;
-        if crate::shared::GPU_SUPPORT && shared.gpu_count > 0 {
+        if crate::shared::gpu_support() && shared.gpu_count > 0 {
             for i in '0'..='5' {
                 n_gpu += boxes.contains(&format!("gpu{i}")) as i32;
             }

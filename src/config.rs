@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use crate::shared::{GPU_SUPPORT, Shared};
+use crate::shared::{Shared, gpu_support};
 use crate::tools::{Term, from_bytes, isbool, isint, ssplit, stobool, to_bytes, trim};
 
 #[path = "config_toml.rs"]
@@ -186,11 +186,11 @@ pub enum Plat {
 }
 
 impl Plat {
-    pub const fn enabled(self) -> bool {
+    pub fn enabled(self) -> bool {
         match self {
             Plat::All => true,
             Plat::Linux => cfg!(target_os = "linux"),
-            Plat::Gpu => GPU_SUPPORT,
+            Plat::Gpu => gpu_support(),
         }
     }
 }
@@ -796,7 +796,7 @@ pub const LOG_LEVELS: &[&str] = &["DISABLED", "ERROR", "WARNING", "INFO", "DEBUG
 
 pub fn valid_boxes() -> Vec<&'static str> {
     let mut v = vec!["cpu", "mem", "net", "proc"];
-    if GPU_SUPPORT {
+    if gpu_support() {
         v.extend(["gpu0", "gpu1", "gpu2", "gpu3", "gpu4", "gpu5"]);
     }
     v
@@ -1089,7 +1089,7 @@ impl Config {
             } else {
                 return true;
             }
-        } else if GPU_SUPPORT && name == "show_gpu_info" && !SHOW_GPU_VALUES.contains(&value) {
+        } else if gpu_support() && name == "show_gpu_info" && !SHOW_GPU_VALUES.contains(&value) {
             self.valid_error = format!("Invalid value for show_gpu_info: {value}");
         } else if name == "presets" && !self.presets_valid(value) {
             return false;
@@ -1132,7 +1132,7 @@ impl Config {
             if !valid.contains(&bx.as_str()) {
                 return false;
             }
-            if GPU_SUPPORT && bx.starts_with("gpu") {
+            if gpu_support() && bx.starts_with("gpu") {
                 let gpu_num: i32 = bx[3..].parse::<i32>().unwrap_or(0) + 1;
                 if gpu_num > shared.gpu_count {
                     return false;
@@ -1147,7 +1147,7 @@ impl Config {
     /// btop, which then reads past the end of its list of gpu heights
     pub fn shows_missing_gpu(&self, shared: &Shared) -> bool {
         let there = |n: i32| (0..shared.gpu_count).contains(&n);
-        GPU_SUPPORT
+        gpu_support()
             && shared.gpu_count > 0
             && ssplit(self.get_s("shown_boxes"), ' ')
                 .iter()
@@ -1607,8 +1607,8 @@ mod tests {
         (c, w)
     }
 
-    // tests/golden/config/ is what btop 1.4.8 on macOS writes (tools/golden/config.sh)
-    #[cfg(target_os = "macos")]
+    // tests/golden/config/ is what btop 1.4.8 on Apple silicon writes (tools/golden/config.sh). Intel's has no gpu settings
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     #[test]
     fn current_config_is_btops_file() {
         assert_eq!(
@@ -1724,7 +1724,7 @@ mod tests {
             c.set_s("shown_boxes", boxes);
             assert_eq!(
                 c.shows_missing_gpu(&shared),
-                missing && GPU_SUPPORT,
+                missing && gpu_support(),
                 "{boxes}"
             );
         }
@@ -1840,7 +1840,7 @@ mod tests {
         let mut c = Config::new();
         let mut err = |n: &str, v: &str| c.set_from_str(n, v, &term, &shared).unwrap_err();
         // a build without gpu support has no such key
-        let gpu_only = |name: &str| name == "show_gpu_info" && !GPU_SUPPORT;
+        let gpu_only = |name: &str| name == "show_gpu_info" && !gpu_support();
         for (name, value, want) in [
             (
                 "update_ms",

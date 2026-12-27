@@ -294,6 +294,16 @@ def pane_state(run: Callable[..., str]) -> list[str]:
     return run("display-message", "-p", fmt).split()
 
 
+def ended(run: Callable[..., str], cmd: str, when: str) -> CaptureError | None:
+    """What to say of a program that is not there any more: which one, its exit status and its last lines"""
+    st = pane_state(run)
+    if st[:1] != ["1"]:
+        return None
+    # -S: tmux scrolls by a line to say that the pane is dead, and what stood on the first one is history then
+    last = [line for line in run("capture-pane", "-p", "-S", "-5").splitlines() if line.strip()][-5:]
+    return CaptureError(f"{cmd!r} exited with status {st[1] if len(st) > 1 else '?'} {when}; last lines:\n  " + "\n  ".join(last))
+
+
 def settled(shoot: Callable[[], str], pause: float = 0.03, tries: int = 40, equal: int = 5) -> str:
     """The screen once <equal> shots in a row, <pause> apart, are equal. tmux may catch a program halfway through writing a
     frame, with a label drawn and its value not yet: that is some 0.7 % of the shots of btop and of rtop at
@@ -391,20 +401,20 @@ def capture(cmd: str, width: int, height: int, out: Path, shots: int, warmup: fl
                 shown = answered(shoot, before, equal=3 if n < len(keys) else 14)
             else:
                 time.sleep(0.5)
-            if not wait_read(tty):
-                raise CaptureError(f"{cmd!r} did not read the key {k!r}")
+            try:
+                read = wait_read(tty)
+            except OSError:  # a program's terminal goes with it
+                read = False
+            if not read:
+                raise ended(run, cmd, f"at the key {k!r}") or CaptureError(f"{cmd!r} did not read the key {k!r}")
         if keys and not shown:
             time.sleep(1)  # btop on a busy Mac may take longer than 0.5 s to show what the last one did
         time.sleep(after)
         for n in range(shots):
             if n:
                 time.sleep(interval)
-            st = pane_state(run)
-            if st and st[0] == "1":
-                pane = run("capture-pane", "-p")
-                last = [line for line in pane.splitlines() if line.strip()][-5:]
-                raise CaptureError(f"{cmd!r} exited with status {st[1] if len(st) > 1 else '?'} before shot {n}; "
-                                   "last lines:\n  " + "\n  ".join(last))
+            if gone := ended(run, cmd, f"before shot {n}"):
+                raise gone
             text = settled(shoot)
             p = out / f"shot{n:02d}.ans"
             p.write_text(text)

@@ -3,6 +3,14 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.5.1 (2026-12-27)
+
+Matches the same btop as 0.5.0.
+
+- rtop runs on Intel Macs: compared with btop on a MacBook Pro of 2019. It needs half of btop's CPU time and memory there.
+- On Intel Macs rtop shows the GPUs, which btop does not: load, memory, temperature, power and clocks of an AMD card, and the load
+  of Intel's chip. `shown_gpus` under `[gpu]` in `rtop.toml` says which makers are shown.
+
 ## 0.5.0 (2026-12-26)
 
 Matches the same btop as 0.4.7.

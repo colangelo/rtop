@@ -56,6 +56,9 @@ unsafe extern "C" {
     fn CFGetTypeID(value: CFTypeRef) -> usize;
     fn CFArrayGetTypeID() -> usize;
     fn CFDataGetTypeID() -> usize;
+    fn CFNumberGetTypeID() -> usize;
+    fn CFStringGetTypeID() -> usize;
+    fn CFDictionaryGetTypeID() -> usize;
     fn CFDataGetLength(data: CFTypeRef) -> isize;
     fn CFDataGetBytePtr(data: CFTypeRef) -> *const u8;
 }
@@ -236,6 +239,40 @@ pub fn bytes(data: &Owned) -> &[u8] {
         }
         std::slice::from_raw_parts(CFDataGetBytePtr(data.0), CFDataGetLength(data.0) as usize)
     }
+}
+
+/// # Safety
+/// <value> is null or a CoreFoundation object.
+unsafe fn as_i64(value: CFTypeRef) -> Option<i64> {
+    let mut out = 0i64;
+    // SAFETY: the type is checked; SINT64 matches the i64 written to.
+    unsafe {
+        let is_number = !value.is_null() && CFGetTypeID(value) == CFNumberGetTypeID();
+        // 0 also when the number does not fit
+        (is_number && CFNumberGetValue(value, SINT64, (&raw mut out).cast()) != 0).then_some(out)
+    }
+}
+
+/// The number that <value> is, if it is one
+pub fn number(value: &Owned) -> Option<i64> {
+    // SAFETY: an owned object is one of CoreFoundation's.
+    unsafe { as_i64(value.0) }
+}
+
+/// The number at <key>; None for anything else, also where <dictionary> is none
+pub fn number_at(dictionary: &Owned, key: &Owned) -> Option<i64> {
+    // SAFETY: the types are checked; the value lives as long as the dictionary.
+    unsafe {
+        (CFGetTypeID(dictionary.0) == CFDictionaryGetTypeID())
+            .then(|| as_i64(CFDictionaryGetValue(dictionary.0, key.0)))
+            .flatten()
+    }
+}
+
+/// The text that <value> is, if it is one
+pub fn text(value: &Owned) -> Option<String> {
+    // SAFETY: the type is checked.
+    unsafe { (CFGetTypeID(value.0) == CFStringGetTypeID()).then(|| to_string(value.0))? }
 }
 
 /// btop's `getCFNumber`: the number at <key> as an int64, 0 when there is none

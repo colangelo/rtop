@@ -11,7 +11,7 @@ use std::sync::mpsc::{Receiver, SyncSender, TryRecvError, sync_channel};
 
 use super::cf::{CFTypeRef, Owned, get_bool, get_i32};
 use super::sensors::{SensorReader, Temps};
-use super::smc::SmcConnection;
+use super::smc::{SmcConnection, SmcReader};
 use super::{Battery, CpuInfo, push};
 use crate::config::Config;
 use crate::shared::get_cpu_hz;
@@ -231,21 +231,16 @@ enum SensorSource {
 fn collect_sensors(
     source: SensorSource,
     reader: &mut SensorReader,
+    smc: &mut SmcReader,
     core_count: i32,
     physical_core_count: i32,
 ) -> Option<Temps> {
     match source {
         SensorSource::AppleSilicon => Some(reader.read()),
         SensorSource::Smc { core_offset } => {
-            let smc = SmcConnection::open()?;
             let threads_per_core = (core_count / physical_core_count.max(1)).max(1);
-            let cores = (0..core_count)
-                .map(|core| smc.temp(core / threads_per_core + core_offset))
-                .collect();
-            Some(Temps {
-                package: smc.temp(-1),
-                cores,
-            })
+            let (package, cores) = smc.read(core_count, threads_per_core, core_offset)?;
+            Some(Temps { package, cores })
         }
     }
 }
@@ -480,8 +475,11 @@ impl CpuCollector {
         self.cpu.temp_max = 95; // we have no idea how to get the critical temp
         let thread = self.sensor_thread.get_or_insert_with(|| {
             let mut reader = std::mem::take(&mut self.sensor_reader);
+            let mut smc = SmcReader::default();
             let (cores, physical) = (self.core_count, self.physical_core_count);
-            SensorThread::start(move |source| collect_sensors(source, &mut reader, cores, physical))
+            SensorThread::start(move |source| {
+                collect_sensors(source, &mut reader, &mut smc, cores, physical)
+            })
         });
         if let Some(result) = thread.take() {
             self.got_sensors &= result.is_some();

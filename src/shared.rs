@@ -8,16 +8,28 @@
 use std::ffi::c_int;
 #[cfg(target_os = "macos")]
 use std::ffi::{CString, c_char, c_void};
+use std::sync::OnceLock;
 
 use crate::collect::CpuCollector;
 use crate::collect::gpu::{GPU_FIELDS, GpuData};
 
 /// btop is built with `GPU_SUPPORT` on macOS arm64 and Linux x86_64 (Makefile, "GPU Support"). `rtop_gpu` is only for
 /// the speed test on aarch64 Linux, against a btop that is built with it there: no release has it.
-pub const GPU_SUPPORT: bool = cfg!(any(
+const GPU_SUPPORT: bool = cfg!(any(
     all(target_os = "macos", target_arch = "aarch64"),
     all(target_os = "linux", any(target_arch = "x86_64", rtop_gpu))
 ));
+
+/// Intel Macs, where rtop shows the gpus and btop does not
+const OWN_GPU_SUPPORT: bool = cfg!(all(target_os = "macos", target_arch = "x86_64"));
+
+/// Whether there are gpus to show, with their box and settings. On Intel Macs not in a comparison with btop, which the
+/// tests are too
+pub fn gpu_support() -> bool {
+    static OWN: OnceLock<bool> = OnceLock::new();
+    GPU_SUPPORT
+        || (OWN_GPU_SUPPORT && *OWN.get_or_init(|| !cfg!(test) && !crate::draw::looks_like_btop()))
+}
 
 /// btop_shared.hpp `Mem::mem_names`
 pub const MEM_NAMES: [&str; 4] = ["used", "available", "cached", "free"];
@@ -44,7 +56,10 @@ pub struct GpuInfoSupported {
 impl GpuInfoSupported {
     /// What btop's Apple silicon backend reports (osx/btop_collect.cpp `AppleSilicon::collect<true>`).
     /// `gpu_clock` is "the DVFS table is not empty", which needs IORegistry; it only decides a data title.
-    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    #[cfg_attr(
+        not(all(target_os = "macos", target_arch = "aarch64")),
+        allow(dead_code)
+    )]
     pub const APPLE_SILICON: Self = Self {
         gpu_utilization: true,
         mem_utilization: true,
@@ -297,7 +312,10 @@ pub fn get_cpu_hz() -> String {
 }
 
 /// osx `Machine name for the Apple GPU`: `AppleSilicon::get_chip_name()` (the untrimmed brand string)
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(
+    not(all(target_os = "macos", target_arch = "aarch64")),
+    allow(dead_code)
+)]
 pub fn get_chip_name() -> String {
     #[cfg(target_os = "macos")]
     if let Some(b) = sysctl_bytes("machdep.cpu.brand_string", 256) {

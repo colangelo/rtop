@@ -16,7 +16,7 @@ use crate::collect::{Battery, CpuCollector, MemCollector, NetCollector};
 use crate::config::Config;
 use crate::draw_graph::{Graph, GraphStyle, Meter, graph_symbols, resolve_symbol};
 use crate::input::MouseLoc;
-use crate::shared::{GPU_SUPPORT, MEM_NAMES, SWAP_NAMES, Shared};
+use crate::shared::{MEM_NAMES, SWAP_NAMES, Shared, gpu_support};
 use crate::theme::Theme;
 use crate::tools::{
     Humanize, capitalize, celsius_to, floating_humanizer, fx, isint, ljust, mv, repeat, rjust,
@@ -763,7 +763,7 @@ impl Draw {
         gpus: usize,
     ) -> (&'a str, &'a str, bool, bool, bool) {
         let cfg = env.cfg;
-        let (gpu_always, gpu_auto, show_gpu) = if GPU_SUPPORT {
+        let (gpu_always, gpu_auto, show_gpu) = if gpu_support() {
             let show_gpu_info = cfg.get_s("show_gpu_info");
             let gpu_always = show_gpu_info == "On";
             let gpu_auto = show_gpu_info == "Auto";
@@ -2800,7 +2800,7 @@ impl Draw {
         self.proc_.redraw = true;
 
         self.cpu.shown = boxes.contains("cpu");
-        if GPU_SUPPORT {
+        if gpu_support() {
             let g = &mut self.gpu;
             g.box_.clear();
             g.width = 0;
@@ -2835,7 +2835,7 @@ impl Draw {
         if self.cpu.shown {
             let c = &mut self.cpu;
             // inline GPU information
-            let gpus_extra_height = if !GPU_SUPPORT {
+            let gpus_extra_height = if !gpu_support() {
                 0
             } else if cfg.get_s("show_gpu_info") == "On" {
                 sh.gpu_count
@@ -2846,7 +2846,7 @@ impl Draw {
             };
             let show_temp = (cfg.get_b("check_temp") && sh.got_sensors) as i32;
             c.width = round_i(tw as f64 * cpu::WIDTH_P as f64 / 100.0);
-            if GPU_SUPPORT {
+            if gpu_support() {
                 if self.gpu.shown != 0 && !(mem_shown || net_shown || proc_shown) {
                     c.height = th_ - self.gpu.total_height - gpus_extra_height;
                 } else {
@@ -2871,7 +2871,7 @@ impl Draw {
             c.x = 1;
             c.y = if cpu_bottom { th_ - c.height + 1 } else { 1 };
 
-            c.b_columns = if GPU_SUPPORT {
+            c.b_columns = if gpu_support() {
                 2.max(ceil_i(
                     (sh.core_count + 1) as f64 / (c.height - gpus_extra_height - 5) as f64,
                 ))
@@ -2944,7 +2944,7 @@ impl Draw {
         }
 
         //* Calculate and draw gpu box outlines
-        if GPU_SUPPORT && self.gpu.shown != 0 {
+        if gpu_support() && self.gpu.shown != 0 {
             let shown = self.gpu.shown as usize;
             let cpu_shown = self.cpu.shown;
             let cpu_height = self.cpu.height;
@@ -3032,7 +3032,7 @@ impl Draw {
         }
 
         let cpu_height = self.cpu.height;
-        let gpu_total_height = if GPU_SUPPORT {
+        let gpu_total_height = if gpu_support() {
             self.gpu.total_height
         } else {
             0
@@ -3047,7 +3047,7 @@ impl Draw {
 
             m.width =
                 round_i(tw as f64 * (if proc_shown { mem::WIDTH_P } else { 100 }) as f64 / 100.0);
-            if GPU_SUPPORT {
+            if gpu_support() {
                 let pct = 100
                     - net::HEIGHT_P * net_shown as i32 * 4
                         / ((self.gpu.shown != 0 && self.cpu.shown) as i32 + 4);
@@ -3417,7 +3417,7 @@ mod tests {
     /// GPU_SUPPORT arithmetic with Gpu::count = 1, Gpu::shown = 0, show_gpu_info = Auto: gpus_extra_height = 1).
     #[test]
     fn calc_sizes_default_boxes() {
-        if !GPU_SUPPORT {
+        if !gpu_support() {
             return;
         }
         // 80x24. Cpu: width = round(80*100/100) = 80; height = max(8, ceil(24*32/100 = 7.68)) = 8, +1 extra = 9.
@@ -3484,7 +3484,7 @@ mod tests {
 
     #[test]
     fn a_gpu_box_listed_twice_is_drawn_twice() {
-        if !GPU_SUPPORT {
+        if !gpu_support() {
             return;
         }
         let (mut cfg, mut theme, shared) = (Config::new(), Theme::new(), Shared::m4_pro());
@@ -3509,7 +3509,7 @@ mod tests {
     /// Verifier row 10 for ac.conf ("cpu mem net proc gpu0"): Gpu::shown = 1 = Gpu::count, so gpus_extra_height = 0.
     #[test]
     fn calc_sizes_with_gpu0() {
-        if !GPU_SUPPORT {
+        if !gpu_support() {
             return;
         }
         // 125x49. Cpu: height = max(8, ceil(49*(32/2+5)/100 = 10.29)) = 11; b_columns = max(2, ceil(15/6)) = 3;
@@ -3552,7 +3552,7 @@ mod tests {
     }
 }
 
-#[cfg(all(test, target_os = "macos"))]
+#[cfg(all(test, target_os = "macos", target_arch = "aarch64"))]
 mod cpu_golden {
     //! Every row of tests/golden/cpu_draw.tsv is the length and hash of a frame btop v1.4.8's own Cpu::draw or Gpu::draw printed.
     //! This makes the same machines from the same random numbers as tools/golden/cpu_draw_probe.cpp.

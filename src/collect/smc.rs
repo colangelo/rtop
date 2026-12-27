@@ -1,7 +1,12 @@
 // Port of osx/smc.cpp and osx/smc.hpp (btop v1.4.8): the temperatures of Intel Macs, from the SMC
 // Copyright 2021 Aristocratos, 2026 Alfredo Colangelo. Licensed under the Apache License, Version 2.0.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::ffi::{c_char, c_int, c_void};
+
+/// The type of a key's value, and its size
+type Info = ([u8; 4], u32);
 
 const KERNEL_INDEX_SMC: u32 = 2;
 const SMC_CMD_READ_BYTES: u8 = 5;
@@ -46,7 +51,11 @@ unsafe extern "C" {
     ) -> c_int;
 }
 
-pub struct SmcConnection(u32);
+pub struct SmcConnection {
+    connection: u32,
+    /// What the SMC said of the keys that it has. It takes as long as a value, and never changes
+    infos: RefCell<HashMap<[u8; 4], Info>>,
+}
 
 impl SmcConnection {
     /// None when this Mac (or VM) has no SMC to talk to
@@ -60,7 +69,11 @@ impl SmcConnection {
             let mut connection = 0;
             let result = IOServiceOpen(device, mach_task_self_, 0, &mut connection);
             IOObjectRelease(device);
-            (result == 0).then(|| Self(connection)) // then_some would close connection 0
+            // then_some would close connection 0
+            (result == 0).then(|| Self {
+                connection,
+                infos: RefCell::default(),
+            })
         }
     }
 
@@ -70,7 +83,7 @@ impl SmcConnection {
         // SAFETY: both structs are KeyData, and the sizes say so.
         let result = unsafe {
             IOConnectCallStructMethod(
-                self.0,
+                self.connection,
                 KERNEL_INDEX_SMC,
                 (input as *const KeyData).cast(),
                 size_of::<KeyData>(),
@@ -88,11 +101,21 @@ impl SmcConnection {
             data8: SMC_CMD_READ_KEYINFO,
             ..Default::default()
         };
-        let info = self.call(&input)?;
-        input.data_size = info.data_size;
+        let known = self.infos.borrow().get(&key).copied();
+        let (data_type, size) = match known {
+            Some(info) => info,
+            None => {
+                let info = self.call(&input)?;
+                (info.data_type.to_be_bytes(), info.data_size)
+            }
+        };
+        input.data_size = size;
         input.data8 = SMC_CMD_READ_BYTES;
         let value = self.call(&input)?;
-        Some((info.data_type.to_be_bytes(), info.data_size, value.bytes))
+        if size > 0 {
+            self.infos.borrow_mut().insert(key, (data_type, size));
+        }
+        Some((data_type, size, value.bytes))
     }
 
     fn smc_temp(&self, key: [u8; 4]) -> i64 {
@@ -119,10 +142,49 @@ impl SmcConnection {
     }
 }
 
+/// btop connects anew for each reading, asks for the type of each key every time, and reads a core once for each of its
+/// threads. That was most of what rtop cost on an Intel Mac. This keeps the connection and reads a core once.
+#[derive(Default)]
+pub struct SmcReader(Option<SmcConnection>);
+
+impl SmcReader {
+    /// The temperatures of the package and of each of <threads>, of which a core has <per_core>. None when there is no SMC.
+    /// A connection without a temperature of the package is not kept, so the next reading makes a new one
+    pub fn read(&mut self, threads: i32, per_core: i32, offset: i32) -> Option<(i64, Vec<i64>)> {
+        let smc = match self.0.take() {
+            Some(smc) => smc,
+            None => SmcConnection::open()?,
+        };
+        let (cores, package) = (
+            of_threads(threads, per_core, |core| smc.temp(core + offset)),
+            smc.temp(-1),
+        );
+        if package > -1 {
+            self.0 = Some(smc);
+        }
+        Some((package, cores))
+    }
+}
+
+/// The value of each of <threads>, asked for once for each core
+fn of_threads(threads: i32, per_core: i32, mut read: impl FnMut(i32) -> i64) -> Vec<i64> {
+    let mut values = Vec::new();
+    let mut last = None;
+    for core in (0..threads).map(|thread| thread / per_core) {
+        let value = match last {
+            Some((of, value)) if of == core => value,
+            _ => read(core),
+        };
+        last = Some((core, value));
+        values.push(value);
+    }
+    values
+}
+
 impl Drop for SmcConnection {
     fn drop(&mut self) {
         // SAFETY: open() made this connection, and nothing else closes it.
-        unsafe { IOServiceClose(self.0) };
+        unsafe { IOServiceClose(self.connection) };
     }
 }
 
@@ -156,11 +218,29 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_core_is_read_once_for_all_its_threads() {
+        let mut asked = Vec::new();
+        let values = of_threads(6, 2, |core| {
+            asked.push(core);
+            i64::from(core) * 10
+        });
+        assert_eq!((asked, values), (vec![0, 1, 2], vec![0, 0, 10, 10, 20, 20]));
+        assert_eq!(of_threads(3, 1, i64::from), [0, 1, 2]);
+    }
+
     /// Every SMC, Intel or Apple silicon, counts its keys in "#KEY": proves the struct and the calls
     #[test]
     #[ignore = "needs a real Mac: run with --ignored"]
     fn live_smc_answers() {
-        let (data_type, size, bytes) = SmcConnection::open().unwrap().read_key(*b"#KEY").unwrap();
+        let smc = SmcConnection::open().unwrap();
+        let (data_type, size, bytes) = smc.read_key(*b"#KEY").unwrap();
+        assert_eq!(
+            smc.read_key(*b"#KEY"),
+            Some((data_type, size, bytes)),
+            "the known type"
+        );
+        assert_eq!(smc.infos.borrow().len(), 1);
         assert_eq!((&data_type, size), (b"ui32", 4));
         assert!((100..10_000).contains(&u32::from_be_bytes([
             bytes[0], bytes[1], bytes[2], bytes[3]

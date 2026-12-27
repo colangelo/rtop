@@ -274,7 +274,7 @@ fn the_fields_have_btops_order() {
 
 #[test]
 fn every_value_is_btops() {
-    if !crate::shared::GPU_SUPPORT {
+    if !crate::shared::gpu_support() {
         return; // ARM Linux: neither btop nor rtop has the settings of the gpus there
     }
     let (mut rows, mut steps, mut wrong) = (0, 0, Vec::new());

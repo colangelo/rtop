@@ -740,8 +740,8 @@ pub mod tests {
             p.threads,
             text(&p.user),
             p.mem,
-            p.cpu_p.to_bits(),
-            p.cpu_c.to_bits(),
+            nan_bits(p.cpu_p),
+            nan_bits(p.cpu_c),
             p.state,
             p.p_nice,
             p.ppid,
@@ -772,7 +772,7 @@ pub mod tests {
             u8::from(list.redraw),
             d.last_pid,
             d.entry.pid,
-            d.entry.cpu_p.to_bits(),
+            nan_bits(d.entry.cpu_p),
             d.entry.mem,
             d.elapsed,
             text(&d.parent),
@@ -817,6 +817,15 @@ pub mod tests {
             wrong[..wrong.len().min(6)].join("\n")
         );
         rows
+    }
+
+    /// The bits of <value>. 0 / 0 has a sign on Intel's processors and none on ARM's, where the rows were recorded
+    fn nan_bits(value: f64) -> u64 {
+        if value.is_nan() {
+            f64::NAN.to_bits()
+        } else {
+            value.to_bits()
+        }
     }
 
     fn bits(hex: &str) -> f64 {

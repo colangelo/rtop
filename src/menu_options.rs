@@ -14,7 +14,7 @@ use crate::config::Config;
 use crate::config_options::{Category, Choices, OptionDef, OptionType, categories};
 use crate::draw::{Banner, Env, banner_gen, create_box, symbols};
 use crate::input::MouseLoc;
-use crate::shared::{GPU_SUPPORT, Shared};
+use crate::shared::{Shared, gpu_support};
 use crate::text_edit::TextEdit;
 use crate::theme::{Theme, ThemeEntry};
 use crate::tools::{
@@ -296,7 +296,7 @@ impl Menu {
             st.page = 0;
             st.selected = 0;
         } else if matches!(key, "1" | "2" | "3" | "4" | "5")
-            || (GPU_SUPPORT && key == "6")
+            || (gpu_support() && key == "6")
             || key.starts_with("select_cat_")
         {
             let st = &mut self.options;
@@ -580,7 +580,7 @@ impl Menu {
 
         //? Category buttons
         out += &mv::to(y + 7, x + 4);
-        let (tab_width, gap) = if GPU_SUPPORT { (12, 7) } else { (15, 10) };
+        let (tab_width, gap) = if gpu_support() { (12, 7) } else { (15, 10) };
         for (i, cat) in categories().enumerate() {
             let name = cat.name;
             if let Some(look) = &look {

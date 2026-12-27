@@ -174,7 +174,7 @@ mod tests {
     fn every_option_is_a_config_key_and_the_order_is_btops() {
         let names: Vec<&str> = categories().map(|c| c.name).collect();
         let mut btops = vec!["general", "cpu", "gpu", "mem", "net", "proc"];
-        btops.retain(|&name| name != "gpu" || crate::shared::GPU_SUPPORT);
+        btops.retain(|&name| name != "gpu" || crate::shared::gpu_support());
         assert_eq!(names, btops);
         let cfg = Config::new();
         for o in categories().flat_map(Category::entries) {

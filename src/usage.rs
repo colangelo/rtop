@@ -150,6 +150,7 @@ mod tests {
         while cpu_time() - begin < Duration::from_millis(50) {
             std::hint::black_box(block.iter().map(|&b| u64::from(b)).sum::<u64>());
         }
+        usage.since.0 = Instant::now(); // a slow machine may have taken more than a second for that
         usage.updated(begin);
         let facts = usage.facts();
         assert!(facts.update >= Duration::from_millis(50), "{facts:?}");
