@@ -711,6 +711,7 @@ mod sys {
         ) -> c_int;
         fn IOIteratorNext(iterator: c_uint) -> c_uint;
         fn IOObjectRelease(object: c_uint) -> c_int;
+        fn IORegistryEntryGetRegistryEntryID(entry: c_uint, id: *mut u64) -> c_int;
         fn IORegistryEntryGetParentEntry(
             entry: c_uint,
             plane: *const c_char,
@@ -872,9 +873,11 @@ mod sys {
         }
     }
 
-    /// The CFString keys of `collect_disk`, made once
+    /// The CFString keys of `collect_disk`, made once, and what never changes of a volume
     struct IoReader {
         keys: Option<[Owned; 6]>,
+        /// The BSD name by the registry's number, which no other entry ever gets; None for a whole disk
+        names: HashMap<u64, Option<String>>,
         buffers: [[u8; 200]; 2],
     }
 
@@ -882,6 +885,7 @@ mod sys {
         fn default() -> Self {
             Self {
                 keys: None,
+                names: HashMap::new(),
                 buffers: [[0; 200]; 2],
             }
         }
@@ -927,12 +931,23 @@ mod sys {
                     return;
                 }
                 let _drive_list = IoObject(drive_list);
+                let mut listed = 0;
                 loop {
                     let drive = IOIteratorNext(drive_list);
                     if drive == 0 {
                         break;
                     }
                     let drive = IoObject(drive);
+                    listed += 1;
+                    let mut id = 0;
+                    if IORegistryEntryGetRegistryEntryID(drive.0, &mut id) != 0 {
+                        // no number: nothing is known about it, also not from the last time
+                        id = 0;
+                        self.names.remove(&id);
+                    }
+                    if let Some(None) = self.names.get(&id) {
+                        continue;
+                    }
                     let mut volume = 0;
                     IORegistryEntryGetParentEntry(drive.0, c"IOService".as_ptr(), &mut volume);
                     if volume == 0 {
@@ -947,11 +962,23 @@ mod sys {
                             0,
                         ))
                     };
-                    // btop reads Whole unchecked: every IOMedia has it
-                    if property(whole).is_none_or(|w| boolean(w.as_ref())) {
-                        continue;
+                    if !self.names.contains_key(&id) {
+                        // btop reads Whole unchecked: every IOMedia has it
+                        let Some(is_whole) = property(whole).map(|w| boolean(w.as_ref())) else {
+                            continue;
+                        };
+                        if is_whole {
+                            self.names.insert(id, None);
+                            continue;
+                        }
+                        // one without a name may still get it
+                        if let Some(name) = property(bsd_name) {
+                            let name = ascii_into(name.as_ref(), bsd_buffer).to_owned();
+                            self.names.insert(id, Some(name));
+                        }
                     }
-                    let bsd = property(bsd_name).map_or("", |s| ascii_into(s.as_ref(), bsd_buffer));
+                    let bsd = self.names.get(&id).and_then(Option::as_deref);
+                    let bsd = bsd.unwrap_or("");
                     let group =
                         property(vol_group).map_or("", |s| ascii_into(s.as_ref(), vol_buffer));
                     let counters = || {
@@ -962,6 +989,10 @@ mod sys {
                         ))
                     };
                     add_volume(disks, disk_ios, (mounts, width), (group, bsd), counters);
+                }
+                // some have gone: the next update asks for all names again
+                if self.names.len() > listed {
+                    self.names.clear();
                 }
             }
         }
