@@ -53,7 +53,7 @@ install -m755 rtop-*/rtop ~/.local/bin/
 ### From source
 
 ```bash
-cargo install --git https://github.com/colangelo/rtop --tag v0.5.3
+cargo install --git https://github.com/colangelo/rtop --tag v0.5.4
 ```
 
 ## What it shows
@@ -123,7 +123,7 @@ With all five boxes on the screen and the default of one update every two second
 
 - At five updates a second btop cannot keep up on these Macs: with a menu open it draws about two of the five, rtop nearly all.
 - On Linux (ARM) an update with all boxes costs rtop about two thirds of btop's CPU time at five updates a second, and about
-  three quarters at one every two seconds.
+  three quarters at one every two seconds. With temperature sensors and a battery to read it is about four fifths at both.
 - On a MacBook Pro of 2019 (Intel) an update costs rtop about half of btop's CPU time, and it needs 7.4&nbsp;MB of memory where
   btop needs 18.3&nbsp;MB.
 - rtop needed less CPU time for an update in all 106 comparisons, which also cover small and large windows, the filter and the help.

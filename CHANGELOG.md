@@ -3,6 +3,13 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.5.4 (2026-12-27)
+
+Matches the same btop as 0.5.3.
+
+- On Linux with temperature sensors the CPU box needs about a tenth less CPU time: the files of the sensors stay open. With one
+  update every two seconds rtop was only as fast as btop there.
+
 ## 0.5.3 (2026-12-27)
 
 Matches the same btop as 0.5.2.

@@ -297,9 +297,15 @@ fn watts_from_the_energy_counter() {
 #[test]
 fn cpuset_and_container() {
     let tree = Tree::new("cpuset");
-    assert_eq!(active_cpus(&tree.0, 3), [0, 1, 2]);
+    assert_eq!(
+        active_cpus(&mut Attributes::default(), &tree.0, 3),
+        [0, 1, 2]
+    );
     tree.put("sys/fs/cgroup/cpuset.cpus.effective", "0-2,5,7-8\n");
-    assert_eq!(active_cpus(&tree.0, 9), [0, 1, 2, 5, 7, 8]);
+    assert_eq!(
+        active_cpus(&mut Attributes::default(), &tree.0, 9),
+        [0, 1, 2, 5, 7, 8]
+    );
     assert_eq!(detect_container(&tree.0), None);
     tree.put("run/systemd/container", "lxc\n");
     assert_eq!(detect_container(&tree.0).as_deref(), Some("lxc"));

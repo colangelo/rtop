@@ -4,13 +4,14 @@
 //! The cpu collector of Linux. Every file is read below `root`, "/" in the program, so the tests can write their own
 //! `/proc` and `/sys`. It is built on macOS for the tests only.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::ffi::{c_int, c_long};
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use super::linux_files::{Kept, read as read_file};
+use super::linux_files::{Attributes, Kept, read as read_file};
 use super::{Battery, CpuInfo, push};
 use crate::config::Config;
 use crate::shared::trim_name;
@@ -47,8 +48,13 @@ const RAPL: &str = "sys/class/powercap/intel-rapl:0/energy_uj";
 pub fn readfile(path: &Path, fallback: &str) -> String {
     let mut bytes = Vec::new();
     let opened = read_file(path, &mut bytes);
+    joined(opened.map(|()| &bytes[..]), fallback)
+}
+
+fn joined(bytes: Option<&[u8]>, fallback: &str) -> String {
+    let mut bytes = bytes.unwrap_or_default().to_vec();
     bytes.retain(|&b| b != b'\n');
-    if opened.is_none() || bytes.is_empty() {
+    if bytes.is_empty() {
         fallback.into()
     } else {
         String::from_utf8_lossy(&bytes).into_owned()
@@ -253,12 +259,6 @@ struct BatteryFiles {
     use_power: bool,
 }
 
-/// `readfile` of a path btop may have left empty
-fn read(path: &Option<PathBuf>, fallback: &str) -> String {
-    path.as_deref()
-        .map_or_else(|| fallback.into(), |p| readfile(p, fallback))
-}
-
 /// What /proc/stat said at the last collect
 #[derive(Default)]
 struct OldTimes {
@@ -368,10 +368,9 @@ fn add_stat(
 }
 
 /// btop's `detect_active_cpus`: the cores the cgroup lets us use
-fn active_cpus(root: &Path, cores: usize) -> Vec<i32> {
-    let mut buf = Vec::new();
-    read_file(&root.join("sys/fs/cgroup/cpuset.cpus.effective"), &mut buf);
-    let buf = String::from_utf8(buf).unwrap_or_default();
+fn active_cpus(files: &mut Attributes, root: &Path, cores: usize) -> Vec<i32> {
+    let buf = files.read(&root.join("sys/fs/cgroup/cpuset.cpus.effective"));
+    let buf = std::str::from_utf8(buf.unwrap_or_default()).unwrap_or_default();
     if buf.is_empty() {
         return (0..cores as i32).collect();
     }
@@ -531,6 +530,7 @@ pub struct CpuCollector {
     old: OldTimes,
     stat: Kept,
     text: Vec<u8>,
+    attributes: RefCell<Attributes>,
     core_freq: Vec<PathBuf>,
     freq_failed: u32,
     /// In the order they were found
@@ -583,6 +583,7 @@ impl CpuCollector {
             },
             stat: Kept::default(),
             text: Vec::new(),
+            attributes: RefCell::default(),
             core_freq,
             freq_failed: 0,
             found_sensors: Vec::new(),
@@ -789,11 +790,21 @@ impl CpuCollector {
         self.got_sensors
     }
 
+    /// `readfile` of a file of /sys that is read at every update
+    fn attribute(&self, path: &Path, fallback: &str) -> String {
+        joined(self.attributes.borrow_mut().read(path), fallback)
+    }
+
+    /// The same of a path btop may have left empty
+    fn attribute_if(&self, path: &Option<PathBuf>, fallback: &str) -> String {
+        path.as_deref()
+            .map_or_else(|| fallback.into(), |p| self.attribute(p, fallback))
+    }
+
     /// Read sensor <index> again
     fn refresh_sensor(&mut self, index: usize) {
-        let sensor = &mut self.found_sensors[index].1;
-        if let Some(temp) = stol(&readfile(&sensor.path, "0")) {
-            sensor.temp = temp / 1000;
+        if let Some(temp) = stol(&self.attribute(&self.found_sensors[index].1.path, "0")) {
+            self.found_sensors[index].1.temp = temp / 1000;
         }
     }
 
@@ -841,7 +852,7 @@ impl CpuCollector {
         let mut i = 0;
         while i < self.core_freq.len() {
             // None where stod throws
-            let Some(khz) = stod(&readfile(&self.core_freq[i], "0.0")) else {
+            let Some(khz) = stod(&self.attribute(&self.core_freq[i], "0.0")) else {
                 self.freq_failed += 1;
                 return String::new();
             };
@@ -969,9 +980,10 @@ impl CpuCollector {
 
         //? Try to get battery percentage
         let mut percent =
-            stol(&readfile(&b.base_dir.join("capacity"), "-1")).map_or(-1, |p| p as i32);
+            stol(&self.attribute(&b.base_dir.join("capacity"), "-1")).map_or(-1, |p| p as i32);
         let ratio = |now: &Option<PathBuf>, full: &Option<PathBuf>| {
-            let (now, full) = (stod(&read(now, "-1"))?, stod(&read(full, "1"))?);
+            let (now, full) = (self.attribute_if(now, "-1"), self.attribute_if(full, "1"));
+            let (now, full) = (stod(&now)?, stod(&full)?);
             Some(to_int((100.0 * now / full).round()))
         };
         if b.use_energy_or_charge && percent < 0 {
@@ -986,9 +998,11 @@ impl CpuCollector {
         }
 
         //? Get charging/discharging status
-        let mut status = readfile(&b.base_dir.join("status"), "unknown").to_lowercase();
+        let mut status = self
+            .attribute(&b.base_dir.join("status"), "unknown")
+            .to_lowercase();
         if status == "unknown" && b.online.is_some() {
-            status = match (read(&b.online, "0") == "1", percent < 100) {
+            status = match (self.attribute_if(&b.online, "0") == "1", percent < 100) {
                 (true, true) => "charging",
                 (true, false) => "full",
                 (false, _) => "discharging",
@@ -997,7 +1011,8 @@ impl CpuCollector {
         }
 
         let mut seconds = -1i64;
-        let number = |path: &Option<PathBuf>, fallback: &str| stod(&read(path, fallback));
+        let number =
+            |path: &Option<PathBuf>, fallback: &str| stod(&self.attribute_if(path, fallback));
         //? Get seconds to empty
         if status != "charging" && status != "full" {
             if b.use_energy_or_charge {
@@ -1017,7 +1032,7 @@ impl CpuCollector {
             let time_to_empty = b.base_dir.join("time_to_empty");
             if seconds < 0
                 && time_to_empty.exists()
-                && let Some(minutes) = stol(&readfile(&time_to_empty, "0"))
+                && let Some(minutes) = stol(&self.attribute(&time_to_empty, "0"))
             {
                 seconds = minutes.saturating_mul(60);
             }
@@ -1046,7 +1061,7 @@ impl CpuCollector {
         //? Get power draw
         let mut watts = -1.0f32;
         let micro = |path: &Option<PathBuf>, fallback: &str| {
-            stod(&read(path, fallback)).map(|v| v as f32 / 1_000_000.0)
+            stod(&self.attribute_if(path, fallback)).map(|v| v as f32 / 1_000_000.0)
         };
         if b.use_power {
             if b.power_now.is_some() {
@@ -1074,9 +1089,9 @@ impl CpuCollector {
 
     /// btop's `get_cpuConsumptionUJoules`
     fn energy(&self) -> i64 {
-        match std::fs::read_to_string(self.root.join(RAPL)) {
-            Ok(text) => stol(&text).unwrap_or(0),
-            Err(_) => -1,
+        match self.attributes.borrow_mut().read(&self.root.join(RAPL)) {
+            Some(text) => std::str::from_utf8(text).ok().and_then(stol).unwrap_or(0),
+            None => -1,
         }
     }
 
@@ -1139,7 +1154,11 @@ impl CpuCollector {
         if cfg.get_b("show_cpu_watts") && self.supports_watts {
             self.cpu.usage_watts = self.watts();
         }
-        self.cpu.active_cpus = Some(active_cpus(&self.root, self.core_count));
+        self.cpu.active_cpus = Some(active_cpus(
+            self.attributes.get_mut(),
+            &self.root,
+            self.core_count,
+        ));
 
         &self.cpu
     }

@@ -3,10 +3,11 @@
 //! Reading the files of /proc and /sys with few system calls. Most of an update's cost on Linux is the kernel's: a file that
 //! stays open is read again for about half of what it costs to open it, read it and close it.
 
+use std::collections::HashMap;
 use std::fs::File;
 use std::io::Read;
 use std::os::unix::fs::FileExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// More than most of these files hold. std's own `read` asks for the size, which is 0 in /proc, and then begins with 32 bytes
 const ROOM: usize = 8192;
@@ -64,9 +65,74 @@ impl Kept {
     }
 }
 
+/// The small files of /sys that are read at every update: sensors, frequencies, a battery. They stay open, and one call reads
+/// each: the kernel gives such a file in one piece, of a page at most. It belongs to its device: when that has gone, reading
+/// it fails, and the path is opened again
+pub struct Attributes {
+    open: HashMap<PathBuf, File>,
+    buffer: Box<[u8; ROOM]>,
+}
+
+impl Default for Attributes {
+    fn default() -> Self {
+        Self {
+            open: HashMap::new(),
+            buffer: Box::new([0; ROOM]),
+        }
+    }
+}
+
+impl Attributes {
+    /// A machine with hundreds of cores has as many sensors: beyond this many, files are opened each time
+    const MOST: usize = 128;
+
+    /// What is in the file now. None when it cannot be opened or read
+    pub fn read(&mut self, path: &Path) -> Option<&[u8]> {
+        if let Some(file) = self.open.get(path) {
+            match file.read_at(&mut self.buffer[..], 0) {
+                Ok(read) if read > 0 => return Some(&self.buffer[..read]),
+                _ => self.open.remove(path),
+            };
+        }
+        let file = File::open(path).ok()?;
+        let read = file.read_at(&mut self.buffer[..], 0).ok()?;
+        if read > 0 && self.open.len() < Self::MOST {
+            self.open.insert(path.into(), file);
+        }
+        Some(&self.buffer[..read])
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_attribute_shows_what_is_in_it_now() {
+        let dir = std::env::temp_dir().join(format!("rtop-attributes-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (temp, power) = (dir.join("temp1_input"), dir.join("power_now"));
+        let mut attributes = Attributes::default();
+        assert_eq!(attributes.read(&temp), None);
+        for now in ["45000\n", "101000\n", "9\n", "", "52000\n"] {
+            std::fs::write(&temp, now).unwrap();
+            std::fs::write(&power, "7").unwrap();
+            assert_eq!(attributes.read(&temp), Some(now.as_bytes()));
+            assert_eq!(attributes.read(&power), Some(&b"7"[..]));
+        }
+        assert_eq!(attributes.open.len(), 2);
+        // a device that goes: here its file only becomes empty, as reading it fails in /sys alone
+        std::fs::write(&temp, "").unwrap();
+        std::fs::remove_file(&temp).unwrap();
+        assert_eq!(attributes.read(&temp), None);
+        std::fs::write(&temp, "61000\n").unwrap();
+        assert_eq!(
+            attributes.read(&temp),
+            Some(&b"61000\n"[..]),
+            "it came back"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn a_kept_file_shows_what_is_in_it_now() {
