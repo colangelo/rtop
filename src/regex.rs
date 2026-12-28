@@ -6,7 +6,7 @@
 //! rtop from the POSIX rules (IEEE Std 1003.1, Base Definitions, chapter 9) and the recorded answers of the compiled
 //! btop (tests/golden/proc_linux.tsv), not from libstdc++'s source.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashSet, VecDeque};
 use std::ops::RangeInclusive;
 
@@ -50,8 +50,13 @@ const STEPS_PER_BYTE: usize = 4096;
 /// Linux refuses an expression that needs more states than this, by its own way of counting: see `Parser::size`
 const MAX_SIZE: usize = 100_000;
 
-/// The states that a match on Linux remembers before it gives up: some 100 MB
+/// The states that a match on Linux remembers before it gives up, and the numbers in all of them: some 100 MB
 const MAX_SEEN: usize = 1 << 20;
+const MAX_NUMBERS: usize = 1 << 24;
+
+/// After so many texts that took too long an expression is too complex for every other on Linux: there are as many
+/// texts as processes, and each takes a part of a second
+const MOST_GIVEN_UP: usize = 8;
 
 /// What a node of the state machine does; most then go on to `Node::first`
 enum Step {
@@ -92,6 +97,8 @@ pub struct Regex {
     loops: usize,
     groups: usize,
     memory: RefCell<Memory>,
+    /// On how many texts a match on Linux gave up
+    given_up: Cell<usize>,
 }
 
 /// The states of a match, kept for the next one
@@ -142,6 +149,7 @@ impl Regex {
             loops: parser.loops,
             groups: parser.groups,
             memory: RefCell::default(),
+            given_up: Cell::default(),
         })
     }
 
@@ -164,11 +172,17 @@ impl Regex {
         starts: RangeInclusive<usize>,
         is_full: bool,
     ) -> Result<bool, TooComplex> {
+        if self.given_up.get() >= MOST_GIVEN_UP {
+            return Err(TooComplex);
+        }
         let mut seen = None;
         for start in starts {
             let mut result = self.matches_at(text, start, is_full, seen.as_mut());
             if result.is_err() && self.grammar.is_linux() && seen.is_none() {
                 result = self.matches_at(text, start, is_full, Some(seen.insert(HashSet::new())));
+            }
+            if result.is_err() && self.grammar.is_linux() {
+                self.given_up.set(self.given_up.get() + 1);
             }
             if result? {
                 return Ok(true);
@@ -192,6 +206,8 @@ impl Regex {
         let is_linux = self.grammar.is_linux();
         let groups = LOOPS + 2 * self.loops;
         let stride = groups + 2 * self.groups;
+        // eight more for what a list and its place in the set take
+        let most_seen = MAX_SEEN.min(MAX_NUMBERS / (groups + 8));
         let memory = &mut *self.memory.borrow_mut();
         let Memory {
             states,
@@ -211,7 +227,7 @@ impl Regex {
             steps += 1;
             let is_too_complex = match &seen {
                 None => steps % STEPS_PER_BYTE == 0 && steps / STEPS_PER_BYTE >= text.len() - start,
-                Some(seen) => seen.len() > MAX_SEEN,
+                Some(seen) => seen.len() > most_seen,
             };
             if is_too_complex {
                 return Err(TooComplex);
@@ -744,5 +760,41 @@ mod tests {
             assert!(is_valid(largest), "{pattern} with {largest}");
             assert!(!is_valid(largest + 1), "{pattern} after {largest}");
         }
+    }
+
+    /// What people type stays far below the limits, also on the longest command line that is kept and without a match
+    #[test]
+    fn everyday_filters_are_never_given_up() {
+        let text = "/usr/lib/a-b/firefox --type=renderer aaaa ".repeat(24);
+        for pattern in [
+            ".*.*.*!",
+            "(.*)(.*)(.*)!",
+            "^(/[a-z-]+)+!",
+            "([a-z]+[ /-]*)+!",
+            "(a|b|-)+!",
+            "(a*)*!",
+            "(a+)+!",
+            "([^ ]+ +)+!",
+            "(fire|chrom).*(type|url)=(gpu|util)",
+            "[0-9]{1,3}([.][0-9]{1,3}){3}",
+        ] {
+            let regex = Regex::new(pattern, ARM).unwrap();
+            assert_eq!(regex.search(&text), Ok(false), "{pattern}");
+            assert_eq!(regex.given_up.get(), 0, "{pattern}");
+        }
+    }
+
+    /// Each loop makes the states larger, and there are as many texts as processes: neither may take all memory, nor
+    /// minutes
+    #[test]
+    fn linux_gives_up_on_loops_in_loops() {
+        let regex = Regex::new(&format!("a{}b", "+".repeat(24)), ARM).unwrap();
+        assert_eq!(regex.search("ab"), Ok(true));
+        let text = "a".repeat(40);
+        for given_up in 1..=MOST_GIVEN_UP {
+            assert_eq!(regex.search(&text), Err(TooComplex));
+            assert_eq!(regex.given_up.get(), given_up);
+        }
+        assert_eq!(regex.search("ab"), Err(TooComplex));
     }
 }

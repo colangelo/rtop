@@ -334,7 +334,7 @@ pub struct MemCollector {
     mac: sys::Mac,
     /// What only the Linux collector keeps
     #[cfg(any(target_os = "linux", test))]
-    pub(super) linux: super::linux_mem::State,
+    pub(crate) linux: super::linux_mem::State,
 }
 
 impl MemCollector {

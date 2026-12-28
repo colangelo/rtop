@@ -1,0 +1,85 @@
+# Fuzzing: cargo-fuzz (libFuzzer with AddressSanitizer) feeds rtop whatever comes from outside. fuzz/run.sh says how to start
+# it. A crate of its own, with its own workspace and lock file, so that rtop itself stays without dependencies.
+[package]
+name = "rtop-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+build = "../build.rs"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+# rtop is a program without a library. Here its main.rs is one, whole and unchanged; with cfg(fuzzing), which cargo-fuzz sets, it
+# has the module `fuzz` of inputs.rs
+[lib]
+name = "rtop"
+path = "../src/main.rs"
+test = false
+doctest = false
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+
+[lints.rust]
+dead_code = "allow"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rtop_gpu)', 'cfg(fuzzing)'] }
+
+[[bin]]
+name = "config"
+path = "fuzz_targets/config.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "theme"
+path = "fuzz_targets/theme.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "keys"
+path = "fuzz_targets/keys.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "filter"
+path = "fuzz_targets/filter.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "proc"
+path = "fuzz_targets/proc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cpu"
+path = "fuzz_targets/cpu.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mem"
+path = "fuzz_targets/mem.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net"
+path = "fuzz_targets/net.rs"
+test = false
+doc = false
+bench = false

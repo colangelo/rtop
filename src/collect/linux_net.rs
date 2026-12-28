@@ -177,8 +177,7 @@ mod system {
                 net.begin();
                 let mut ip = [0 as c_char; INET6_ADDRSTRLEN];
                 let mut ifa = list;
-                while !ifa.is_null() {
-                    let entry = &*ifa;
+                while let Some(entry) = ifa.as_ref() {
                     ifa = entry.ifa_next;
                     if entry.ifa_addr.is_null() {
                         continue;

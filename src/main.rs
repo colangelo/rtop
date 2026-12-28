@@ -24,6 +24,11 @@ mod tools;
 mod usage;
 mod widechar_width;
 
+/// Only in the crate of fuzz/, for its targets
+#[cfg(fuzzing)]
+#[path = "../fuzz/inputs.rs"]
+pub mod fuzz;
+
 use std::ffi::{OsString, c_char, c_int};
 use std::io::{IsTerminal, Write, stdout};
 use std::sync::OnceLock;
@@ -480,6 +485,10 @@ impl App {
 
     //* Exit handler; stops threads, restores terminal and saves config changes
     fn clean_quit(&mut self, sig: i32) -> ! {
+        if cfg!(fuzzing) {
+            // no panic: it ends the input, not the fuzzer
+            std::panic::resume_unwind(Box::new(End::Quit));
+        }
         let saved = self.cfg.save_on_exit();
         if self.term.initialized {
             self.term.restore(&self.theme.reset);

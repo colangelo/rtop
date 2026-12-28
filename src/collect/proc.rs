@@ -365,8 +365,8 @@ impl ProcList {
             ..Default::default()
         };
         d.memory = floating_humanizer(cfg, value, how);
-        if d.first_mem == -1 || d.first_mem < mem / 2 || d.first_mem > mem * 4 {
-            d.first_mem = (mem as u64 * 2).min(source.total_mem) as i64;
+        if d.first_mem == -1 || d.first_mem < mem / 2 || d.first_mem > mem.wrapping_mul(4) {
+            d.first_mem = (mem as u64).wrapping_mul(2).min(source.total_mem) as i64;
             self.redraw = true;
         }
         let (read, written) = source.io;
@@ -480,6 +480,7 @@ impl ProcList {
             no_update,
             should_filter: changes.filter || !self.filter.text.is_empty(),
             aggregate: cfg.get_b("proc_aggregate"),
+            root,
         };
         for at in children(generator.procs, root) {
             tree.push(generator.generate(at, 0, false, false));
@@ -527,6 +528,8 @@ struct TreeGen<'a> {
     /// Also when nothing changed but there is a filter
     should_filter: bool,
     aggregate: bool,
+    /// The parent of the first ones
+    root: u32,
 }
 
 impl TreeGen<'_> {
@@ -563,7 +566,11 @@ impl TreeGen<'_> {
         }
 
         let (pid, hides) = (p.pid, collapsed || p.collapsed);
-        let places = children(self.procs, pid);
+        // the first ones again: processes that are each other's parent, where btop goes on until it crashes
+        let places = match pid == self.root {
+            true => 0..0,
+            false => children(self.procs, pid),
+        };
         let mut branch = TreeProc {
             at,
             children: Vec::with_capacity(places.len()),
@@ -728,6 +735,38 @@ pub mod tests {
     pub fn equal(what: &str, btop: &str, rtop: &str) -> Result<(), String> {
         let differ = || format!("{what}\n  btop {btop}\n  rtop {rtop}");
         (btop == rtop).then_some(()).ok_or_else(differ)
+    }
+
+    /// Processes that are each other's parent, or their own: btop's tree goes on until it crashes
+    #[test]
+    fn a_tree_without_a_root_ends() {
+        for (parents, order) in [
+            (&[(0, 0), (1, 0), (2, 1)][..], [0, 1, 2]),
+            (&[(2, 4), (3, 2), (4, 3)], [3, 4, 2]),
+        ] {
+            let process = |&(pid, ppid)| ProcInfo {
+                pid,
+                ppid,
+                ..Default::default()
+            };
+            let mut list = ProcList {
+                procs: parents.iter().map(process).collect(),
+                ..Default::default()
+            };
+            list.arrange_tree(
+                &Config::new(),
+                Changes {
+                    sorted: false,
+                    tree_mode: false,
+                    filter: false,
+                },
+                false,
+                false,
+                |_| true,
+            );
+            let pids: Vec<u32> = list.procs.iter().map(|p| p.pid).collect();
+            assert_eq!(pids, order);
+        }
     }
 
     /// A process as the probes print it, its texts through <text>

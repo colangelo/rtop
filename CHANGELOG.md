@@ -3,6 +3,18 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.5.5 (2026-12-28)
+
+Matches the same btop as 0.5.4.
+
+- The programs for macOS have a Developer ID signature and are notarized by Apple: a Mac also runs the one that a browser
+  downloaded.
+- Each file of a release has a signature (`.minisig`), and the README says how to check it.
+- On Linux a process filter with many nested repeats, such as `!a++++++++++++b`, no longer freezes rtop or takes gigabytes of
+  memory. rtop gives up on such a pattern, and shows no process until you change it.
+- A recording in which processes are each other's parent no longer crashes the tree view.
+- The parts that read files, keys and patterns are now fuzzed after every release (`fuzz/`). That is how these two faults were found.
+
 ## 0.5.4 (2026-12-27)
 
 Matches the same btop as 0.5.3.

@@ -86,6 +86,23 @@ fn offline_and_new_cores() {
     assert_eq!(add_stat(&mut cpu, &mut old, "intr 1\n", 4, 100), None);
 }
 
+/// No room is made for a core that cannot be: the numbers would take all memory
+#[test]
+fn a_core_number_that_no_machine_has() {
+    let (mut cpu, mut old) = (CpuInfo::new(1), OldTimes::default());
+    let stat = "cpu  4 0 0 4\ncpu0 1 0 0 1\ncpu9000000000 1 0 0 1\n";
+    (old.core_totals, old.core_idles) = (vec![0], vec![0]);
+    assert_eq!(add_stat(&mut cpu, &mut old, stat, 1, 100), None);
+    assert_eq!(cpu.core_percent.len(), 1);
+    let tree = Tree::new("cores");
+    tree.put(
+        "sys/fs/cgroup/cpuset.cpus.effective",
+        "0-1,2000000000,3-2147483647\n",
+    );
+    let cpus = active_cpus(&mut Attributes::default(), &tree.0, 4);
+    assert_eq!((&cpus[..2], cpus.len()), (&[0, 1][..], 1 << 16));
+}
+
 #[test]
 fn name_from_cpuinfo_or_the_devices() {
     let tree = Tree::new("name");

@@ -294,7 +294,7 @@ enum StatRead {
 }
 
 /// Where the collector reads from: this machine, or a test's script
-trait Source {
+pub(crate) trait Source {
     /// The numbered folders of /proc, in its order
     fn pids(&mut self, out: &mut Vec<u32>);
     /// A file of /proc, or of a process in it. None when it cannot be opened
@@ -401,7 +401,7 @@ impl ProcCollector {
         self.procfs = procfs;
     }
 
-    fn collect_from(
+    pub(crate) fn collect_from(
         &mut self,
         source: &mut impl Source,
         cfg: &Config,

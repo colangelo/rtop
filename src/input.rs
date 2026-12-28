@@ -209,7 +209,7 @@ fn read_keys(fd: c_int, mut ready: PipeWriter, readings: &SyncSender<Vec<u8>>) {
 }
 
 pub struct Input {
-    input: Vec<u8>,
+    pub(crate) input: Vec<u8>,
     keys: Option<Keys>,
     /// Mouse column and line position
     pub mouse_pos: [i32; 2],

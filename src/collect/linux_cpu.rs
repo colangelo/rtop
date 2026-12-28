@@ -41,6 +41,9 @@ const TIME_NAMES: [&str; 10] = [
     "guest_nice",
 ];
 
+/// No machine has more: a larger number in a file of the kernel is no core, and room for it would take all memory
+const MOST_CORES: i32 = 1 << 16;
+
 /// Where RAPL counts the energy the package used, in microjoules
 const RAPL: &str = "sys/class/powercap/intel-rapl:0/energy_uj";
 
@@ -311,7 +314,7 @@ fn add_stat(
         let mut words = lines.next()?.split_ascii_whitespace();
         let name = words.next()?;
         if i > 0 {
-            let cpu_num = stol(name.get(3..)?)?;
+            let cpu_num = stol(name.get(3..)?).filter(|&n| n < i64::from(MOST_CORES))?;
             if cpu_num >= target - 1 {
                 target = cpu_num + 1;
             }
@@ -329,9 +332,10 @@ fn add_stat(
             return None;
         }
         //? Subtract fields 8-9 and any future unknown fields
-        let totals = (times.iter().sum::<i64>() - times.iter().skip(8).sum::<i64>()).max(0);
+        let sum = |times: &[i64]| times.iter().fold(0i64, |sum, &t| sum.wrapping_add(t));
+        let totals = sum(&times[..times.len().min(8)]).max(0);
         //? Add iowait field if present
-        let idles = (times[3] + times.get(4).copied().unwrap_or(0)).max(0);
+        let idles = sum(&times[3..times.len().min(5)]).max(0);
 
         if i == 0 {
             let calc_totals = (totals - old.totals).max(1);
@@ -346,7 +350,10 @@ fn add_stat(
             };
             add("total", percent(calc_totals - calc_idles, calc_totals));
             for (ii, (&val, field)) in times.iter().zip(TIME_NAMES).enumerate() {
-                add(field, percent(val - old.fields[ii], calc_totals));
+                add(
+                    field,
+                    percent(val.wrapping_sub(old.fields[ii]), calc_totals),
+                );
                 old.fields[ii] = val;
             }
         } else {
@@ -376,13 +383,14 @@ fn active_cpus(files: &mut Attributes, root: &Path, cores: usize) -> Vec<i32> {
     }
     let to_int = |s: &str| {
         let digits = s.bytes().take_while(u8::is_ascii_digit).count();
-        s[..digits].parse::<i32>().unwrap_or(0)
+        s[..digits].parse().unwrap_or(0).min(MOST_CORES)
     };
     buf.split(',')
         .flat_map(|range| match range.split_once('-') {
-            Some((start, end)) => to_int(start)..to_int(end).saturating_add(1),
-            None => to_int(range)..to_int(range).saturating_add(1),
+            Some((start, end)) => to_int(start)..to_int(end) + 1,
+            None => to_int(range)..to_int(range) + 1,
         })
+        .take(MOST_CORES as usize)
         .collect()
 }
 
@@ -551,7 +559,7 @@ impl CpuCollector {
         Self::with_root("/".into(), cores, cfg, width)
     }
 
-    fn with_root(root: PathBuf, cores: usize, cfg: &Config, width: i32) -> Self {
+    pub(crate) fn with_root(root: PathBuf, cores: usize, cfg: &Config, width: i32) -> Self {
         let core_freq = (0..cores)
             .map(|i| {
                 root.join(format!(
@@ -1109,7 +1117,7 @@ impl CpuCollector {
         let now = Instant::now();
         let usage = self.energy();
         let micros = now.duration_since(self.old_energy_at).as_micros();
-        let watts = (usage - self.old_energy) as f32 / micros as f32;
+        let watts = usage.wrapping_sub(self.old_energy) as f32 / micros as f32;
         self.old_energy_at = now;
         self.old_energy = usage;
         watts
