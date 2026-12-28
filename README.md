@@ -15,22 +15,73 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green.svg" alt="License"></a>
 </p>
 
-[btop++](https://github.com/aristocratos/btop) rebuilt in Rust: the same screen, keys, themes and config, for about a third of the
-CPU time.
+[btop++](https://github.com/aristocratos/btop) rebuilt in Rust: the same screen, keys, themes and settings, for about a third of
+the CPU time.
 
 <p align="center">
   <img src="assets/main.png" alt="rtop: CPU, memory, disks, network and processes" width="850">
 </p>
 
-## Coming from btop
+## Why switch from btop
 
-Just start `rtop`. The first time, it takes over your settings from `~/.config/btop/btop.conf` and finds the themes you added to
-btop. It never writes to btop's files: rtop's own settings are in `~/.config/rtop/rtop.toml`.
+- **It costs a third as much to run.** A monitor runs all day, beside the work you bought the machine for. With every box on the
+  screen, rtop needs about a third of btop's CPU time on Apple Silicon, half of it on an Intel Mac, and a fifth to a third less
+  on Linux. It needs less memory on all of them. [The numbers](#speed)
+- **It keeps up.** At five updates a second btop skips some: with a menu open it draws two or three of the five. rtop draws
+  all five.
+- **You know it already, and you can go back.** The boxes are compared with btop 1.4.8 character by character; the keys, themes
+  and options are the same. rtop takes over your settings at the first start and never writes to btop's files, so you can run
+  both and keep the one you like.
+- **It gives your terminal back.** End btop with a plain `kill`: its last picture stays, the cursor is gone, and moving the mouse
+  types into your shell (tried with 1.4.8 on macOS). rtop cleans up however it ends, even after a crash or `kill -9`, and says in
+  one line what happened.
+- **It is careful.** When btop saves its settings it writes the whole file again, without your comments; rtop changes only the
+  lines it has to in `rtop.toml`. In btop's signal menu a mouse that moves by one cell with its button held can end a process;
+  in rtop only a click does.
+- **It shows the GPUs of Intel Macs**, which btop does not.
+- **It is one small program.** No libraries to install, nothing in it but Rust's standard library and its own code, and it opens
+  no network connection.
 
-`rtop --default-config` prints every setting with what it does. The options menu saves too, and changes only the lines it has to:
-your comments and your order stay.
+**Stay with btop** if you use BSD, or if you want years of use behind your tools: rtop is [young](#status).
 
-To share one file between the two: `rtop -c ~/.config/btop/btop.conf`.
+## Speed
+
+CPU time for one update of the screen, compared with btop:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/speed-dark.svg">
+    <img src="assets/speed-light.svg" alt="CPU time for one update of the screen, rtop as a share of btop: 33% and 30% with all five boxes, 15% and 11% for the CPU box, 7% and 6% for the GPU box, on an M4 Pro and an M5 Max" width="860">
+  </picture>
+</p>
+
+With every box on the screen and the default of one update every two seconds:
+
+| | btop 1.4.8 | rtop 0.5.4 |
+|:---|---:|---:|
+| CPU, M4 Pro | 0.94% | **0.32%** |
+| CPU, M5 Max | 1.49% | **0.44%** |
+| Memory, M4 Pro | 18.1&nbsp;MB | **12.9&nbsp;MB** |
+| Memory, M5 Max | 18.0&nbsp;MB | **13.5&nbsp;MB** |
+| Memory, MacBook Pro 2019 (Intel) | 18.3&nbsp;MB | **7.4&nbsp;MB** |
+| Memory, Linux on ARM | 6.1&nbsp;MB | **3.9&nbsp;MB** |
+| First picture, M4 Pro | 0.24&nbsp;s | **0.16&nbsp;s** |
+| First picture, M5 Max | 0.22&nbsp;s | **0.15&nbsp;s** |
+
+- On Linux (ARM) an update with all boxes costs rtop about two thirds of btop's CPU time at five updates a second, and about
+  three quarters at one every two seconds. With temperature sensors and a battery to read it is about four fifths at both.
+- On a MacBook Pro of 2019 (Intel) an update costs rtop about half of btop's CPU time.
+- rtop needed less CPU time for an update in all 112 comparisons, which also cover small and large windows, the filter and the help.
+
+<details>
+<summary>How this was measured</summary>
+
+Both programs ran side by side with the same settings, in a window of 125x49 characters; the chart is from runs at five updates a
+second. CPU is in percent of one core. Both Macs did other work at the same time. Linux ran in a container, which has few
+processes and no sensors. The small shell that waits beside rtop ([what differs](#what-differs-from-btop)) takes another
+1.4&nbsp;MB, which is not in the table. `just perf` compares the two on your machine.
+
+</details>
 
 ## Install
 
@@ -55,6 +106,16 @@ install -m755 rtop-*/rtop ~/.local/bin/
 ```bash
 cargo install --git https://github.com/colangelo/rtop --tag v0.5.4
 ```
+
+## Coming from btop
+
+Just start `rtop`. The first time, it takes over your settings from `~/.config/btop/btop.conf` and finds the themes you added to
+btop. It never writes to btop's files: rtop's own settings are in `~/.config/rtop/rtop.toml`.
+
+`rtop --default-config` prints every setting with what it does. The options menu saves to the same file; your comments and your
+order stay.
+
+To share one file between the two: `rtop -c ~/.config/btop/btop.conf`.
 
 ## What it shows
 
@@ -97,46 +158,6 @@ The boxes are compared with btop's cell by cell: character, colour and style. On
 GPUs are shown on Apple Silicon and on Linux on x86-64, as in btop, and on Intel Macs. For an Intel GPU, Linux wants a right that
 only root has by default: `sudo setcap cap_perfmon=+ep "$(readlink -f "$(command -v rtop)")"`. The Linux binaries need glibc 2.34
 or newer (Debian 12, Ubuntu 22.04, RHEL 9).
-
-## Speed
-
-CPU time for one update of the screen, compared with btop:
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/speed-dark.svg">
-    <img src="assets/speed-light.svg" alt="CPU time for one update of the screen, rtop as a share of btop: 36% and 32% with all five boxes, 12% and 11% for the CPU box, 6% for the GPU box, on an M4 Pro and an M5 Max" width="860">
-  </picture>
-</p>
-
-With all five boxes on the screen and the default of one update every two seconds:
-
-| | btop 1.4.8 | rtop 0.4.2 |
-|:---|---:|---:|
-| CPU, M4 Pro | 1.02% | **0.35%** |
-| CPU, M5 Max | 1.45% | **0.38%** |
-| Memory, M4 Pro | 17.0&nbsp;MB | **13.3&nbsp;MB** |
-| Memory, M5 Max | 16.4&nbsp;MB | **13.1&nbsp;MB** |
-| Memory, Linux on ARM | 6.1&nbsp;MB | **3.9&nbsp;MB** |
-| First picture, M4 Pro | 0.25&nbsp;s | **0.17&nbsp;s** |
-| First picture, M5 Max | 0.21&nbsp;s | **0.15&nbsp;s** |
-
-- At five updates a second btop cannot keep up on these Macs: with a menu open it draws about two of the five, rtop nearly all.
-- On Linux (ARM) an update with all boxes costs rtop about two thirds of btop's CPU time at five updates a second, and about
-  three quarters at one every two seconds. With temperature sensors and a battery to read it is about four fifths at both.
-- On a MacBook Pro of 2019 (Intel) an update costs rtop about half of btop's CPU time, and it needs 7.4&nbsp;MB of memory where
-  btop needs 18.3&nbsp;MB.
-- rtop needed less CPU time for an update in all 106 comparisons, which also cover small and large windows, the filter and the help.
-
-<details>
-<summary>How this was measured</summary>
-
-Both programs ran side by side with the same settings, in a window of 125x49 characters; the chart is from runs at five updates a
-second. CPU is in percent of one core. Both Macs did other work at the same time. Linux ran in a container, which has few
-processes and no sensors. The small shell that waits beside rtop (see above) takes another 1.4&nbsp;MB, which is not in the table.
-`just perf` compares the two on your machine.
-
-</details>
 
 ## Status
 
