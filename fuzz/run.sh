@@ -13,6 +13,10 @@ export RUSTUP_TOOLCHAIN=${RUSTUP_TOOLCHAIN:-nightly} LC_ALL=C.UTF-8 RUSTFLAGS="-
 python3 fuzz/seeds.py "$corpus" || exit 1
 cargo fuzz build >"$log/build.txt" 2>&1 || { grep -E '^error' -A12 "$log/build.txt" | head -150; tail -3 "$log/build.txt"; exit 1; }
 tail -1 "$log/build.txt"
+# the programs themselves: `cargo fuzz run` builds again each time, and the targets then wait for each other. ASan keeps freed
+# memory for a while, which would count as rtop's
+programs=fuzz/target/$(rustc -vV | sed -n 's/^host: //p')/release
+export ASAN_OPTIONS=${ASAN_OPTIONS:-detect_odr_violation=0:quarantine_size_mb=32}
 # what a target draws goes nowhere: 1 is the standard output. libFuzzer's own lines are on the other
 limits=(-timeout="${LIMIT:-10}" -rss_limit_mb=1024 -close_fd_mask=1)
 # The place and the words of each fault in a log, with how often it was there. After a panic comes libFuzzer's "deadly signal"
@@ -23,11 +27,11 @@ fuzz() { # TARGET
   : >"$log/$t.again.txt"
   for old in "$found/$t"/*; do
     [ -f "$old" ] || continue
-    if cargo fuzz run "$t" "$old" -- "${limits[@]}" >>"$log/$t.again.txt" 2>&1; then mv "$old" "$found/fixed/$t-${old##*/}"; else rc=1; fi
+    if "$programs/$t" "${limits[@]}" "$old" >>"$log/$t.again.txt" 2>&1; then mv "$old" "$found/fixed/$t-${old##*/}"; else rc=1; fi
   done
   if [ $rc != 0 ] && [ -z "${ALL:-}" ]; then printf 'FAIL  %-20s still there from an earlier run:\n' "fuzz-$t"; faults "$log/$t.again.txt"; return 1; fi
   [ -z "${ALL:-}" ] || more=(-fork=1 -ignore_crashes=1 -ignore_timeouts=1 -ignore_ooms=1)
-  cargo fuzz run "$t" "$corpus/$t" -- -max_total_time="$seconds" -max_len="${MAX_LEN:-16384}" -print_final_stats=1 "${limits[@]}" "${more[@]}" >"$log/$t.txt" 2>&1 || rc=$?
+  "$programs/$t" "$corpus/$t" -artifact_prefix="$found/$t/" -max_total_time="$seconds" -max_len="${MAX_LEN:-16384}" -print_final_stats=1 "${limits[@]}" "${more[@]}" >"$log/$t.txt" 2>&1 || rc=$?
   text=$(faults "$log/$t.txt")
   runs=$(sed -n 's/^stat::number_of_executed_units: *//p' "$log/$t.txt" | tail -1); slowest=$(sed -n 's/^stat::slowest_unit_time_sec: *//p' "$log/$t.txt" | tail -1)
   [ -n "$runs" ] || runs=$(grep -oE '^#[0-9]+' "$log/$t.txt" | tail -1)

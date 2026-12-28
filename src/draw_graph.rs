@@ -233,10 +233,11 @@ impl Graph {
         graph
     }
 
-    /// Scale a value to percent of max_value
+    /// Scale a value to percent of max_value. A value that no machine has goes round, as in btop
     fn percent(&self, value: i64) -> i64 {
         if self.max_value > 0 {
-            ((value + self.offset) * 100 / self.max_value).clamp(0, 100)
+            let value = value.wrapping_add(self.offset).wrapping_mul(100);
+            (value / self.max_value).clamp(0, 100)
         } else {
             value
         }
@@ -373,6 +374,29 @@ impl Graph {
 mod tests {
     //! Every row of tests/golden/graph.tsv is what btop v1.4.8's own code returned (tools/golden/graph_probe.cpp).
     use super::*;
+
+    /// A counter of the kernel that jumps makes a speed that no machine has: C++ goes round there, and so does rtop
+    #[test]
+    fn a_value_too_large_goes_round() {
+        let cfg = Config::new();
+        let style = GraphStyle {
+            max_value: 1000,
+            offset: 1,
+            ..Default::default()
+        };
+        let mut graph = Graph::new(&probe_theme(), &cfg, (5, 1), "", &[0, 1].into(), style);
+        for (value, percent) in [
+            (499, 50),
+            (i64::MAX / 100, 0),
+            (i64::MAX, 0),
+            (i64::MAX / 50, 0),
+            (i64::MAX / 40, 100),
+        ] {
+            assert_eq!(graph.percent(value), percent, "{value}");
+        }
+        graph.max_value = 0;
+        assert_eq!(graph.percent(i64::MAX), i64::MAX);
+    }
 
     fn probe_theme() -> Theme {
         let mut theme = Theme::new();

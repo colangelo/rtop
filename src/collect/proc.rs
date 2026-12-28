@@ -395,6 +395,9 @@ impl ProcList {
         is_found: impl Fn(u32) -> bool,
     ) {
         let pause = cfg.get_b("pause_proc_list");
+        if let (false, Some(regex)) = (no_update, &self.filter.regex) {
+            regex.next_round();
+        }
 
         //* Match filter if defined
         if changes.filter {
@@ -766,6 +769,36 @@ pub mod tests {
             );
             let pids: Vec<u32> = list.procs.iter().map(|p| p.pid).collect();
             assert_eq!(pids, order);
+        }
+    }
+
+    /// Whom a filter takes too long for is not shown. The others are, at every update
+    #[test]
+    fn a_slow_process_hides_no_other() {
+        let grammar = Grammar::Linux { is_signed: false };
+        let process = |(pid, name): (u32, String)| ProcInfo {
+            pid,
+            name,
+            ..Default::default()
+        };
+        let mut list = ProcList {
+            procs: [(1, "a".repeat(40)), (2, "ab".into()), (3, "c".into())]
+                .map(process)
+                .into(),
+            filter: Filter::new(&format!("!a{}b", "+".repeat(24)), grammar),
+            grammar,
+            ..Default::default()
+        };
+        let changes = Changes {
+            sorted: false,
+            tree_mode: false,
+            filter: true,
+        };
+        for update in 1..=20 {
+            list.arrange(&Config::new(), changes, false, |_| true);
+            let shown = list.procs.iter().filter(|p| !p.filtered).map(|p| p.pid);
+            assert_eq!(shown.collect::<Vec<_>>(), [2], "update {update}");
+            assert_eq!(list.numpids(), 1);
         }
     }
 

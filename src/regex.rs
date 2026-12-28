@@ -7,7 +7,7 @@
 //! btop (tests/golden/proc_linux.tsv), not from libstdc++'s source.
 
 use std::cell::{Cell, RefCell};
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::ops::RangeInclusive;
 
 use crate::tools::to_bytes;
@@ -41,8 +41,13 @@ impl Grammar {
 }
 
 /// The match takes more steps than C++ allows: btop then shows no match
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TooComplex;
+
+type Answer = Result<bool, TooComplex>;
+
+/// A text, and whether all of it has to match
+type Question = (bool, Vec<u8>);
 
 /// `_LIBCPP_REGEX_COMPLEXITY_FACTOR`: how many steps for each byte of the text
 const STEPS_PER_BYTE: usize = 4096;
@@ -54,9 +59,12 @@ const MAX_SIZE: usize = 100_000;
 const MAX_SEEN: usize = 1 << 20;
 const MAX_NUMBERS: usize = 1 << 24;
 
-/// After so many texts that took too long an expression is too complex for every other on Linux: there are as many
-/// texts as processes, and each takes a part of a second
-const MOST_GIVEN_UP: usize = 8;
+/// How many matches may take all of that in one round, which is an update of the process list. The texts that are left
+/// are too complex until the next one
+const MOST_IN_A_ROUND: usize = 8;
+
+/// The answers that are kept
+const MAX_KNOWN: usize = 4096;
 
 /// What a node of the state machine does; most then go on to `Node::first`
 enum Step {
@@ -97,8 +105,10 @@ pub struct Regex {
     loops: usize,
     groups: usize,
     memory: RefCell<Memory>,
-    /// On how many texts a match on Linux gave up
-    given_up: Cell<usize>,
+    /// What takes long on Linux, with its answer, or None until its turn comes
+    known: RefCell<HashMap<Question, Option<Answer>>>,
+    /// The part of a round that is used up, in numbers of remembered states
+    used: Cell<usize>,
 }
 
 /// The states of a match, kept for the next one
@@ -149,46 +159,82 @@ impl Regex {
             loops: parser.loops,
             groups: parser.groups,
             memory: RefCell::default(),
-            given_up: Cell::default(),
+            known: RefCell::default(),
+            used: Cell::default(),
         })
     }
 
+    /// The next update of the list: texts that were left out get their turn
+    pub fn next_round(&self) {
+        self.used.set(0);
+        let mut known = self.known.borrow_mut();
+        if known.len() >= MAX_KNOWN {
+            known.clear();
+        }
+    }
+
     /// C++'s `regex_search`: some part of <text> matches
-    pub fn search(&self, text: &str) -> Result<bool, TooComplex> {
+    pub fn search(&self, text: &str) -> Answer {
         let text = to_bytes(text);
         self.matches_from(&text, 0..=text.len(), false)
     }
 
     /// C++'s `regex_match`: all of <text> matches
-    pub fn matches(&self, text: &str) -> Result<bool, TooComplex> {
+    pub fn matches(&self, text: &str) -> Answer {
         self.matches_from(&to_bytes(text), 0..=0, true)
     }
 
     /// Does a match start at one of <starts>. macOS gives up when that takes too long. Linux goes on, for minutes or
-    /// until it crashes: rtop starts again there, and goes on from equal states only once
-    fn matches_from(
-        &self,
-        text: &[u8],
-        starts: RangeInclusive<usize>,
-        is_full: bool,
-    ) -> Result<bool, TooComplex> {
-        if self.given_up.get() >= MOST_GIVEN_UP {
+    /// until it crashes: rtop starts again there, and goes on from equal states only once. It keeps that answer
+    fn matches_from(&self, text: &[u8], starts: RangeInclusive<usize>, is_full: bool) -> Answer {
+        if !self.grammar.is_linux() {
+            return self.matches_quickly(text, starts, is_full);
+        }
+        let mut known = self.known.borrow_mut();
+        let key = || (is_full, text.to_vec());
+        let is_known = if known.is_empty() {
+            false
+        } else {
+            match known.get(&key()) {
+                Some(Some(answer)) => return *answer,
+                known => known.is_some(),
+            }
+        };
+        if !is_known {
+            let answer = self.matches_quickly(text, starts.clone(), is_full);
+            if answer.is_ok() {
+                return answer;
+            }
+        }
+        if self.used.get() >= MOST_IN_A_ROUND * self.most_seen() {
+            known.insert(key(), None);
             return Err(TooComplex);
         }
-        let mut seen = None;
+        let mut seen = HashSet::new();
+        let mut answer = Ok(false);
         for start in starts {
-            let mut result = self.matches_at(text, start, is_full, seen.as_mut());
-            if result.is_err() && self.grammar.is_linux() && seen.is_none() {
-                result = self.matches_at(text, start, is_full, Some(seen.insert(HashSet::new())));
+            answer = self.matches_at(text, start, is_full, Some(&mut seen));
+            if answer != Ok(false) {
+                break;
             }
-            if result.is_err() && self.grammar.is_linux() {
-                self.given_up.set(self.given_up.get() + 1);
-            }
-            if result? {
+        }
+        self.used.set(self.used.get() + seen.len());
+        known.insert(key(), Some(answer));
+        answer
+    }
+
+    fn matches_quickly(&self, text: &[u8], starts: RangeInclusive<usize>, is_full: bool) -> Answer {
+        for start in starts {
+            if self.matches_at(text, start, is_full, None)? {
                 return Ok(true);
             }
         }
         Ok(false)
+    }
+
+    /// How many states a match remembers at most. Eight more for what a list and its place in the set take
+    fn most_seen(&self) -> usize {
+        MAX_SEEN.min(MAX_NUMBERS / (LOOPS + 2 * self.loops + 8))
     }
 
     /// `__match_at_start`: does a part of <text> from <start> on match, or all of it if it <is_full>. Without groups
@@ -202,12 +248,11 @@ impl Regex {
         start: usize,
         is_full: bool,
         mut seen: Option<&mut HashSet<Vec<usize>>>,
-    ) -> Result<bool, TooComplex> {
+    ) -> Answer {
         let is_linux = self.grammar.is_linux();
         let groups = LOOPS + 2 * self.loops;
         let stride = groups + 2 * self.groups;
-        // eight more for what a list and its place in the set take
-        let most_seen = MAX_SEEN.min(MAX_NUMBERS / (groups + 8));
+        let most_seen = self.most_seen();
         let memory = &mut *self.memory.borrow_mut();
         let Memory {
             states,
@@ -780,21 +825,35 @@ mod tests {
         ] {
             let regex = Regex::new(pattern, ARM).unwrap();
             assert_eq!(regex.search(&text), Ok(false), "{pattern}");
-            assert_eq!(regex.given_up.get(), 0, "{pattern}");
+            let known = regex.known.borrow();
+            assert!(known.values().all(|a| a.is_some()), "{pattern}");
         }
     }
 
     /// Each loop makes the states larger, and there are as many texts as processes: neither may take all memory, nor
-    /// minutes
+    /// minutes. A text that takes too long takes nothing from the others, however often it is asked
     #[test]
     fn linux_gives_up_on_loops_in_loops() {
         let regex = Regex::new(&format!("a{}b", "+".repeat(24)), ARM).unwrap();
-        assert_eq!(regex.search("ab"), Ok(true));
-        let text = "a".repeat(40);
-        for given_up in 1..=MOST_GIVEN_UP {
-            assert_eq!(regex.search(&text), Err(TooComplex));
-            assert_eq!(regex.given_up.get(), given_up);
+        let slow = |i: usize| "a".repeat(40 + i);
+        for _ in 0..3 * MOST_IN_A_ROUND {
+            regex.next_round();
+            assert_eq!(regex.search(&slow(0)), Err(TooComplex));
+            assert_eq!(regex.search("ab"), Ok(true));
         }
-        assert_eq!(regex.search("ab"), Err(TooComplex));
+        assert_eq!(regex.used.get(), 0, "the answer is known");
+
+        // more slow ones than a round takes: the last ones get their turn in the next, and the quick one is always right
+        let states = regex.most_seen() + 1;
+        for (used, waiting) in [(MOST_IN_A_ROUND * states, 2), (2 * states, 0), (0, 0)] {
+            regex.next_round();
+            for i in 1..=MOST_IN_A_ROUND + 2 {
+                assert_eq!(regex.search(&slow(i)), Err(TooComplex));
+            }
+            assert_eq!(regex.search("ab"), Ok(true));
+            assert_eq!(regex.used.get(), used);
+            let known = regex.known.borrow();
+            assert_eq!(known.values().filter(|a| a.is_none()).count(), waiting);
+        }
     }
 }

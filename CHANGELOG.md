@@ -3,6 +3,13 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.5.6 (2026-12-28)
+
+Matches the same btop as 0.5.5.
+
+- On Linux, with a filter of many nested repeats, one process that takes too long to compare no longer empties the whole list after
+  eight updates (since 0.5.5). It is left out, and the others are shown.
+
 ## 0.5.5 (2026-12-28)
 
 Matches the same btop as 0.5.4.

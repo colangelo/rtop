@@ -127,6 +127,7 @@ pub use system::Reader;
 #[cfg(target_os = "linux")]
 mod system {
     use std::ffi::{CStr, c_char, c_int, c_uint, c_void};
+    use std::mem::MaybeUninit;
 
     use super::super::net::{Family, NetCollector, Readings};
     use super::Sysfs;
@@ -167,13 +168,14 @@ mod system {
 
     impl Readings for Reader {
         fn read(&mut self, net: &mut NetCollector) -> bool {
-            let mut list: *mut IfAddrs = std::ptr::null_mut();
-            // SAFETY: on success getifaddrs hands over a list, which is walked while it lives and freed once; an
+            let mut list = MaybeUninit::<*mut IfAddrs>::uninit();
+            // SAFETY: on success getifaddrs has written a list, which is walked while it lives and freed once; an
             // address of family AF_INET, AF_INET6 or AF_PACKET is a sockaddr_in, _in6 or _ll, long enough for its offset.
             unsafe {
-                if getifaddrs(&mut list) != 0 {
+                if getifaddrs(list.as_mut_ptr()) != 0 {
                     return false;
                 }
+                let list = list.assume_init();
                 net.begin();
                 let mut ip = [0 as c_char; INET6_ADDRSTRLEN];
                 let mut ifa = list;
