@@ -101,6 +101,12 @@ tar -xzf rtop-*.tar.gz
 install -m755 rtop-*/rtop ~/.local/bin/
 ```
 
+Each file is signed: with its `.minisig` beside it, [minisign](https://jedisct1.github.io/minisign/) says whether it comes from us.
+
+```bash
+minisign -Vm rtop-*.tar.gz -P RWTXmI0LdlS4yyHYf2+LP53RSToGa8QlQlpH7qf1yFjkR+q1OwTFfjpT
+```
+
 ### From source
 
 ```bash
