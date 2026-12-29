@@ -377,6 +377,7 @@ def capture(cmd: str, width: int, height: int, out: Path, shots: int, warmup: fl
     paths, quit_state, run = [], None, None
     try:
         run = Control(session)
+        run("set-option", "destroy-unattached", "on")  # the program ends with this script, also when that is killed
         run("resize-window", "-x", str(sw), "-y", str(sh))
         time.sleep(warmup)
         if start:

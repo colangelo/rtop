@@ -150,6 +150,15 @@ impl Termios {
     }
 }
 
+/// Whether another job, as the shell, has the terminal. One that is gone belongs to nobody
+pub fn in_background() -> bool {
+    // SAFETY: both only take and give numbers.
+    unsafe {
+        let job = tcgetpgrp(STDIN_FILENO);
+        job != -1 && job != getpgrp()
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct WinSize {
@@ -178,6 +187,8 @@ struct Tm {
 unsafe extern "C" {
     fn tcgetattr(fd: c_int, termios: *mut Termios) -> c_int;
     fn tcsetattr(fd: c_int, action: c_int, termios: *const Termios) -> c_int;
+    fn tcgetpgrp(fd: c_int) -> c_int;
+    fn getpgrp() -> c_int;
     fn ioctl(fd: c_int, request: c_ulong, ...) -> c_int;
     fn isatty(fd: c_int) -> c_int;
     fn ttyname(fd: c_int) -> *const c_char;

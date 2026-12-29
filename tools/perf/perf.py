@@ -15,9 +15,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -25,6 +27,7 @@ import time
 from pathlib import Path
 
 SOCKET = f"rtopperf-{os.getpid()}"
+MORE = int(os.environ.get("RTOP_PERF_MORE", 300))  # the tmux server ends by itself this many seconds after the measurement should be over
 
 
 class Ended(Exception):
@@ -118,6 +121,8 @@ def measure() -> int:
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
 
+    for signum in (signal.SIGTERM, signal.SIGHUP):  # so that the programs are ended then too
+        signal.signal(signum, lambda *_: sys.exit(143))
     got_bin = a.got_cmd.split()[0]
     if not shutil.which(got_bin) and not Path(got_bin).exists():
         print(f"perf: candidate {got_bin} not found (run `just build` first)", file=sys.stderr)
@@ -136,6 +141,8 @@ def measure() -> int:
                 tmux("new-session", "-d", "-s", side, "-x", w, "-y", h, full)
                 tmux("set-option", "-t", side, "status", "off")
                 tmux("set-option", "-t", side, "remain-on-exit", "on")
+            # also when this script is killed, nothing goes on for ever
+            tmux("run-shell", "-b", "-d", str(math.ceil(a.warmup + a.seconds + len(a.keys)) + MORE), "-C", "kill-server")
             for side, ff in first_frames(starts).items():
                 res[side] = {"first_frame_s": ff}
                 res[side]["pid"] = int(tmux("display-message", "-p", "-t", side, "#{pane_pid}").strip())

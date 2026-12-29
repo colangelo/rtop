@@ -11,7 +11,7 @@ use std::collections::{HashMap, VecDeque};
 use std::ffi::{c_int, c_short, c_void};
 use std::io::{PipeReader, PipeWriter, Read, Write};
 use std::os::fd::AsRawFd;
-use std::sync::atomic::{AtomicI32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::time::Duration;
 
@@ -158,6 +158,15 @@ pub fn interrupt() {
     }
 }
 
+/// rtop is about to sleep, sleeps, or has not set the terminal up again: the keys are the shell's
+static ASLEEP: AtomicBool = AtomicBool::new(false);
+
+/// Leave the keys alone, or read them again. A reading from the background stops the whole program (SIGTTIN), and what was
+/// typed at the shell may still wait there when rtop wakes
+pub fn sleeps(yes: bool) {
+    ASLEEP.store(yes, Ordering::SeqCst);
+}
+
 /// What `read_keys` has for the main loop: a byte in the pipe for each reading, which the channel then hands over
 struct Keys {
     ready: PipeReader,
@@ -180,6 +189,10 @@ fn read_keys(fd: c_int, mut ready: PipeWriter, readings: &SyncSender<Vec<u8>>) {
         };
         // SAFETY: fds is one valid pollfd struct.
         if unsafe { poll(&mut fds, 1, -1) } <= 0 {
+            continue;
+        }
+        if ASLEEP.load(Ordering::SeqCst) {
+            std::thread::sleep(Duration::from_millis(10));
             continue;
         }
         let mut input = Vec::new();

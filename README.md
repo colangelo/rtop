@@ -110,7 +110,7 @@ minisign -Vm rtop-*.tar.gz -P RWTXmI0LdlS4yyHYf2+LP53RSToGa8QlQlpH7qf1yFjkR+q1Ow
 ### From source
 
 ```bash
-cargo install --git https://github.com/colangelo/rtop --tag v0.5.6
+cargo install --git https://github.com/colangelo/rtop --tag v0.5.7
 ```
 
 ## Coming from btop

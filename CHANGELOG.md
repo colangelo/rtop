@@ -3,6 +3,14 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.5.7 (2026-12-29)
+
+Matches the same btop as 0.5.6. These are faults in how rtop ends and sleeps:
+
+- When a script started from bash runs rtop and the terminal closes, rtop ends. Before, it could stay behind, stopped, for good.
+- After Ctrl-Z, `kill %1` ends rtop, as it ends btop. Before, rtop stayed stopped.
+- Ctrl-Z in a script: rtop always leaves its screen first, and one `fg` brings it back. btop has this fault too.
+
 ## 0.5.6 (2026-12-28)
 
 Matches the same btop as 0.5.5.

@@ -77,6 +77,7 @@ mod sig {
     pub const SIGTSTP: i32 = 18;
     pub const SIGCONT: i32 = 19;
     pub const SIGSTOP: i32 = 17;
+    pub const SIGTTOU: i32 = 22;
     pub const SIGWINCH: i32 = 28;
     pub const SIGUSR1: i32 = 30;
     pub const SIGUSR2: i32 = 31;
@@ -102,6 +103,7 @@ mod sig {
     pub const SIGTSTP: i32 = 20;
     pub const SIGCONT: i32 = 18;
     pub const SIGSTOP: i32 = 19;
+    pub const SIGTTOU: i32 = 22;
     pub const SIGWINCH: i32 = 28;
     pub const SIGUSR1: i32 = 10;
     pub const SIGUSR2: i32 = 12;
@@ -168,6 +170,7 @@ extern "C" fn signal_handler(sig: c_int) {
 /// A crash, or the second signal that asks rtop to end while the main loop is stuck: give the terminal back, say why, and die
 /// of the same signal, so that whoever waits for rtop and the system's crash report see it
 extern "C" fn signal_ends(sig: c_int) {
+    set_signal(sig::SIGTTOU, sig::SIG_IGN); // as in clean_quit
     ending::on_signal(if sig::DEADLY.contains(&sig) {
         End::Asked(sig)
     } else {
@@ -177,6 +180,42 @@ extern "C" fn signal_ends(sig: c_int) {
     // SAFETY: the signal waits until this handler returns.
     unsafe {
         raise(sig);
+    }
+}
+
+/// A signal that asks rtop to end while it sleeps after Ctrl-Z, as `kill %1` does. The main loop cannot answer: setting up the
+/// terminal, which is the shell's, would stop it again. The terminal is given back already and the shell says what happened, so
+/// rtop just dies of it
+extern "C" fn signal_ends_sleeper(sig: c_int) {
+    ending::say_nothing();
+    set_signal(sig, sig::SIG_DFL);
+    // SAFETY: the signal waits until this handler returns.
+    unsafe {
+        raise(sig);
+    }
+}
+
+/// Stop as Ctrl-Z asks, and after bg once more, until rtop has the terminal again. `kill %1` wakes it too, and on Linux any thread
+/// may be the one that then dies of the signal: it gets 0.2 s for that, in which nothing here may stop rtop again
+fn stop_until_foreground() {
+    let mut stop = sig::SIGSTOP;
+    loop {
+        SHOULD_RESUME.store(false, Ordering::SeqCst);
+        // SAFETY: raising a stop on ourselves.
+        unsafe {
+            raise(stop);
+        }
+        for _ in 0..20 {
+            if !tools::in_background() {
+                return;
+            }
+            sleep_ms(10);
+        }
+        // nothing has woken it: SIGTTOU does not stop a job without a shell
+        if !SHOULD_RESUME.load(Ordering::SeqCst) {
+            return;
+        }
+        stop = sig::SIGTTOU;
     }
 }
 
@@ -235,6 +274,7 @@ fn handle_panics() {
             let _ = THREAD_PANIC.set(info.to_string());
             return;
         }
+        set_signal(sig::SIGTTOU, sig::SIG_IGN); // as in clean_quit
         ending::on_panic();
         default_hook(info);
         ending::say(End::Panic);
@@ -490,6 +530,8 @@ impl App {
             std::panic::resume_unwind(Box::new(End::Quit));
         }
         let saved = self.cfg.save_on_exit();
+        // when the terminal closes, the shell may take it back first; giving it back would then stop rtop, for good
+        set_signal(sig::SIGTTOU, sig::SIG_IGN);
         if self.term.initialized {
             self.term.restore(&self.theme.reset);
         }
@@ -536,16 +578,36 @@ impl App {
     fn sleep_or_resume(&mut self) -> bool {
         let sleep = SHOULD_SLEEP.swap(false, Ordering::SeqCst);
         if sleep {
+            input::sleeps(true);
+            // in a script the shell may have the terminal already, and a stop here would leave rtop's screen up
+            let ttou = set_signal(sig::SIGTTOU, sig::SIG_IGN);
             self.term.restore(&self.theme.reset);
-            // SAFETY: raising SIGSTOP on ourselves.
-            unsafe {
-                raise(sig::SIGSTOP);
+            set_signal(sig::SIGTTOU, ttou);
+            let ends = signal_ends_sleeper as extern "C" fn(c_int) as usize;
+            let before = sig::DEADLY.map(|s| {
+                let handler = set_signal(s, ends);
+                if handler == sig::SIG_IGN {
+                    set_signal(s, handler);
+                }
+                (s, handler)
+            });
+            // one that came before this has only left word: do not sleep with it
+            if SHOULD_QUIT.load(Ordering::SeqCst) {
+                self.clean_quit(0);
+            }
+            stop_until_foreground();
+            // before the screen is taken again, as from then on it must be given back
+            for (s, handler) in before {
+                set_signal(s, handler);
             }
         }
         // btop sets it up in the signal handler; here nothing may be drawn between the stop and this
         let resume = SHOULD_RESUME.swap(false, Ordering::SeqCst);
         if sleep || resume {
             self.term.init(self.cfg.get_b("disable_mouse"));
+        }
+        if sleep {
+            input::sleeps(false);
         }
         sleep || resume
     }

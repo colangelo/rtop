@@ -1,6 +1,11 @@
-"""Tests of the fidelity harness on synthetic screens (no tmux, no btop needed)."""
+"""Tests of the fidelity harness on synthetic screens (no btop needed; tmux only for the last one)."""
 
 import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
 import tty
 from pathlib import Path
 
@@ -467,3 +472,30 @@ def test_a_key_that_shows_nothing_gets_the_whole_pause():
 ])
 def test_exact_shots_span_one_update(conf, exact, interval):
     assert f.shot_interval(conf, exact, 5) == pytest.approx(interval)
+
+
+@pytest.mark.skipif(not shutil.which("tmux"), reason="needs tmux")
+@pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGHUP, signal.SIGKILL])
+def test_nothing_runs_on_after_a_signal(signum, tmp_path):
+    """However the script ends, the program that it shoots ends too"""
+    program = f"sh -c 'echo $$ >{tmp_path}/pid; echo hello 12; exec sleep 60'"
+    script = subprocess.Popen([sys.executable, f.__file__, "capture", str(tmp_path / "out"), program, "--shots", "50"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def soon(what) -> bool:
+        end = time.monotonic() + 15
+        while not what() and time.monotonic() < end:
+            time.sleep(0.05)
+        return what()
+
+    def runs() -> bool:
+        return subprocess.run(["ps", "-p", pid], capture_output=True).returncode == 0
+
+    assert soon(lambda: any((tmp_path / "out").glob("shot*.ans")))
+    pid = (tmp_path / "pid").read_text().strip()
+    assert runs()
+    script.send_signal(signum)
+    script.wait(10)
+    gone = soon(lambda: not runs())
+    subprocess.run(["tmux", "-L", f"rtopfid-{script.pid}-out", "kill-server"], capture_output=True)
+    assert gone
