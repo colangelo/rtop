@@ -3,6 +3,12 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.5.8 (2026-12-31)
+
+Matches the same btop as 0.5.7.
+
+- `rtop --version` prints one line, as `rtop -v` does. The compiler and the build command are gone.
+
 ## 0.5.7 (2026-12-29)
 
 Matches the same btop as 0.5.6. These are faults in how rtop ends and sleeps:

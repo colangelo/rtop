@@ -53,15 +53,6 @@ fn version(out: &mut dyn Write) {
     );
 }
 
-fn build_info(out: &mut dyn Write) {
-    let _ = writeln!(
-        out,
-        "Compiled with: rustc ({})",
-        env!("RTOP_COMPILER_VERSION")
-    );
-    let _ = writeln!(out, "Configured with: {}", env!("RTOP_BUILD_COMMAND"));
-}
-
 pub fn error(out: &mut dyn Write, msg: &str) {
     let _ = writeln!(out, "{BOLD_RED}error:{RESET} {msg}\n");
 }
@@ -106,13 +97,9 @@ pub fn parse(args: &[OsString], tty: bool, out: &mut dyn Write) -> Result<Cli, i
                 help(out);
                 return Err(0);
             }
-            "-v" | "-V" => {
+            // btop's `--version` adds its compiler and its build command: rtop leaves them out
+            "-v" | "-V" | "--version" => {
                 version(out);
-                return Err(0);
-            }
-            "--version" => {
-                version(out);
-                build_info(out);
                 return Err(0);
             }
             "-d" | "--debug" => cli.debug = true,
@@ -244,7 +231,7 @@ pub fn help(out: &mut dyn Write) {
         ),
         (
             "-V, --version",
-            "           Show a version message and exit (more with --version)",
+            "           Show a version message and exit",
         ),
     ] {
         let _ = writeln!(out, "  {BOLD}{flag}{RESET}{text}");

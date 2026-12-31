@@ -6,11 +6,24 @@
 
 Every program runs at every --ms in a tmux server of its own, all boxes shown. Once a minute (--sample) the CPU time,
 footprint, RSS, threads and open files of each go into OUT/samples.csv with the load and the number of processes of the
-Mac, and every fifth time the Mach ports, which only `top` can count and which cost as much as all the rest. Between two samples there is life (--no-disks, --no-life): 30
-short processes, a resize, a box off and on again, and in every tenth round (--disks-every) a disk image of our own with
-a new name. Every program that watches mounts sees it, so it goes again once the slowest of ours has had an update.
+Mac, and every fifth time the Mach ports, which only `top` can count and which cost as much as all the rest. Between two
+samples there is life (--no-disks, --no-life): 30 short processes, a resize, a box off and on again, and in every tenth
+round (--disks-every) a disk image of our own. Every program that watches mounts sees it, so it goes again once the slowest
+of ours has had an update. The images go round NAMES names: rtop keeps the last reading of every volume it has ever seen, as
+btop does, about 160 bytes for each name. Hundreds of new names would look like a leak that nobody meets in daily use.
 
-Exit 1 when an rtop ended, or grew after the first hour (--warm). btop is only reported, and started again when it ends.
+Exit 1 when an rtop ended, or grew after the first hour (--warm), or when a stop rule ended the run before its time.
+btop is only reported, and started again when it ends. The stop rules, looked at with every sample: --stop-battery MINUTES
+that the Mac runs on its battery, --stop-mb MB of footprint of all the programs together. The log says which one it was.
+SIGTERM ends the run at once. A box that a program does not show at the start (btop has no GPU box on Intel Macs) is
+written to the log and not asked for later.
+
+What a program needed for the most processes so far, malloc keeps, once. So a step at a new highest number of processes is
+not growth, up to KEPT_KB for each process more; the same peak again must add nothing. A leak shows when it adds LIMITS
+from the first quarter to the last: 20 KB an hour needs 84 hours, 90 KB an hour 20, and the report says what its own time
+can show. Once an hour (--heap-every) `heap` tells how much malloc has given out ("in use"), which freed memory that malloc
+keeps does not raise. It stops the program for about
+half a second, and the column stays empty when macOS does not let us look.
 
   tools/perf/soak.py --hours 24 --rtop 0.2.0=$HOME/.local/bin/rtop --rtop new=bin/rtop
   tools/perf/soak.py --report cap/soak            the same report from the file, also while it still runs
@@ -32,15 +45,21 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SIZES = ["158x57", "200x60", "125x49", "80x24"]  # the first is the one that is sampled
 BOXES = {"1": "¹cpu", "2": "²mem", "3": "³net", "4": "⁴proc", "5": "⁵gpu0"}
-FIELDS = ["time", "program", "pid", "cpu_s", "footprint_kb", "rss_kb", "threads", "files", "ports", "load", "processes"]
+FIELDS = ["time", "program", "pid", "cpu_s", "footprint_kb", "rss_kb", "threads", "files", "ports", "load", "processes",
+          "most", "in_use_kb"]
 # What may be added from the first quarter after --warm to the last one before it counts as growth
-LIMITS = {"footprint_kb": 1024, "threads": 0.5, "files": 0.5, "ports": 2}
+LIMITS = {"footprint_kb": 1024, "in_use_kb": 512, "threads": 0.5, "files": 0.5, "ports": 2}
+DOUBT_KB = 200  # what noise can take from a growth; only for what the report says it can show
+KEPT_KB = 1  # for each process above the highest number so far; measured: 0.4 to 0.8
+NAMES = 64  # for the disk images, one after the other
+AROUND_S = 60 * 60  # a step is the median of this long after it less that of this long before it
 
 
 # --- what one process uses -------------------------------------------------------------------------------------------
@@ -79,6 +98,57 @@ def machine() -> dict:
     return {"load": round(os.getloadavg()[0], 1), "processes": ctypes.CDLL(None).proc_listallpids(None, 0)}
 
 
+def on_battery() -> bool:
+    return "'Battery Power'" in subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
+
+
+class StopRules:
+    """Why the run must end before its time: more than <minutes> on the battery without a break, or more than <mb> of all the
+    programs together. None: no such rule"""
+
+    def __init__(self, minutes: float | None, mb: float | None):
+        self.minutes, self.mb, self.since = minutes, mb, None
+
+    def reason(self, now: float, battery: bool, footprint_kb: int) -> str:
+        """"" when it may go on"""
+        self.since = (self.since or now) if battery else None
+        if self.minutes is not None and battery and now - self.since > self.minutes * 60:
+            return f"on battery for {(now - self.since) / 60:.1f} minutes, the limit is {self.minutes:g}"
+        if self.mb is not None and footprint_kb > self.mb * 1024:
+            return f"the programs hold {footprint_kb / 1024:.0f} MB together, the limit is {self.mb:g}"
+        return ""
+
+
+class Most(threading.Thread):
+    """The highest number of processes since it was last asked: a peak is over long before the next sample"""
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.high, self.lock = 0, threading.Lock()
+
+    def look(self) -> None:
+        with self.lock:
+            self.high = max(self.high, machine()["processes"])
+
+    def run(self) -> None:
+        while True:
+            self.look()
+            time.sleep(0.5)
+
+    def take(self) -> int:
+        self.look()
+        with self.lock:
+            high, self.high = self.high, 0
+        return high
+
+
+def in_use(pid: int) -> int | None:
+    """KB that malloc has given out; None when macOS does not let us look"""
+    text = subprocess.run(["heap", "-s", str(pid)], capture_output=True, text=True).stdout
+    found = re.search(r"^All zones: \d+ nodes \((\d+) bytes\)", text, re.M)
+    return int(found[1]) // 1024 if found else None
+
+
 def ports() -> dict[int, int]:
     text = subprocess.run(["top", "-l", "1", "-stats", "pid,ports"], capture_output=True, text=True).stdout
     return {int(p): int(n) for p, n in re.findall(r"^(\d+)\s+(\d+)", text, re.M)}
@@ -91,6 +161,7 @@ class Program:
         self.name, self.is_btop = f"{name}@{ms}", name == "btop"
         self.server = f"rtopsoak-{os.getpid()}-{re.sub('[^a-z0-9]', '_', self.name)}"
         self.conf = tmp / f"{self.server}.conf"
+        self.absent: list[str] = []  # boxes it does not have on this Mac
         text = conf.read_text()
         for key, value in {"update_ms": str(ms), "save_config_on_exit": "false"}.items():
             text = re.sub(rf"(?m)^{key}\s*=.*$", f"{key} = {value}", text)
@@ -121,19 +192,20 @@ class Program:
     def missing(self) -> list[str]:
         """The boxes that are not on the screen. btop drops a key that comes with another one, so this is looked at"""
         text = self.screen()
-        return [key for key, title in BOXES.items() if title not in text]
+        return [key for key, title in BOXES.items() if title not in text and key not in self.absent]
 
 
 # --- life ------------------------------------------------------------------------------------------------------------
 
 class Disks:
-    """Disk images of our own, each with a new name, mounted in our own directory and hidden from the Finder"""
+    """Disk images of our own, under NAMES names in turn, mounted in our own directory and hidden from the Finder"""
 
     def __init__(self, tmp: Path, called: str = "soak-"):
-        self.tmp, self.called, self.count, self.mounted = tmp, called, itertools.count(1), []
+        self.tmp, self.mounted = tmp, []
+        self.names = itertools.cycle([f"{called}{n}" for n in range(1, NAMES + 1)])
 
     def come(self) -> None:
-        name = f"{self.called}{next(self.count)}"
+        name = next(self.names)
         image, at = self.tmp / f"{name}.dmg", self.tmp / name
         at.mkdir()
         subprocess.run(["hdiutil", "create", "-quiet", "-size", "2m", "-fs", "HFS+", "-volname", name, image], check=True)
@@ -205,6 +277,28 @@ def grows(field: str, points: list[tuple[float, float]]) -> bool:
     return min(last - first, per_hour / 3600 * (points[-1][0] - points[0][0])) > LIMITS[field]
 
 
+def without_peaks(points: list[tuple[float, float]], highs: list[int]) -> list[tuple[float, float]]:
+    """<points> less each step at a new highest number of processes, at most KEPT_KB for each process more. <highs> has the
+    highest number so far for each point. New highs less than AROUND_S apart are one step"""
+    steps = []
+    for i in range(1, len(points)):
+        if highs[i] > highs[i - 1]:
+            if steps and points[i][0] - points[steps[-1][1]][0] <= AROUND_S:
+                steps[-1][1] = i
+            else:
+                steps.append([i, i])
+    out, off, at = [], 0.0, 0
+    for first, last in steps:
+        before = [v for t, v in points[:first] if t >= points[first][0] - AROUND_S] or [points[first - 1][1]]
+        after = [v for t, v in points[last + 1:] if t <= points[last][0] + AROUND_S]
+        after = after or [points[min(last + 1, len(points) - 1)][1]]  # only once an hour
+        out += [(t, v - off) for t, v in points[at:first]]
+        rise = statistics.median(after) - statistics.median(before)
+        off += min(max(0.0, rise), KEPT_KB * (highs[last] - highs[first - 1]))
+        at = first
+    return out + [(t, v - off) for t, v in points[at:]]
+
+
 def report(rows: list[dict], warm_s: float) -> bool:
     """Print a line for each program and field; False when an rtop grew. Of a btop that ended and was started again, the
     process with the most samples counts"""
@@ -212,13 +306,19 @@ def report(rows: list[dict], warm_s: float) -> bool:
         print("no samples yet")
         return False
     start, end = (float(rows[i]["time"]) for i in (0, -1))
+    counted = (end - start - warm_s) / 3600
     print(f"{(end - start) / 3600:.2f} h, counted after the first {warm_s / 3600:.2f} h")
+    if counted > 0:
+        print(f"a leak shows in this time from {(LIMITS['footprint_kb'] + DOUBT_KB) / (0.75 * counted):.0f} KB an hour")
     good = True
     for name in dict.fromkeys(r["program"] for r in rows):
         own = [r for r in rows if r["program"] == name]
-        own = [r for r in own if float(r["time"]) >= start + warm_s] or own[-1:]
-        longest = statistics.mode(r["pid"] for r in own)
+        warm = [r for r in own if float(r["time"]) >= start + warm_s] or own[-1:]
+        longest = statistics.mode(r["pid"] for r in warm)
         own = [r for r in own if r["pid"] == longest]
+        high = list(itertools.accumulate((max(int(r.get(k) or 0) for k in ("processes", "most")) for r in own), max))
+        own = [{**r, "high": n} for r, n in zip(own, high)]
+        own = [r for r in own if float(r["time"]) >= start + warm_s] or own[-1:]
         if len(own) < 8:
             print(f"{name:16} only {len(own)} samples: too few")
             good = good and name.startswith("btop")
@@ -229,15 +329,23 @@ def report(rows: list[dict], warm_s: float) -> bool:
         rate = lambda a, b: 100 * (cpu[b] - cpu[a]) / (t[b] - t[a])
         print(f"{name:16} cpu {rate(0, -1):.2f} % ({rate(0, half):.2f} then {rate(half, -1):.2f})")
         for field in LIMITS:
-            points = [(float(r["time"]), float(r[field])) for r in own if r[field] != ""]
+            known = [r for r in own if r.get(field) not in ("", None)]
+            points = [(float(r["time"]), float(r[field])) for r in known]
+            if field == "in_use_kb" and len(points) < 8:
+                continue  # a short run, or macOS did not let us look
             if len(points) < 8:
                 print(f"  {field:13} only {len(points)} samples: too few")
                 good = good and (field == "ports" or name.startswith("btop"))
                 continue
+            kept = 0
+            if field.endswith("_kb"):
+                flat = without_peaks(points, [r["high"] for r in known])
+                kept, points = points[-1][1] - flat[-1][1], flat
             first, last, per_hour = growth(points)
             bad = grows(field, points)
             good = good and (not bad or name.startswith("btop"))
-            print(f"  {field:13} {first:9.0f} -> {last:9.0f}  {per_hour:+10.2f} per hour  {'GROWS' if bad else 'steady'}")
+            print(f"  {field:13} {first:9.0f} -> {last:9.0f}  {per_hour:+10.2f} per hour  {'GROWS' if bad else 'steady'}"
+                  + (f", without {kept:.0f} kept from peaks of up to {known[-1]['high']} processes" if kept else ""))
     return good
 
 
@@ -251,7 +359,7 @@ def run(a: argparse.Namespace) -> int:
     named = [("btop", a.btop)] + [tuple(r.split("=", 1)) for r in a.rtop]
     for signum in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(signum, lambda *_: sys.exit(143))
-    ended, rates = False, a.ms or [200, 2000]
+    ended, stopped, rates, rules = False, "", a.ms or [200, 2000], StopRules(a.stop_battery, a.stop_mb)
     with tempfile.TemporaryDirectory(prefix="rtop-soak-", dir="/private/tmp") as td, path.open("w", newline="") as file:
         tmp, out = Path(td), csv.DictWriter(file, FIELDS)
         out.writeheader()
@@ -261,11 +369,18 @@ def run(a: argparse.Namespace) -> int:
             for ms in rates:
                 programs += [Program(name, exe, ms, a.conf, tmp) for name, exe in named]
             time.sleep(min(5, a.sample))
+            for p in programs:
+                p.absent = p.missing()
+                if p.absent:
+                    print(f"{time.strftime('%F %T')} {p.name} has no box {','.join(p.absent)} here", flush=True)
+            most = Most()
+            most.start()
             begin = time.time()
             for turn in itertools.count():
                 now = time.time()
-                mac = machine()
+                mac = {**machine(), "most": most.take()}
                 count = ports() if turn % a.ports_every == 0 else {}
+                together = 0
                 for p in programs:
                     use = usage(p.pid)
                     if use is None:
@@ -277,9 +392,15 @@ def run(a: argparse.Namespace) -> int:
                         if p.is_btop:
                             p.start()
                         continue
-                    out.writerow({"time": round(now, 1), "program": p.name, "ports": count.get(p.pid, ""), **use, **mac})
+                    together += use["footprint_kb"]
+                    held = in_use(p.pid) if a.heap_every and turn % a.heap_every == 0 else None
+                    out.writerow({"time": round(now, 1), "program": p.name, "ports": count.get(p.pid, ""), **use, **mac,
+                                  "in_use_kb": "" if held is None else held})
                 file.flush()
                 if ended or now - begin >= a.hours * 3600:
+                    break
+                if stopped := rules.reason(now, a.stop_battery is not None and on_battery(), together):
+                    print(f"{time.strftime('%F %T')} STOPPED after {(now - begin) / 3600:.2f} h: {stopped}", flush=True)
                     break
                 if not a.no_life:
                     now_disks = disks if turn % a.disks_every == 0 else None
@@ -299,8 +420,9 @@ def run(a: argparse.Namespace) -> int:
     print(f"this script and its tools: {t.user + t.system + t.children_user + t.children_system:.1f} s of CPU "
           f"in {(time.time() - begin) / 3600:.2f} h")
     good = report(list(csv.DictReader(path.open())), a.warm * 3600)
-    print("soak:", "FAIL, an rtop ended" if ended else "nothing grows" if good else "FAIL, see GROWS or too few above")
-    return 0 if good and not ended else 1
+    print("soak:", "FAIL, an rtop ended" if ended else f"STOPPED before its time, {stopped}" if stopped
+          else "nothing grows" if good else "FAIL, see GROWS or too few above")
+    return 0 if good and not ended and not stopped else 1
 
 
 def main() -> int:
@@ -309,12 +431,15 @@ def main() -> int:
     p.add_argument("--warm", type=float, default=1, help="hours that do not count")
     p.add_argument("--sample", type=float, default=60, help="seconds between two samples")
     p.add_argument("--ports-every", type=int, default=5, help="count ports at every Nth sample")
+    p.add_argument("--heap-every", type=int, default=60, help="ask `heap` at every Nth sample; 0 for never")
     p.add_argument("--rtop", action="append", help="NAME=PROGRAM, repeatable (default rtop=bin/rtop)")
     p.add_argument("--btop", default="/opt/homebrew/bin/btop")
     p.add_argument("--ms", type=int, action="append", help="update_ms, repeatable (default 200 and 2000)")
     p.add_argument("--conf", type=Path, default=ROOT / "tools/fidelity/ac.conf")
     p.add_argument("--out", type=Path, default=ROOT / "cap/soak")
     p.add_argument("--disks-every", type=int, default=10, help="a disk image in every Nth round; 1 for a short proof")
+    p.add_argument("--stop-battery", type=float, metavar="MINUTES", help="end the run after so long on the battery")
+    p.add_argument("--stop-mb", type=float, metavar="MB", help="end the run when all the programs together hold more")
     p.add_argument("--no-disks", action="store_true")
     p.add_argument("--no-life", action="store_true")
     p.add_argument("--report", type=Path, help="only report on this directory")
