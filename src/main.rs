@@ -88,6 +88,9 @@ mod sig {
         pub sa_mask: u32,
         pub sa_flags: i32,
     }
+    pub fn add(mask: &mut u32, signal: i32) {
+        *mask |= 1 << (signal - 1);
+    }
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -114,6 +117,9 @@ mod sig {
         pub sa_mask: [u64; 16],
         pub sa_flags: i32,
         pub sa_restorer: usize,
+    }
+    pub fn add(mask: &mut [u64; 16], signal: i32) {
+        mask[0] |= 1 << (signal - 1);
     }
 }
 
@@ -226,13 +232,30 @@ fn terminal_gone() {
     input::interrupt();
 }
 
+/// The signals that wait while a handler runs. Several come at once, as SIGTERM and SIGCONT from `kill %1`; one handler on top
+/// of the other needs more than the 8 KB that a thread's signal stack has on x86-64. A crash does not wait
+const ONE_AT_A_TIME: [i32; 9] = [
+    sig::SIGHUP,
+    sig::SIGINT,
+    sig::SIGQUIT,
+    sig::SIGTERM,
+    sig::SIGTSTP,
+    sig::SIGCONT,
+    sig::SIGWINCH,
+    sig::SIGUSR1,
+    sig::SIGUSR2,
+];
+
 /// Set the handler of a signal and give the one before. Async-signal-safe.
 fn set_signal(signum: i32, handler: usize) -> usize {
-    // SAFETY: a zeroed sigaction (empty mask, no SA_RESTART) with a plain handler, or SIG_DFL.
+    // SAFETY: a zeroed sigaction (no SA_RESTART) with a plain handler, or SIG_DFL.
     unsafe {
         let mut act: sig::SigAction = std::mem::zeroed();
         let mut old: sig::SigAction = std::mem::zeroed();
         act.sa_sigaction = handler;
+        for s in ONE_AT_A_TIME {
+            sig::add(&mut act.sa_mask, s);
+        }
         // a stack that is full has no room for a handler; Rust gives each thread another one for this
         act.sa_flags = sig::SA_ONSTACK;
         sigaction(signum, &act, &mut old);
@@ -1033,7 +1056,34 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::next_update;
+    use super::*;
+
+    static INSIDE: AtomicI32 = AtomicI32::new(0);
+    static DEEPEST: AtomicI32 = AtomicI32::new(0);
+    static CALLS: AtomicI32 = AtomicI32::new(0);
+
+    extern "C" fn raises_the_other(signal: c_int) {
+        let inside = INSIDE.fetch_add(1, Ordering::SeqCst) + 1;
+        DEEPEST.fetch_max(inside, Ordering::SeqCst);
+        if CALLS.fetch_add(1, Ordering::SeqCst) == 0 {
+            // SAFETY: a signal to this thread, whose handler is this function.
+            unsafe { raise(sig::SIGUSR1 + sig::SIGUSR2 - signal) };
+        }
+        INSIDE.fetch_sub(1, Ordering::SeqCst);
+    }
+
+    #[test]
+    fn a_signal_waits_for_the_handler_of_another() {
+        let handler = raises_the_other as extern "C" fn(c_int) as usize;
+        let before = [sig::SIGUSR1, sig::SIGUSR2].map(|s| (s, set_signal(s, handler)));
+        // SAFETY: as above.
+        unsafe { raise(sig::SIGUSR1) };
+        for (s, handler) in before {
+            set_signal(s, handler);
+        }
+        let seen = (CALLS.load(Ordering::SeqCst), DEEPEST.load(Ordering::SeqCst));
+        assert_eq!(seen, (2, 1), "calls, and handlers on top of each other");
+    }
 
     #[test]
     fn an_update_is_part_of_the_interval_and_leaves_time_for_keys() {

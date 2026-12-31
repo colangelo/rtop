@@ -3,6 +3,13 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.5.9 (2026-12-31)
+
+Matches the same btop as 0.5.8.
+
+- On Linux x86-64, rtop could crash with SIGSEGV when two signals reached it at once, as `kill %1` after Ctrl-Z sends them. One
+  now waits for the other.
+
 ## 0.5.8 (2026-12-31)
 
 Matches the same btop as 0.5.7.
