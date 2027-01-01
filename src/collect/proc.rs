@@ -59,6 +59,25 @@ pub const SORT_VECTOR: [&str; 8] = [
     "cpu lazy",
 ];
 
+/// `sort_by`, which needs room for the whole list again, some 200 bytes for each process: in every update, on whatever core
+/// the thread is then, so that malloc keeps the freed pages for every core (macOS on Intel). Here the places are sorted, and
+/// then each process goes to its own. Equal ones keep their order too
+fn sort_places(procs: &mut [ProcInfo], order: impl Fn(&ProcInfo, &ProcInfo) -> Ordering) {
+    let mut places: Vec<u32> = (0..procs.len() as u32).collect();
+    places.sort_by(|&a, &b| order(&procs[a as usize], &procs[b as usize]));
+    for first in 0..places.len() {
+        let mut at = first;
+        loop {
+            let from = std::mem::replace(&mut places[at], at as u32) as usize;
+            if from == first {
+                break;
+            }
+            procs.swap(at, from);
+            at = from;
+        }
+    }
+}
+
 /// btop's `proc_sorter`: numbers from high to low, texts from a to z, unless <reverse>
 pub fn proc_sorter(procs: &mut [ProcInfo], sorting: &str, reverse: bool, tree: bool) {
     // without ticks between two updates all are NaN or the most, which btop leaves as they are
@@ -77,8 +96,10 @@ pub fn proc_sorter(procs: &mut [ProcInfo], sorting: &str, reverse: bool, tree: b
         "cpu lazy" => b.cpu_c.total_cmp(&a.cpu_c),
         _ => Ordering::Equal,
     };
-    // stable: equal ones keep their order
-    procs.sort_by(|a, b| if reverse { order(b, a) } else { order(a, b) });
+    sort_places(
+        procs,
+        |a, b| if reverse { order(b, a) } else { order(a, b) },
+    );
 
     //* When sorting with "cpu lazy" push processes over threshold cpu usage to the front regardless of cumulative usage
     if !tree && !reverse && sorting == "cpu lazy" {
@@ -466,7 +487,7 @@ impl ProcList {
         }
 
         //? Stable sort to retain selected sorting among processes with the same parent
-        self.procs.sort_by_key(|p| p.ppid);
+        sort_places(&mut self.procs, |a, b| a.ppid.cmp(&b.ppid));
         let Some(root) = self.procs.first().map(|p| p.ppid) else {
             return;
         };
@@ -511,7 +532,7 @@ impl ProcList {
         }
 
         //? Final sort based on tree index
-        self.procs.sort_by_key(|p| p.tree_index);
+        sort_places(&mut self.procs, |a, b| a.tree_index.cmp(&b.tree_index));
     }
 }
 
@@ -738,6 +759,40 @@ pub mod tests {
     pub fn equal(what: &str, btop: &str, rtop: &str) -> Result<(), String> {
         let differ = || format!("{what}\n  btop {btop}\n  rtop {rtop}");
         (btop == rtop).then_some(()).ok_or_else(differ)
+    }
+
+    #[test]
+    fn places_sort_as_the_library_does() {
+        let mut seed = 88_172_645_463_325_252_u64;
+        let mut random = |below: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % below
+        };
+        for count in [0, 1, 2, 3, 20, 21, 50, 300, 2000] {
+            for keys in [1, 2, 7, 1 << 40] {
+                let process = |pid| ProcInfo {
+                    pid,
+                    mem: random(keys),
+                    ..Default::default()
+                };
+                let mut ours: Vec<_> = (0..count).map(process).collect();
+                let mut theirs = ours.clone();
+                for _ in 0..2 {
+                    sort_places(&mut ours, |a, b| b.mem.cmp(&a.mem));
+                    theirs.sort_by_key(|p| std::cmp::Reverse(p.mem));
+                    let pids = |list: &[ProcInfo]| list.iter().map(|p| p.pid).collect::<Vec<_>>();
+                    assert_eq!(pids(&ours), pids(&theirs), "{count} processes, {keys} keys");
+                    // nearly sorted, as from one update to the next
+                    for list in [&mut ours, &mut theirs] {
+                        if let Some(p) = list.get_mut(count as usize / 2) {
+                            p.mem += 3;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// Processes that are each other's parent, or their own: btop's tree goes on until it crashes

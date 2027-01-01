@@ -42,6 +42,9 @@ pub struct Runner {
     /// `Runner::redraw`, set by `calcSizes`
     pub redraw: bool,
     pub pause_output: bool,
+    /// The last frame's text. Its room is kept: a new one for each frame, on whatever core the thread is then, leaves
+    /// freed pages in malloc for every core (macOS on Intel)
+    output: String,
 }
 
 impl Runner {
@@ -84,7 +87,10 @@ impl Runner {
             vec![which.to_string()]
         };
         let clock = draw.clock.out.clone();
-        let mut output = String::new();
+        let mut output = std::mem::take(&mut self.output);
+        output.clear();
+        output += sync_start;
+        let start = output.len();
 
         //? GPU panels named in the boxes
         let gpu_panels: Vec<usize> = boxes
@@ -140,7 +146,7 @@ impl Runner {
         if !overlay.is_empty() && !background_update {
             self.pause_output = true;
         }
-        if output.is_empty() && !self.pause_output {
+        if output.len() == start && !self.pause_output {
             if self.empty_bg.is_empty() {
                 let x = env.term_width / 2 - 10;
                 let y = env.term_height / 2 - 10;
@@ -167,16 +173,17 @@ impl Runner {
 
         //? If overlay isn't empty, print output without color and then print overlay on top
         if !overlay.is_empty() {
-            if !output.is_empty() {
-                output = format!(
-                    "{}{}{}",
-                    fx::UB,
-                    env.theme.c("inactive_fg"),
-                    uncolor(&output)
-                );
+            if output.len() > start {
+                let plain = uncolor(&output[start..]);
+                output.truncate(start);
+                output += fx::UB;
+                output += env.theme.c("inactive_fg");
+                output += &plain;
             }
             output += overlay;
         }
-        cout(&format!("{sync_start}{output}{sync_end}"));
+        output += sync_end;
+        cout(&output);
+        self.output = output;
     }
 }

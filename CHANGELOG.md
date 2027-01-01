@@ -3,6 +3,13 @@
 Each release says which btop it matches. The number is rtop's own. 1.0.0 comes only after weeks or months of daily use, once
 macOS and Linux both match.
 
+## 0.5.10 (2027-01-01)
+
+Matches the same btop as 0.5.9.
+
+- On Intel Macs, rtop could end up with more memory than btop in Activity Monitor after a spell with many processes. It now asks for
+  less memory in every update: in our test 12 MB in place of 20. On Apple Silicon it ends about 0.7 MB higher than before.
+
 ## 0.5.9 (2026-12-31)
 
 Matches the same btop as 0.5.8.

@@ -50,6 +50,18 @@ def test_only_rtop_fails_the_run(capsys):
     assert "GROWS" in capsys.readouterr().out
 
 
+def test_a_footprint_that_ends_above_btops_fails(capsys):
+    """Steady, in the last quarter: what it was before, and a btop at another update time, do not count"""
+    def ends(program, pid, kb):
+        return [{**r, "footprint_kb": str(kb if m > 200 else 9500)} for m, r in enumerate(rows(program, pid, lambda m: 6))]
+    other = ends("btop@2000", 3, 8800)
+    assert soak.report(ends("btop@200", 1, 9300) + ends("rtop@200", 2, 9300) + other, 3600)
+    assert "MORE THAN BTOP" not in capsys.readouterr().out
+    assert not soak.report(ends("btop@200", 1, 9300) + ends("rtop@200", 2, 9400) + other, 3600)
+    out = capsys.readouterr().out
+    assert "footprint at the end 9400 KB, 1.01 of btop's  MORE THAN BTOP" in out and "GROWS" not in out
+
+
 def test_a_btop_that_was_started_again_counts_with_its_longest_life(capsys):
     late = [{**r, "time": str(float(r["time"]) + 300 * 60), "cpu_s": str(5 * m)} for m, r in enumerate(rows("btop@200", 3, lambda m: 9)[:40])]
     assert soak.report(rows("btop@200", 1, lambda m: 6) + late, 3600)

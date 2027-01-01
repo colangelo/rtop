@@ -12,7 +12,8 @@ round (--disks-every) a disk image of our own. Every program that watches mounts
 of ours has had an update. The images go round NAMES names: rtop keeps the last reading of every volume it has ever seen, as
 btop does, about 160 bytes for each name. Hundreds of new names would look like a leak that nobody meets in daily use.
 
-Exit 1 when an rtop ended, or grew after the first hour (--warm), or when a stop rule ended the run before its time.
+Exit 1 when an rtop ended, or grew after the first hour (--warm), or has a larger footprint than btop in the last quarter of
+the time, or when a stop rule ended the run before its time.
 btop is only reported, and started again when it ends. The stop rules, looked at with every sample: --stop-battery MINUTES
 that the Mac runs on its battery, --stop-mb MB of footprint of all the programs together. The log says which one it was.
 SIGTERM ends the run at once. A box that a program does not show at the start (btop has no GPU box on Intel Macs) is
@@ -300,7 +301,7 @@ def without_peaks(points: list[tuple[float, float]], highs: list[int]) -> list[t
 
 
 def report(rows: list[dict], warm_s: float) -> bool:
-    """Print a line for each program and field; False when an rtop grew. Of a btop that ended and was started again, the
+    """Print a line for each program and field; False when an rtop grew or ends above btop. Of a btop that ended and was started again, the
     process with the most samples counts"""
     if not rows:
         print("no samples yet")
@@ -311,6 +312,7 @@ def report(rows: list[dict], warm_s: float) -> bool:
     if counted > 0:
         print(f"a leak shows in this time from {(LIMITS['footprint_kb'] + DOUBT_KB) / (0.75 * counted):.0f} KB an hour")
     good = True
+    ends: dict[str, float] = {}  # the footprint, with what peaks left: that is where freed pages show that malloc keeps
     for name in dict.fromkeys(r["program"] for r in rows):
         own = [r for r in rows if r["program"] == name]
         warm = [r for r in own if float(r["time"]) >= start + warm_s] or own[-1:]
@@ -338,6 +340,8 @@ def report(rows: list[dict], warm_s: float) -> bool:
                 good = good and (field == "ports" or name.startswith("btop"))
                 continue
             kept = 0
+            if field == "footprint_kb":
+                ends[name] = growth(points)[1]
             if field.endswith("_kb"):
                 flat = without_peaks(points, [r["high"] for r in known])
                 kept, points = points[-1][1] - flat[-1][1], flat
@@ -346,6 +350,11 @@ def report(rows: list[dict], warm_s: float) -> bool:
             good = good and (not bad or name.startswith("btop"))
             print(f"  {field:13} {first:9.0f} -> {last:9.0f}  {per_hour:+10.2f} per hour  {'GROWS' if bad else 'steady'}"
                   + (f", without {kept:.0f} kept from peaks of up to {known[-1]['high']} processes" if kept else ""))
+    for name, kb in ends.items():
+        btop = ends.get("btop@" + name.rpartition("@")[2])
+        if btop and not name.startswith("btop"):
+            good = good and kb <= btop
+            print(f"{name:16} footprint at the end {kb:.0f} KB, {kb / btop:.2f} of btop's{'' if kb <= btop else '  MORE THAN BTOP'}")
     return good
 
 
